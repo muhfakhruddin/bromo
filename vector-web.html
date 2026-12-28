@@ -46,9 +46,10 @@
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/vector-atlas.css">
 </head>
 
-<body>
+<body class="atlas">
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
@@ -82,7 +83,7 @@
 
   <div class="container">
 
-    <div class="product-detail-grid">
+    <div class="atlas-hero">
 
       <div>
         <div class="product-code">
@@ -92,9 +93,6 @@
         <h1 class="product-detail-title">
           Vector-Web
         </h1>
-      </div>
-
-      <div>
 
         <p class="product-detail-lead">
           A community-based spatial research platform for
@@ -116,60 +114,29 @@
           </a>
 
           <a href="#submit-observation" class="btn btn-secondary">
-            Submit Observation
+            Preview Form
           </a>
         </div>
 
       </div>
-
-    </div>
-  </div>
-</section>
-
-<section class="model-section">
-  <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-        <div class="model-step">01</div>
-
-        <div class="section-label model-label">
-          Overview
+      <figure class="atlas-figure">
+        <div class="atlas-chart">
+          <img src="assets/images/java-bali.svg" width="660" height="302" alt="Java, Madura and Bali">
+          <svg viewBox="0 0 660 302" aria-hidden="true">
+            <g class="atlas-pins"></g>
+            <text x="340" y="77" class="sea">JAVA SEA</text>
+            <text x="92" y="218" class="sea">INDIAN OCEAN</text>
+            <text x="591" y="21">N</text>
+            <g class="atlas-labels"></g>
+          </svg>
         </div>
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Community observations for
-          exploratory vector surveillance.
-        </h2>
-
-        <p class="model-text">
-          Vector-Web provides a spatial interface for documenting
-          community reports of suspected disease vectors, larvae,
-          and potential breeding sites.
-        </p>
-
-        <p class="model-text">
-          Areas receiving a larger concentration of reports are
-          represented with stronger map intensity, allowing
-          clusters of suspected vector observations to be explored
-          geographically.
-        </p>
-
-        <p class="model-text">
-          Report density represents community-generated
-          observations and should not be interpreted directly
-          as confirmed vector abundance, disease incidence,
-          or epidemiological risk.
-        </p>
-
-      </div>
-
+        <figcaption hidden>
+          <button type="button" data-step="-1" aria-label="Previous province">←</button>
+          <a href="#vector-dashboard" id="province-link" aria-live="polite"><span></span><strong></strong></a>
+          <button type="button" data-step="1" aria-label="Next province">→</button>
+        </figcaption>
+      </figure>
     </div>
-
   </div>
 </section>
 
@@ -185,7 +152,7 @@
       <div>
 
         <div class="section-label model-label">
-          Observation Dashboard
+          01 &nbsp; / &nbsp; Observation Dashboard
         </div>
 
         <h2 class="model-section-title">
@@ -199,9 +166,7 @@
 
       </div>
 
-      <div class="vector-prototype-badge">
-        Research Prototype
-      </div>
+      <div class="vector-prototype-badge">Research Prototype · Demo data</div>
 
     </div>
 
@@ -266,27 +231,11 @@
 
       </div>
 
-      <div class="vector-filter-group">
-
-        <label class="vector-filter-label" for="periodFilter">
-          Observation Period
-        </label>
-
-        <select
-          class="vector-select"
-          id="periodFilter"
-        >
-          <option value="all">All Time</option>
-          <option value="30">Last 30 Days</option>
-          <option value="90">Last 3 Months</option>
-          <option value="365">Last 12 Months</option>
-        </select>
-
-      </div>
+      <button class="reset-view" type="button">Reset filters</button>
 
     </div>
 
-    <div class="vector-stat-grid">
+    <div class="vector-stat-grid" role="status" aria-atomic="true">
 
       <div class="vector-stat-card">
 
@@ -380,7 +329,8 @@
       reports by city table below to explore the demonstration data.
     </p>
 
-    <div class="vector-map-container">
+    <div class="atlas-workspace">
+      <div class="vector-map-container">
 
       <div
         id="vectorMap"
@@ -389,93 +339,26 @@
         class="vector-live-map"
       ></div>
 
-      <div class="vector-live-legend">
-
-        <strong>
-          Suspected Vector Report Density
-        </strong>
-
-        <div class="density-gradient"></div>
-
-        <div class="density-labels">
-          <span>Low</span>
-          <span>Moderate</span>
-          <span>High</span>
+      <div class="atlas-key" aria-label="Report counts">
+          <span>Under 50</span><span>50–79</span><span>80 or more</span>
         </div>
-
-        <p>
-          Yellow → Orange → Red
-        </p>
-
-      </div>
-
-      <div class="vector-map-disclaimer">
-
-        <strong>
-          Interpretation
-        </strong>
-
-        <p>
-          Red areas indicate a higher concentration of
-          community reports of suspected vectors or
-          potential breeding sites.
-        </p>
-
-        <p>
-          They do not represent confirmed vector abundance
-          or disease risk.
-        </p>
-
-      </div>
 
     </div>
 
-    <div class="vector-area-summary" role="status" aria-atomic="true">
-
-      <div>
-
-        <span class="vector-panel-kicker">
-          SELECTED AREA
-        </span>
-
-        <h3 id="selectedArea">
-          Indonesia
-        </h3>
-
-        <p>
-          Composition of community reports within
-          the currently selected map area.
-        </p>
-
-      </div>
-
-      <div class="vector-area-numbers">
-
-        <div>
-          <span>Total</span>
-          <strong id="areaTotal">0</strong>
+    <aside class="ranking" aria-labelledby="rank-title">
+        <div class="rank-heading">
+          <div class="section-label">Selected area</div>
+          <h3 id="rank-title"><span id="selectedArea">Indonesia</span></h3>
+          <p>Choose a city to focus the map.</p>
         </div>
-
-        <div>
-          <span>Verified</span>
-          <strong id="areaVerified">0</strong>
+        <div class="rank-controls" role="group" aria-label="Compare by">
+          <button type="button" data-metric="total" aria-pressed="true">Reports</button>
+          <button type="button" data-metric="verified" aria-pressed="false">Verified share</button>
         </div>
-
-        <div>
-          <span>Pending</span>
-          <strong id="areaPending">0</strong>
-        </div>
-
-        <div>
-          <span>Reported Only</span>
-          <strong id="areaReported">0</strong>
-        </div>
-
-      </div>
-
+        <div id="ranking-list"></div>
+      </aside>
     </div>
-
-    <p class="vector-demo-note">
+    <p class="vector-demo-note">Dates are unavailable for the sample reports.
       Current observations are demonstration data used to
       develop and test the Vector-Web interface. They do not
       represent actual surveillance findings.
@@ -509,6 +392,53 @@
     <div class="model-section-grid">
 
       <div>
+        <div class="model-step">02</div>
+
+        <div class="section-label model-label">
+          Overview
+        </div>
+      </div>
+
+      <div>
+
+        <h2 class="model-section-title">
+          Community observations for
+          exploratory vector surveillance.
+        </h2>
+
+        <p class="model-text">
+          Vector-Web provides a spatial interface for documenting
+          community reports of suspected disease vectors, larvae,
+          and potential breeding sites.
+        </p>
+
+        <p class="model-text">
+          Areas receiving a larger concentration of reports are
+          represented with stronger map intensity, allowing
+          clusters of suspected vector observations to be explored
+          geographically.
+        </p>
+
+        <p class="model-text">
+          Report density represents community-generated
+          observations and should not be interpreted directly
+          as confirmed vector abundance, disease incidence,
+          or epidemiological risk.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="model-section">
+  <div class="container">
+
+    <div class="model-section-grid">
+
+      <div>
         <div class="model-step">03</div>
 
         <div class="section-label model-label">
@@ -530,6 +460,24 @@
           progress through orange toward red.
         </p>
 
+        <div class="vector-map-disclaimer">
+
+        <strong>
+          Interpretation
+        </strong>
+
+        <p>
+          Red areas indicate a higher concentration of
+          community reports of suspected vectors or
+          potential breeding sites.
+        </p>
+
+        <p>
+          They do not represent confirmed vector abundance
+          or disease risk.
+        </p>
+
+      </div>
         <div class="vector-summary-grid">
 
           <div class="vector-summary-card">
@@ -869,7 +817,7 @@
   </div>
 </section>
 
-<section class="model-section model-section-dark">
+<section class="model-section model-section-soft">
 
   <div class="container">
 
