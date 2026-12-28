@@ -57,6 +57,24 @@ async function checkTerrain(page, base) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+async function checkPreview(page, file) {
+  const base = 'https://muhfakhruddin.github.io/bromo/';
+  const meta = await page.locator('meta[property^="og:"]').evaluateAll(tags =>
+    Object.fromEntries(tags.map(tag => [tag.getAttribute('property').slice(3), tag.content])));
+  assert.equal(meta.title, await page.title(), file + ': preview title');
+  assert.equal(meta.description, await page.locator('meta[name="description"]').getAttribute('content'));
+  assert.equal(meta.url, base + file.replace(/(^|\/)index\.html$/, '$1'));
+  assert.equal(meta.image, base + 'assets/images/bromo-share.jpg');
+  if (file !== 'index.html') return;
+  const image = await page.evaluate(async src => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  }, meta.image.slice(base.length));
+  assert.deepEqual(image, [Number(meta['image:width']), Number(meta['image:height'])]);
+}
+
 async function checkBreadcrumb(page, base, file) {
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
   if (file === 'index.html') {
@@ -85,6 +103,7 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
   assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
   await checkBreadcrumb(page, base, file);
+  await checkPreview(page, file);
   const faces = await page.evaluate(async () => {
     const requested = ['700 48px "IBM Plex Sans"', '470 36px Newsreader'];
     return Promise.all(requested.map(async font => (await document.fonts.load(font)).length));
