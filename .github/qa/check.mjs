@@ -69,6 +69,8 @@ async function checkPage(page, base, file, links, ids, warnings) {
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       for (const link of await nav.all()) assert(await link.isVisible(), file + ': hidden mobile link');
       await page.keyboard.press('Tab');
+      // The menu must stay open after pending breakpoint events have fired.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
       assert(await nav.first().evaluate(a => a === document.activeElement), file + ': menu focus');
       await page.keyboard.press('Escape');
       assert(await toggle.evaluate(b => b === document.activeElement), file + ': focus after Escape');

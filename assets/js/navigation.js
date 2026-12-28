@@ -27,6 +27,12 @@
   document.addEventListener('focusin', event => {
     if (!header.contains(event.target)) close();
   });
-  window.matchMedia('(max-width: 800px)').addEventListener('change', close);
-  window.addEventListener('pageshow', close);
+  // A resize event can arrive after the user has already opened the mobile menu.
+  const mobile = window.matchMedia('(max-width: 800px)');
+  mobile.addEventListener('change', () => {
+    if (!mobile.matches) close();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) close();
+  });
 })();
