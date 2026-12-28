@@ -27,6 +27,7 @@
     href="assets/css/style.css"
   >
 
+  <link rel="stylesheet" href="assets/css/about.css">
   <script defer src="assets/js/navigation.js"></script>
 </head>
 
@@ -85,7 +86,7 @@
 
 </header>
 
-<main id="main-content" tabindex="-1">
+<main class="about-page" id="main-content" tabindex="-1">
 
 
 
@@ -93,62 +94,57 @@
      ABOUT HEADER
      ========================= -->
 
-<section class="product-detail-hero">
+<section class="product-detail-hero about-hero">
 
-  <div class="container">
+  <div class="container about-intro">
 
-    <div class="product-breadcrumb">
-      BROMO / About
-    </div>
-
-
-    <div class="product-detail-grid">
-
-      <div>
-
-        <div class="product-code">
-          About the Platform
-        </div>
-
-        <h1 class="product-detail-title">
-          About BROMO
-        </h1>
-
+    <div>
+      <div class="product-breadcrumb">
+        BROMO / About
       </div>
 
+      <div class="product-code">
+        About the Platform
+      </div>
 
-      <div>
+      <h1 class="product-detail-title">
+        About BROMO
+      </h1>
 
-        <p class="product-detail-lead">
-          A research platform connecting biomathematics,
-          data, computation, and optimization to explore
-          biological systems and their interactions with
-          the environment.
-        </p>
+      <p class="product-detail-lead">
+        A research platform connecting biomathematics,
+        data, computation, and optimization to explore
+        biological systems and their interactions with
+        the environment.
+      </p>
 
-        <div class="product-tags">
+      <div class="product-tags">
 
-          <span class="product-tag">
-            Biomathematics
-          </span>
+        <span class="product-tag">
+          Biomathematics
+        </span>
 
-          <span class="product-tag">
-            Modeling
-          </span>
+        <span class="product-tag">
+          Modeling
+        </span>
 
-          <span class="product-tag">
-            Data
-          </span>
+        <span class="product-tag">
+          Data
+        </span>
 
-          <span class="product-tag">
-            Computation
-          </span>
-
-        </div>
+        <span class="product-tag">
+          Computation
+        </span>
 
       </div>
 
     </div>
+
+    <img class="about-landscape" alt="" width="1296" height="864"
+         src="assets/images/bromo-landscape.webp"
+         srcset="assets/images/bromo-landscape-small.webp 768w, assets/images/bromo-landscape.webp 1296w"
+         sizes="(max-width: 800px) 92vw, (max-width: 1228px) 52vw, 620px"
+         fetchpriority="high">
 
   </div>
 
@@ -164,7 +160,7 @@
 
   <div class="container">
 
-    <div class="model-section-grid">
+    <div class="about-columns about-overview">
 
       <div>
 
@@ -176,15 +172,14 @@
           About BROMO
         </div>
 
-      </div>
-
-
-      <div>
-
         <h2 class="model-section-title">
           From mathematical research
           to computational exploration.
         </h2>
+
+      </div>
+
+      <div>
 
         <p class="model-text">
           <strong>BROMO</strong> stands for
@@ -227,7 +222,7 @@
 
   <div class="container">
 
-    <div class="model-section-grid">
+    <div class="about-columns about-focus">
 
       <div>
 
@@ -239,15 +234,14 @@
           Research Focus
         </div>
 
-      </div>
-
-
-      <div>
-
         <h2 class="model-section-title">
           Understanding dynamic biological
           systems through mathematics.
         </h2>
+
+      </div>
+
+      <div>
 
         <p class="model-text">
           BROMO brings together mathematical modeling,
@@ -256,84 +250,101 @@
           biological and environmental processes.
         </p>
 
+      </div>
 
-        <div class="model-placeholder">
+    </div>
 
-          <div class="model-placeholder-label">
-            MODELING
-          </div>
+    <div class="focus-areas">
 
-          <h3>
-            Mathematical Modeling
-          </h3>
-
-          <p>
-            Development and analysis of mathematical models
-            for describing biological processes, transmission
-            dynamics, interactions between populations,
-            and other dynamic systems.
-          </p>
-
+      <div class="focus-area">
+        <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 6v30h31M8 30C15 30 14 12 23 12h12"/>
+          <path d="M9 12c11 0 11 18 25 18" stroke-dasharray="2 4"/>
+          <circle cx="18" cy="21" r="2.5" fill="white"/>
+        </svg>
+        <div class="model-placeholder-label">
+          MODELING
         </div>
 
+        <h3>
+          Mathematical Modeling
+        </h3>
 
-        <div class="model-placeholder">
+        <p>
+          Development and analysis of mathematical models
+          for describing biological processes, transmission
+          dynamics, interactions between populations,
+          and other dynamic systems.
+        </p>
+      </div>
 
-          <div class="model-placeholder-label">
-            DATA
-          </div>
-
-          <h3>
-            Data-Driven Modeling
-          </h3>
-
-          <p>
-            Integration of observational data with statistical
-            and computational methods to investigate temporal,
-            spatial, environmental, and epidemiological patterns.
-          </p>
-
+      <div class="focus-area">
+        <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 35h31M9 30v-6m8 6V17m8 13V20m8 10V10"/>
+          <path d="m7 17 10-8 8 3 9-8"/>
+          <circle cx="17" cy="9" r="2" fill="white"/>
+          <circle cx="25" cy="12" r="2" fill="white"/>
+        </svg>
+        <div class="model-placeholder-label">
+          DATA
         </div>
 
+        <h3>
+          Data-Driven Modeling
+        </h3>
 
-        <div class="model-placeholder">
+        <p>
+          Integration of observational data with statistical
+          and computational methods to investigate temporal,
+          spatial, environmental, and epidemiological patterns.
+        </p>
+      </div>
 
-          <div class="model-placeholder-label">
-            COMPUTATION
-          </div>
-
-          <h3>
-            Computational Exploration
-          </h3>
-
-          <p>
-            Numerical simulation, forecasting, spatial analysis,
-            visualization, and computational experimentation
-            for exploring model behavior and research questions.
-          </p>
-
+      <div class="focus-area">
+        <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="6" width="32" height="24" rx="3"/>
+          <path d="M14 35h12m-6-5v5m-5-21-5 4 5 4m10-8 5 4-5 4m-3-10-4 12"/>
+        </svg>
+        <div class="model-placeholder-label">
+          COMPUTATION
         </div>
 
+        <h3>
+          Computational Exploration
+        </h3>
 
-        <div class="model-placeholder">
+        <p>
+          Numerical simulation, forecasting, spatial analysis,
+          visualization, and computational experimentation
+          for exploring model behavior and research questions.
+        </p>
+      </div>
 
-          <div class="model-placeholder-label">
-            OPTIMIZATION
-          </div>
-
-          <h3>
-            Modeling &amp; Optimization
-          </h3>
-
-          <p>
-            Computational approaches for parameter estimation,
-            model improvement, decision analysis, and
-            optimization within biological and
-            environmental systems.
-          </p>
-
+      <div class="focus-area">
+        <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="22" r="15"/>
+          <circle cx="18" cy="22" r="9"/>
+          <circle cx="18" cy="22" r="3"/>
+          <path d="M18 22 33 7m-6 6V7l5-5v6h6l-5 5Z" fill="white"/>
+        </svg>
+        <div class="model-placeholder-label">
+          OPTIMIZATION
         </div>
 
+        <h3>
+          Modeling &amp; Optimization
+        </h3>
+
+        <p>
+          Computational approaches for parameter estimation,
+          model improvement, decision analysis, and
+          optimization within biological and
+          environmental systems.
+        </p>
       </div>
 
     </div>
@@ -520,7 +531,7 @@
 
   <div class="container">
 
-    <div class="model-section-grid">
+    <div class="about-columns about-support">
 
       <div>
 
@@ -532,15 +543,14 @@
           Research Support
         </div>
 
-      </div>
-
-
-      <div>
-
         <h2 class="model-section-title">
           Research developed through
           scientific collaboration and support.
         </h2>
+
+      </div>
+
+      <div>
 
         <p class="model-text">
           Research presented through BROMO may originate from
@@ -573,7 +583,7 @@
 
   <div class="container">
 
-    <div class="model-section-grid">
+    <div class="about-columns about-collaboration">
 
       <div>
 
@@ -585,15 +595,28 @@
           Open Collaboration
         </div>
 
-      </div>
-
-
-      <div>
-
         <h2 class="model-section-title">
           Connecting mathematics with
           real-world biological questions.
         </h2>
+
+        <svg class="about-network" viewBox="0 0 400 120" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1.2" opacity=".6">
+            <path d="M1 85 66 32 133 72 210 19 288 66 349 31 398 72M66 32l28 69 39-29 39 30 38-83 31 84 47-37 31 36 30-71"/>
+            <path d="M1 85l93 16 78 1 69 1 78-1 79-30M66 32l144-13 139 12M133 72l108 31M172 102l116-36"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="66" cy="32" r="5"/><circle cx="94" cy="101" r="3"/>
+            <circle cx="133" cy="72" r="5"/><circle cx="172" cy="102" r="3"/>
+            <circle cx="210" cy="19" r="6"/><circle cx="241" cy="103" r="3"/>
+            <circle cx="288" cy="66" r="5"/><circle cx="319" cy="102" r="3"/>
+            <circle cx="349" cy="31" r="4"/>
+          </g>
+        </svg>
+
+      </div>
+
+      <div>
 
         <p class="model-text">
           BROMO welcomes interdisciplinary scientific
@@ -627,7 +650,7 @@
 
   <div class="container">
 
-    <div class="model-section-grid">
+    <div class="about-columns about-contact">
 
       <div>
 
@@ -638,11 +661,6 @@
         <div class="section-label model-label">
           Contact
         </div>
-
-      </div>
-
-
-      <div>
 
         <h2 class="model-section-title">
           Research inquiries
@@ -655,28 +673,31 @@
           please contact:
         </p>
 
+      </div>
 
-        <div class="model-placeholder" id="research-contact">
-
-          <div class="model-placeholder-label">
-            RESEARCH CONTACT
-          </div>
-
-          <h3>
-            Muhammad Fakhruddin
-          </h3>
-
-          <p>
-            Research Center for Computing<br>
-            National Research and Innovation Agency (BRIN)<br>
-            Indonesia
-          </p>
-
-          <p>
-            muha356@brin.go.id
-          </p>
-
+      <div class="contact-details" id="research-contact">
+        <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="8" width="34" height="24" rx="3"/>
+          <path d="m5 10 15 12 15-12M5 30l10-10m20 10L25 20"/>
+        </svg>
+        <div class="model-placeholder-label">
+          RESEARCH CONTACT
         </div>
+
+        <h3>
+          Muhammad Fakhruddin
+        </h3>
+
+        <p>
+          Research Center for Computing<br>
+          National Research and Innovation Agency (BRIN)<br>
+          Indonesia
+        </p>
+
+        <p>
+          muha356@brin.go.id
+        </p>
 
       </div>
 
