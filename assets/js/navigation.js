@@ -1,4 +1,13 @@
 (() => {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const worker = new URL('../../status-worker.js', document.currentScript.src);
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(worker).catch(() => {
+        console.warn('BROMO offline page unavailable.');
+      });
+    }, { once: true });
+  }
+
   const nav = document.querySelector('.nav-links');
   const header = nav.closest('.site-header');
   const toggle = document.createElement('button');

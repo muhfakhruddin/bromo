@@ -324,7 +324,7 @@ async function run() {
   let stage = 'site preparation';
   try {
     for (const name of required) assert(files.has(name), 'Missing page: ' + name);
-    const html = [...files].filter(f => f.endsWith('.html'));
+    const html = [...files].filter(f => f.endsWith('.html') && f !== '404.html');
     const ids = new Map(), links = [], warnings = new Set(), errors = [];
     browser = await chromium.launch({ channel: 'chrome', headless: true });
     page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
@@ -347,6 +347,27 @@ async function run() {
       return route.abort();
     });
     log('Chrome ' + browser.version() + ' | site files: ' + files.size);
+    stage = 'recovery pages';
+    const recovery = await browser.newPage();
+    try {
+      const missing = await recovery.goto(base + 'products/missing/page.html');
+      assert.equal(missing.status(), 404);
+      assert.equal(await recovery.locator('h1').innerText(), 'Page not found');
+      assert(await recovery.locator('img').evaluate(image => image.naturalWidth > 0));
+      await recovery.getByRole('link', { name: 'Back to home' }).click();
+      assert.equal(recovery.url(), base);
+      await recovery.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+      await recovery.context().setOffline(true);
+      await recovery.goto(base + 'about.html');
+      assert.equal(await recovery.locator('h1').innerText(), 'You’re offline');
+      await recovery.context().setOffline(false);
+      await recovery.getByRole('link', { name: 'Try again' }).click();
+      await recovery.locator('h1.about-title, h1').first().waitFor();
+      assert.equal((await recovery.locator('h1').innerText()).trim(), 'About BROMO');
+    } finally {
+      await recovery.context().close();
+    }
+    log('PASS nested 404, offline fallback and retry');
     for (const file of html) {
       stage = 'page checks for ' + file;
       await checkPage(page, base, file, links, ids, warnings);
