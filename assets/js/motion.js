@@ -145,16 +145,40 @@
   const trace = landscapeTrace();
   let lastY = scrollY, lastTime = -Infinity, direction = 0, skipUntil = 0;
 
+  function pauseReveals(now) {
+    if (now >= skipUntil) {
+      timelines.forEach(timeline => timeline.progress(1));
+      trace?.reset();
+    }
+    skipUntil = now + 180;
+  }
+
+  // A touchpad can keep sending wheel events after scroll events stop.
+  function atEnd(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        event.deltaY <= 0 || Math.abs(event.deltaX) >= event.deltaY ||
+        event.target.closest?.('select, textarea, [contenteditable], .nav-links, .report-table, #vectorMap')) return;
+    const root = document.scrollingElement;
+    if (root.scrollHeight - root.clientHeight - scrollY > 1) return;
+    if (event.cancelable) event.preventDefault();
+    pauseReveals(performance.now());
+  }
+
+  const end = document.querySelector('.footer-copyright');
+  if (end) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) window.addEventListener('wheel', atEnd, { passive: false });
+      else window.removeEventListener('wheel', atEnd);
+    }).observe(end);
+  }
+
   window.addEventListener('scroll', () => {
     const now = performance.now();
     const delta = scrollY - lastY;
     const elapsed = now - lastTime;
-    if (Math.sign(delta) === direction && elapsed < 120 && Math.abs(delta) > Math.max(48, elapsed * 1.8)) {
-      if (now >= skipUntil) {
-        timelines.forEach(timeline => timeline.progress(1));
-        trace?.reset();
-      }
-      skipUntil = now + 150;
+    if (Math.sign(delta) === direction && elapsed < 120 &&
+        Math.abs(delta) > Math.max(24, elapsed * 1.5)) {
+      pauseReveals(now);
     }
     lastY = scrollY;
     lastTime = now;

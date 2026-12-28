@@ -19,6 +19,15 @@ function log(message) {
 }
 
 async function checkScrollReplay(page, base) {
+  await page.goto(base + 'publications.html');
+  await page.evaluate(() => scrollTo(0, document.scrollingElement.scrollHeight));
+  await page.mouse.move(460, 640);
+  const bottom = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 42);
+  assert.equal(await page.evaluate(() => scrollY), bottom);
+  await page.mouse.wheel(0, -96);
+  await page.waitForFunction(y => scrollY < y - 50, bottom);
+  assert.equal(await page.locator('.loading-view').count(), 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(base + 'about.html');
   const card = page.locator('.focus-area').first();
