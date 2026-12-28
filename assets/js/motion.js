@@ -143,6 +143,24 @@
 
   alignMenu();
   const trace = landscapeTrace();
+  let lastY = scrollY, lastTime = -Infinity, direction = 0, skipUntil = 0;
+
+  window.addEventListener('scroll', () => {
+    const now = performance.now();
+    const delta = scrollY - lastY;
+    const elapsed = now - lastTime;
+    if (Math.sign(delta) === direction && elapsed < 120 && Math.abs(delta) > Math.max(48, elapsed * 1.8)) {
+      if (now >= skipUntil) {
+        timelines.forEach(timeline => timeline.progress(1));
+        trace?.reset();
+      }
+      skipUntil = now + 150;
+    }
+    lastY = scrollY;
+    lastTime = now;
+    direction = Math.sign(delta);
+  }, { passive: true });
+
   function init() {
     entrance?.disconnect();
     exit?.disconnect();
@@ -160,7 +178,7 @@
         if (!isIntersecting) continue;
         entrance.unobserve(target);
         exit.observe(target);
-        reveal(target);
+        if (performance.now() >= skipUntil) reveal(target);
       }
     }, { rootMargin: `-${header + 20}px 0px -20px 0px` });
     exit = new IntersectionObserver(entries => {
@@ -225,7 +243,7 @@
       element.classList.remove('motion-lit');
     }
     element.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch' || reduce.matches) return;
+      if (event.pointerType === 'touch' || reduce.matches || performance.now() < skipUntil) return;
       move(event);
       animateIcon(element);
     });
