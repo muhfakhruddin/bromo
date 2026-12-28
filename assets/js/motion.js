@@ -206,7 +206,6 @@
   }
 
   function illuminate(element) {
-    const hero = element.matches('.hero');
     let frame, timer;
     function move(event) {
       if (reduce.matches || event.pointerType === 'touch' && event.type !== 'pointerdown') return;
@@ -215,22 +214,15 @@
         const box = element.getBoundingClientRect();
         const x = event.clientX - box.left;
         const y = event.clientY - box.top;
-        if (hero) {
-          element.style.setProperty('--orbit-x', (x / box.width - .5) * 50 + 'px');
-          element.style.setProperty('--orbit-y', (y / box.height - .5) * 40 + 'px');
-        } else {
-          element.style.setProperty('--spot-x', x + 'px');
-          element.style.setProperty('--spot-y', y + 'px');
-          element.classList.add('motion-lit');
-        }
+        element.style.setProperty('--spot-x', x + 'px');
+        element.style.setProperty('--spot-y', y + 'px');
+        element.classList.add('motion-lit');
       });
     }
     function clear() {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       element.classList.remove('motion-lit');
-      element.style.removeProperty('--orbit-x');
-      element.style.removeProperty('--orbit-y');
     }
     element.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch' || reduce.matches) return;
@@ -242,7 +234,7 @@
       if (event.pointerType !== 'touch') clear();
     });
     element.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' || reduce.matches || hero) return;
+      if (event.pointerType !== 'touch' || reduce.matches) return;
       clear();
       move(event);
       animateIcon(element);
@@ -252,7 +244,7 @@
     reduce.addEventListener('change', clear);
   }
 
-  document.querySelectorAll('.hero, .focus-area, .product-card, .approach-link').forEach(illuminate);
+  document.querySelectorAll('.focus-area, .product-card, .approach-link').forEach(illuminate);
 
   const network = document.querySelector('.about-network');
   if (network) {

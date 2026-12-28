@@ -137,22 +137,6 @@
     to { box-shadow: inset 0 0 transparent; }
   }
 
-  .hero::before, .hero::after {
-    animation: orbit-in 1050ms var(--motion-ease) backwards;
-  }
-
-  .hero::after { animation-delay: 120ms; }
-
-  .hero::before, .hero::after {
-    pointer-events: none;
-    transition: translate 420ms var(--motion-ease);
-    translate: var(--orbit-x, 0px) var(--orbit-y, 0px);
-  }
-
-  .hero::after {
-    translate: calc(var(--orbit-x, 0px) * -.65) calc(var(--orbit-y, 0px) * -.65);
-  }
-
   .focus-area { position: relative; }
 
   :is(.focus-area, .product-card, .approach-link)::before {
@@ -183,9 +167,6 @@
     .team-institutions > li:hover img { scale: 1.04; }
   }
 
-  @keyframes orbit-in {
-    from { opacity: 0; transform: scale(.84) translateX(18px); }
-  }
 }
 
 .about-trace {

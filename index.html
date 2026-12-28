@@ -33,6 +33,8 @@
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/home.css">
+  <script defer src="assets/js/home.js"></script>
 </head>
 
 <body>
@@ -78,6 +80,20 @@
 <main id="main-content" tabindex="-1">
 
 <section class="hero">
+  <div class="terrain" hidden>
+    <canvas class="summit" role="img" tabindex="0" aria-label="Mountain model. Drag to rotate or use arrow keys. Home resets the view." width="1440" height="1152"></canvas>
+    <div class="rotor" role="group" aria-label="Rotate mountain">
+      <button type="button" data-turn="left" aria-label="Rotate left" title="Rotate left">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 2 11l5 5M3 11h11c9 0 9 9-1 9"/></svg>
+      </button>
+      <button type="button" data-turn="reset" aria-label="Reset view" title="Reset view">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      </button>
+      <button type="button" data-turn="right" aria-label="Rotate right" title="Rotate right">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 6 5 5-5 5M21 11H10c-9 0-9 9 1 9"/></svg>
+      </button>
+    </div>
+  </div>
 
   <div class="container">
 

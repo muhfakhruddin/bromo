@@ -35,6 +35,28 @@ async function checkScrollReplay(page, base) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+async function checkTerrain(page, base) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + 'index.html');
+  const summit = page.locator('canvas.summit');
+  assert(await summit.isVisible(), 'Mountain did not load');
+  const changeFromStart = () => summit.evaluate(async canvas => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const initial = canvas.initialPixels ??= pixels;
+    let error = 0;
+    for (let i = 0; i < pixels.length; i++) error += Math.abs(pixels[i] - initial[i]);
+    return error / pixels.length;
+  });
+  await changeFromStart();
+  await page.getByRole('button', { name: 'Rotate right' }).click();
+  assert(await changeFromStart() > 5, 'Mountain did not rotate');
+  await summit.press('Home');
+  // Allow subpixel rasterization differences when drawing the same view again.
+  assert(await changeFromStart() < 0.01, 'Mountain did not reset');
+  await page.emulateMedia({ reducedMotion: null });
+}
+
 async function checkBreadcrumb(page, base, file) {
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
   if (file === 'index.html') {
@@ -346,6 +368,9 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'interactive mountain';
+    await checkTerrain(page, base);
+    log('PASS mountain rotation and keyboard reset');
     stage = 'scroll replay';
     await checkScrollReplay(page, base);
     log('PASS scroll replay and reduced motion');
