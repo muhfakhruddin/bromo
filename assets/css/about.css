@@ -1,0 +1,241 @@
+/* About page */
+.about-hero {
+  padding: clamp(44px, 5vw, 72px) 0 clamp(58px, 6vw, 88px);
+}
+
+.about-intro,
+.about-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  gap: clamp(38px, 6vw, 84px);
+  align-items: start;
+}
+
+.about-intro {
+  align-items: center;
+  gap: 4%;
+}
+
+.about-intro .product-breadcrumb {
+  margin-bottom: clamp(28px, 3vw, 46px);
+}
+
+.about-intro .product-detail-title {
+  font-size: clamp(48px, 5.5vw, 74px);
+  line-height: 1.04;
+}
+
+.about-intro .product-detail-lead {
+  margin: 24px 0 0;
+  font-size: clamp(18px, 1.5vw, 20px);
+}
+
+.about-landscape {
+  width: 100%;
+  height: auto;
+  filter: contrast(1.08) brightness(1.01);
+  mix-blend-mode: multiply;
+}
+
+.about-page .model-section {
+  padding-block: clamp(58px, 7vw, 96px);
+}
+
+.about-page .model-step,
+.about-page .model-label {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.about-page .model-step::after {
+  content: "";
+  width: 30px;
+  height: 1px;
+  margin: 0 12px;
+  background: currentColor;
+}
+
+.about-columns .model-section-title {
+  margin: 28px 0 0;
+  font-size: clamp(32px, 3.15vw, 44px);
+  text-wrap: balance;
+}
+
+.about-columns .model-text:last-child {
+  margin-bottom: 0;
+}
+
+.about-overview strong {
+  color: var(--bromo-black);
+}
+
+.about-focus {
+  align-items: end;
+}
+
+.focus-areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 48px;
+  background: white;
+  border-block: 1px solid #e5dfdc;
+}
+
+.focus-area {
+  padding: 32px 26px;
+}
+
+.focus-area + .focus-area {
+  border-left: 1px solid #e5dfdc;
+}
+
+.about-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  color: var(--bromo-red);
+  margin-bottom: 28px;
+}
+
+.focus-area .model-placeholder-label,
+.contact-details .model-placeholder-label {
+  margin-bottom: 12px;
+}
+
+.focus-area h3,
+.contact-details h3 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.focus-area p,
+.contact-details p {
+  margin: 0;
+  color: var(--bromo-gray);
+  line-height: 1.65;
+}
+
+.about-network {
+  display: block;
+  margin-top: 30px;
+  width: min(100%, 344px);
+  color: #f5c3ad;
+}
+
+.about-collaboration {
+  align-items: center;
+}
+
+.about-contact .model-text {
+  margin-top: 24px;
+}
+
+.contact-details {
+  padding: clamp(26px, 3vw, 44px);
+  background: var(--bromo-ivory);
+  border-top: 2px solid var(--bromo-red);
+}
+
+.contact-details .about-icon {
+  float: right;
+  margin: -10px 0 0 8px;
+}
+
+.contact-details h3 {
+  clear: both;
+  font-size: 28px;
+}
+
+.contact-details p:last-child {
+  margin-top: 20px;
+  color: var(--bromo-dark-red);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1120px) {
+  .focus-areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .focus-area:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .focus-area:nth-child(n + 3) {
+    border-top: 1px solid #e5dfdc;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .about-columns .model-section-title {
+    margin-top: 20px;
+  }
+
+  .about-network {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .about-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .about-landscape {
+    max-width: 560px;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 620px) {
+  .about-intro .product-detail-title {
+    font-size: clamp(40px, 12vw, 58px);
+  }
+
+  .about-page .model-label {
+    letter-spacing: 0.12em;
+  }
+
+  .about-page .model-step::after {
+    width: 20px;
+    margin: 0 8px;
+  }
+
+  .focus-areas {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 30px;
+  }
+
+  .focus-area {
+    padding: 26px 20px;
+  }
+
+  .focus-area + .focus-area {
+    border-left: 0;
+    border-top: 1px solid #e5dfdc;
+  }
+
+  .focus-area .about-icon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 18px;
+  }
+
+  .contact-details .about-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
