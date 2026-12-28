@@ -1,10 +1,12 @@
 <p align="center">
   <a href="https://muhfakhruddin.github.io/bromo/">
-    <img src="assets/images/bromo.webp" alt="BROMO · Kolaborasi &amp; Kontribusi" width="320">
+    <img src="assets/images/bromo-share.jpg" alt="BROMO" width="104" height="104">
   </a>
 </p>
 
-<h1 align="center">Biomathematical Research on Modeling &amp; Optimization</h1>
+<h1 align="center">BROMO</h1>
+
+<p align="center"><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
 
 <p align="center">
   <a href="https://muhfakhruddin.github.io/bromo/"><strong>Visit BROMO</strong></a> ·
