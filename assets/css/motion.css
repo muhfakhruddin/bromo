@@ -1,4 +1,3 @@
-/* Shared motion. Content remains visible without scripting or animation. */
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --motion-ease: cubic-bezier(.2, .75, .22, 1);
@@ -144,7 +143,6 @@
 
   .hero::after { animation-delay: 120ms; }
 
-  /* The existing homepage rings react to the pointer, within the hero. */
   .hero::before, .hero::after {
     pointer-events: none;
     transition: translate 420ms var(--motion-ease);
@@ -190,7 +188,6 @@
   }
 }
 
-/* The trace shares the illustration's grid cell and intrinsic aspect ratio. */
 .about-trace {
   display: none;
 }

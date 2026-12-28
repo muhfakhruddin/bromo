@@ -68,7 +68,7 @@
     enter(element, element, inRow ? Math.min(index, 3) * 70 : 0);
   }
 
-  // Decorative curve in the original 768 x 512 illustration, never a data series.
+  // Coordinates follow the decorative illustration.
   function landscapeTrace() {
     const image = document.querySelector('.about-landscape');
     const svg = document.querySelector('.about-trace');
@@ -128,7 +128,6 @@
     return { start, reset };
   }
 
-  // Recreate the previous underline locally. Navigation never waits for an effect.
   function alignMenu() {
     if (!document.referrer || reduce.matches || innerWidth <= 800) return;
     const from = new URL(document.referrer);
@@ -154,8 +153,7 @@
     timelines.clear();
     if (reduce.matches || document.hidden) return;
 
-    // Wait until the element clears the edge by more than its 12px travel.
-    // Rearm only after a full exit, even when scrolling in reverse.
+    // The 20px threshold exceeds the 12px animation to prevent edge flicker.
     const header = document.querySelector('.site-header').offsetHeight;
     entrance = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
@@ -191,7 +189,6 @@
     }
   }
 
-  // Keep each interactive effect local and let touch scrolling pass through.
   function animateIcon(card) {
     const icon = card.querySelector('.about-icon');
     if (!icon) return;
@@ -257,7 +254,6 @@
 
   document.querySelectorAll('.hero, .focus-area, .product-card, .approach-link').forEach(illuminate);
 
-  // Highlight only edges already present in the collaboration illustration.
   const network = document.querySelector('.about-network');
   if (network) {
     const nodes = [...network.querySelectorAll('circle')];
@@ -298,7 +294,7 @@
   });
 
   document.addEventListener('focusin', event => {
-    // A keyboard target must never move away from the focus indicator.
+    // Stop motion on keyboard focus.
     for (const timeline of timelines.values()) {
       if (timeline.getChildren().some(tween => tween.targets().some(el => el.contains(event.target)))) {
         timeline.progress(1);
