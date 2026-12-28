@@ -27,6 +27,7 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert.equal(await page.locator('h1').count(), 1, file + ': expected one H1');
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
   assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
+  assert.equal(await page.evaluate(() => window.gsap?.version), '3.15.1', file + ': local GSAP');
   await page.keyboard.press('Tab');
   assert(await page.locator('.skip-link').evaluate(a => a === document.activeElement));
   await page.keyboard.press('Enter');
