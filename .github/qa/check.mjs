@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core';
 import { prepareSite } from './site.mjs';
 
 const require = createRequire(import.meta.url);
+const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const menu = ['Home', 'Research Products', 'Vector-Web', 'Publications', 'About'];
 const destinations = ['index.html', 'products.html', 'vector-web.html', 'publications.html', 'about.html'];
 const required = [...destinations, 'products/pneumonia/index.html',
@@ -61,7 +62,16 @@ async function checkPage(page, base, file, links, ids, warnings) {
     links.push({ file, target, hash: decodeURIComponent(u.hash.slice(1)) });
   }
 
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  for (const rule of ["default-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
+    assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
+  }
+  assert(!policy.includes('unsafe-'), file + ': unsafe CSP');
+  assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'),
+    'strict-origin-when-cross-origin');
+  assert.deepEqual(await page.evaluate(() => window.policyErrors), [], file + ': policy violation');
+  // Run the audit through the browser test API without relaxing the page policy.
+  await page.evaluate(axeSource + '\n;void 0;');
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
   for (const width of [1440, 801, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -219,6 +229,10 @@ async function run() {
     browser = await chromium.launch({ channel: 'chrome', headless: true });
     page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
     page.setDefaultTimeout(8000);
+    await page.addInitScript(() => {
+      window.policyErrors = [];
+      document.addEventListener('securitypolicyviolation', e => window.policyErrors.push(e.effectiveDirective));
+    });
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => {
       if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
@@ -276,6 +290,8 @@ async function run() {
     await page.setViewportSize({ width: 1440, height: 900 });
     stage = 'Vector-Web and browser errors';
     await checkMap(page, base);
+    assert.deepEqual(await page.evaluate(() => window.policyErrors), [], 'Map policy violation');
+    log('PASS page policies and map resources');
     stage = 'Leaflet integrity and offline handling';
     await checkMapFallback(page, base);
     log('PASS Leaflet integrity and map fallback');

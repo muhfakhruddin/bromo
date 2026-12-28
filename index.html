@@ -4,6 +4,11 @@
 <head>
 
   <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'"
+  >
 
   <meta
     name="viewport"
@@ -216,8 +221,7 @@
       <div>
 
         <div
-          class="section-label"
-          style="color: var(--bromo-red); opacity: 1;"
+          class="section-label section-label-accent"
         >
           Featured Research
         </div>
