@@ -1,0 +1,69 @@
+.product-detail-title { font-size: clamp(35px, 4.75vw, 68px); }
+.product-detail-title span { font-size: .91em; }
+.product-tags { padding-top: 18px; }
+.product-tag { background: white; }
+.figure-options { margin-top: 22px; }
+.diagrams {
+  color: #9d3827;
+  background: linear-gradient(#f4f1e9, transparent);
+  padding: 6px 5%;
+}
+.layer svg { display: block; width: 100%; }
+.chapter-index {
+  border-bottom: 1px solid #e5dcd4;
+  color: var(--bromo-dark-red);
+  font-size: 15px;
+  font-weight: 600;
+}
+.chapter-index summary {
+  cursor: pointer;
+  padding: 20px 0;
+  list-style: none;
+}
+.chapter-index summary::-webkit-details-marker {display:none}
+.chapter-index summary::after { content: '+'; float: right; font-size: 20px; }
+.chapter-index [open] summary::after { content: '−'; }
+.chapter-index details div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  padding-bottom: 25px;
+  gap: 0 28px;
+}
+.chapter-index a {
+  display: flex;
+  padding: 12px 0;
+  color: var(--bromo-black);
+  text-decoration: none;
+}
+.chapter-index a:hover { color: var(--bromo-red); }
+.chapter-index span { color: var(--bromo-red); font-size: 13px; margin: 2px 18px 0 0; }
+.model-section {
+  padding: clamp(50px, 5.6vw, 80px) 0;
+  scroll-margin-top: 92px;
+}
+.model-section-grid { grid-template-columns: .8fr 2fr; gap: 8%; }
+.model-section-grid > div:first-child { display: flex; gap: 18px; align-items: baseline; }
+.model-step { display: flex; align-items: center; gap: 14px; margin: 0; }
+.model-step::after {content: ''; width: 28px; height: 1px; background: currentColor;}
+.model-label { letter-spacing: .13em; line-height: 1.55; }
+.model-section-title { margin-bottom: 20px; }
+.model-placeholder {
+  border: none;
+  border-top: 1px solid #cb968b;
+  padding: 24px 0 0;
+  background: transparent;
+  margin-top: 28px;
+}
+.model-placeholder-label {margin-bottom: 12px;}
+.model-structure-preview {margin-top: 20px; font-weight: 600;}
+.model-section-dark {background:#f6efe6;color:var(--bromo-black)}
+.model-section-dark :is(.model-step, .model-label, .scientific-reference span) {color:var(--bromo-dark-red)}
+.model-section-dark .model-text {color:#594e4b}
+.scientific-reference {border-color:#d9c3b9;}
+.scientific-reference strong {color:var(--bromo-black)}
+@media(max-width: 920px){
+  .model-section-grid { grid-template-columns: 1fr; gap: 20px; }
+}
+@media(max-width: 540px){
+  .product-detail-title {font-size: 9.4vw;}
+}

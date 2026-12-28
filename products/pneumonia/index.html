@@ -44,6 +44,9 @@
   <script defer src="../../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../../assets/js/motion.js"></script>
   <script defer src="../../assets/js/footer.js"></script>
+  <link rel="stylesheet" href="../../assets/css/research-detail.css">
+  <link rel="stylesheet" href="../../assets/css/pneumonia.css">
+  <script defer src="../../assets/js/research-detail.js"></script>
 </head>
 
 <body>
@@ -93,14 +96,7 @@
           Research Product · Pneumonia
         </div>
 
-        <h1 class="product-detail-title">
-          Pneumonia & Environment
-        </h1>
-
-      </div>
-
-      <div>
-
+        <h1 class="product-detail-title">Pneumonia <span>&amp; Environment</span></h1>
         <p class="product-detail-lead">
           Mathematical and computational exploration of
           pneumonia dynamics and their relationships with
@@ -126,16 +122,72 @@
           </span>
 
         </div>
-
+        <div class="figure-options" role="group" aria-label="Choose an environmental indicator" hidden>
+            <button type="button" aria-controls="heat" data-label="Temperature">Temperature</button>
+            <button type="button" aria-controls="mist" data-label="Humidity">Humidity</button>
+            <button type="button" aria-controls="rain" data-label="Rainfall">Rainfall</button>
+            <button type="button" aria-controls="light" data-label="Solar exposure">Solar exposure</button>
+            <button type="button" aria-controls="air" data-label="Air quality">Air quality</button>
+        </div>
       </div>
 
+      <figure class="research-figure">
+        <img src="../../assets/images/pneumonia-plate.svg" alt="" width="600" height="248">
+        <div class="diagrams">
+          <div class="layer" id="heat">
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 84Q65 74 111 84T205 84M335 84Q385 72 433 84T524 84M261 59V23a9 9 0 0 1 18 0V59a17 17 0 1 1 -18 0M270 70V32M285 28h10m-10 10h6m-6 10h10" stroke-width="2.4"/><circle cx="270" cy="73" r="9" fill="currentColor"/><path d="M218 64q-9-10 0-20t0-20M236 64q-9-10 0-20t0-20M309 64q-9-10 0-20t0-20M327 64q-9-10 0-20t0-20"/>
+            </svg>
+          </div>
+          <div class="layer" id="mist" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M270 10Q223 73 270 74Q317 73 270 10ZM224 33Q195 75 224 75Q253 75 224 33ZM316 33Q287 75 316 75Q345 75 316 33Z"/><path d="M15 76Q77 48 145 71T274 66T398 68T525 65" transform="translate(0 20)"/>
+            </svg>
+          </div>
+          <div class="layer" id="rain" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M221 48H320C345 48 339 19 311 23C299 2 260 5 251 26C230 14 207 29 221 48Z"/><path d="M226 57l-10 17m26-17l-17 29m32-29l-9 16m25-16l-19 32m34-32l-10 17m25-17l-17 29m32-29l-9 16" stroke-width="3"/><path d="M15 76Q77 48 145 71T274 66T398 68T525 65" transform="translate(0 23)"/>
+            </svg>
+          </div>
+          <div class="layer" id="light" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="270" cy="52" r="24" stroke-width="2.6"/><path d="M270 11V20M270 84V94M229 52H238M302 52H311M241 23L247 29M293 75L299 81M241 81L247 75M293 29L299 23M24 53H210M330 53H516M126 36H200M340 36H414M126 70H200M340 70H414"/>
+            </svg>
+          </div>
+          <div class="layer" id="air" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 50H330Q365 50 359 28C355 9 329 15 329 28M112 66H292C326 66 315 95 296 93M213 34H260C281 34 275 12 262 15M356 67H510"/><g fill="currentColor"><circle cx="165" cy="28" r="3"/><circle cx="387" cy="44" r="4"/><circle cx="350" cy="79" r="3"/><circle cx="99" cy="63" r="2"/></g>
+            </svg>
+          </div>
+        </div>
+        <figcaption aria-live="polite">
+          <span>Environmental indicators</span>
+          <strong>Temperature</strong>
+        </figcaption>
+      </figure>
     </div>
-
   </div>
 
 </section>
 
-<section class="model-section">
+<nav class="chapter-index container" aria-label="On this page">
+  <details>
+    <summary>On this page</summary>
+    <div>
+      <a href="#overview"><span>01</span>Overview</a>
+      <a href="#environmental-context"><span>02</span>Environmental Context</a>
+      <a href="#environmental-variables"><span>03</span>Environmental Variables</a>
+      <a href="#data"><span>04</span>Data</a>
+      <a href="#modeling-framework"><span>05</span>Modeling Framework</a>
+      <a href="#model-configuration"><span>06</span>Model Configuration</a>
+      <a href="#analysis-prediction"><span>07</span>Analysis & Prediction</a>
+      <a href="#results"><span>08</span>Results</a>
+      <a href="#scientific-basis"><span>09</span>Scientific Basis</a>
+    </div>
+  </details>
+</nav>
+
+<section class="model-section" id="overview" tabindex="-1">
 
   <div class="container">
 
@@ -183,7 +235,7 @@
 
 </section>
 
-<section class="model-section model-section-soft">
+<section class="model-section model-section-soft" id="environmental-context" tabindex="-1">
 
   <div class="container">
 
@@ -244,7 +296,7 @@
 
 </section>
 
-<section class="model-section">
+<section class="model-section" id="environmental-variables" tabindex="-1">
 
   <div class="container">
 
@@ -302,7 +354,7 @@
 
 </section>
 
-<section class="model-section model-section-soft">
+<section class="model-section model-section-soft" id="data" tabindex="-1">
 
   <div class="container">
 
@@ -363,7 +415,7 @@
 
 </section>
 
-<section class="model-section">
+<section class="model-section" id="modeling-framework" tabindex="-1">
 
   <div class="container">
 
@@ -420,7 +472,7 @@
 
 </section>
 
-<section class="model-section model-section-soft">
+<section class="model-section model-section-soft" id="model-configuration" tabindex="-1">
 
   <div class="container">
 
@@ -476,7 +528,7 @@
 
 </section>
 
-<section class="model-section">
+<section class="model-section" id="analysis-prediction" tabindex="-1">
 
   <div class="container">
 
@@ -536,7 +588,7 @@
 
 </section>
 
-<section class="model-section model-section-soft">
+<section class="model-section model-section-soft" id="results" tabindex="-1">
 
   <div class="container">
 
@@ -593,7 +645,7 @@
 
 </section>
 
-<section class="model-section model-section-dark">
+<section class="model-section model-section-dark" id="scientific-basis" tabindex="-1">
 
   <div class="container">
 
