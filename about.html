@@ -16,6 +16,7 @@
   >
 
   <title>About | BROMO</title>
+  <link rel="icon" type="image/x-icon" href="assets/images/fav.ico">
 
   <meta
     name="description"
@@ -32,34 +33,20 @@
   <script defer src="assets/js/navigation.js"></script>
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/footer.js"></script>
 </head>
-
 
 <body>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
-
-
-<!-- =========================
-     NAVIGATION
-     ========================= -->
 
 <header class="site-header">
 
   <div class="container navbar">
 
     <a href="index.html" class="brand">
-
-      <span class="brand-mark">
-        B
-      </span>
-
-      <span class="brand-name">
-        BROMO
-      </span>
-
+      <img src="assets/images/bromo.webp" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
     </a>
-
 
     <nav id="site-nav" class="nav-links" aria-label="Main">
 
@@ -91,21 +78,17 @@
 
 <main class="about-page" id="main-content" tabindex="-1">
 
-
-
-<!-- =========================
-     ABOUT HEADER
-     ========================= -->
-
 <section class="product-detail-hero about-hero">
+  <nav aria-label="Breadcrumb" class="container breadcrumb">
+    <ol>
+      <li><a href="index.html">BROMO</a></li>
+      <li aria-current="page">About</li>
+    </ol>
+  </nav>
 
   <div class="container about-intro">
 
     <div>
-      <div class="product-breadcrumb">
-        BROMO / About
-      </div>
-
       <div class="product-code">
         About the Platform
       </div>
@@ -163,12 +146,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     01 ABOUT BROMO
-     ========================= -->
-
 <section class="model-section">
 
   <div class="container">
@@ -224,12 +201,6 @@
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     02 RESEARCH FOCUS
-     ========================= -->
 
 <section class="model-section model-section-soft">
 
@@ -366,12 +337,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     03 RESEARCH LEAD
-     ========================= -->
-
 <section class="model-section" id="research-lead" aria-labelledby="lead-name">
 
   <div class="container lead-profile">
@@ -425,12 +390,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     04 TEAM & COLLABORATORS
-     ========================= -->
-
 <section class="model-section model-section-soft" id="team" aria-labelledby="team-title">
 
   <div class="container team-directory">
@@ -459,6 +418,9 @@
           <h3>Universitas Islam Indonesia</h3>
           <ul class="team-members" role="list">
             <li>Atina Ahdika</li>
+            <li>Ahmad Saiful Jamil</li>
+            <li>Allun Samudra Harum</li>
+            <li>Arya Galih Buana</li>
             <li>Hilal Azhar Fawaz</li>
           </ul>
         </div>
@@ -504,7 +466,7 @@
         <img src="assets/images/institutions/bmkg.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>BMKG</h3>
+          <h3>Badan Meteorologi, Klimatologi, dan Geofisika (BMKG)</h3>
           <ul class="team-members" role="list">
             <li>Ardhasena Sopaheluwakan</li>
           </ul>
@@ -526,11 +488,10 @@
         <img src="assets/images/institutions/brin.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>BRIN</h3>
+          <h3>Badan Riset dan Inovasi Nasional (BRIN)</h3>
           <ul class="team-members" role="list">
             <li>Inna Syafarina</li>
             <li>Pandji Wibawa Dhewantara</li>
-            <li>Emil Kristanti</li>
           </ul>
         </div>
       </li>
@@ -539,12 +500,6 @@
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     05 RESEARCH SUPPORT
-     ========================= -->
 
 <section class="model-section">
 
@@ -591,12 +546,6 @@
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     06 OPEN COLLABORATION
-     ========================= -->
 
 <section class="model-section model-section-dark">
 
@@ -658,12 +607,6 @@
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     07 CONTACT
-     ========================= -->
 
 <section class="model-section">
 
@@ -728,16 +671,11 @@
 
 </main>
 
-<!-- =========================
-     FOOTER
-     ========================= -->
-
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-identity">
       <a class="footer-brand" href="index.html">
-        <span class="brand-mark">B</span>
-        <span class="brand-name">BROMO</span>
+        <img src="assets/images/bromo.webp" width="64" height="60" alt="BROMO">
       </a>
       <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
       <p>Modeling biological systems and their interactions with the environment.</p>
@@ -765,9 +703,8 @@
       </svg>
     </a>
   </div>
-  <p class="container footer-copyright">&copy; 2026 BROMO. All rights reserved.</p>
+  <p class="container footer-copyright">&copy; <span class="copyright-years">2026</span> BROMO. All rights reserved.</p>
 </footer>
-
 
 </body>
 

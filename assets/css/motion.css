@@ -1,4 +1,3 @@
-/* Shared motion. Content remains visible without scripting or animation. */
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --motion-ease: cubic-bezier(.2, .75, .22, 1);
@@ -70,12 +69,12 @@
     }
   }
 
-  .brand-mark, .footer-top svg, .lead-contact span, .focus-area .about-icon {
+  .footer-brand, .footer-top svg, .lead-contact span, .focus-area .about-icon {
     transition: transform 280ms var(--motion-ease);
   }
 
-  :is(.brand, .footer-brand):is(:hover, :focus-visible) .brand-mark {
-    transform: rotate(-8deg) scale(1.05);
+  .footer-brand:is(:hover, :focus-visible) {
+    transform: scale(1.04);
   }
 
   .lead-contact:is(:hover, :focus-visible) span { transform: translateY(4px); }
@@ -138,23 +137,6 @@
     to { box-shadow: inset 0 0 transparent; }
   }
 
-  .hero::before, .hero::after {
-    animation: orbit-in 1050ms var(--motion-ease) backwards;
-  }
-
-  .hero::after { animation-delay: 120ms; }
-
-  /* The existing homepage rings react to the pointer, within the hero. */
-  .hero::before, .hero::after {
-    pointer-events: none;
-    transition: translate 420ms var(--motion-ease);
-    translate: var(--orbit-x, 0px) var(--orbit-y, 0px);
-  }
-
-  .hero::after {
-    translate: calc(var(--orbit-x, 0px) * -.65) calc(var(--orbit-y, 0px) * -.65);
-  }
-
   .focus-area { position: relative; }
 
   :is(.focus-area, .product-card, .approach-link)::before {
@@ -185,12 +167,8 @@
     .team-institutions > li:hover img { scale: 1.04; }
   }
 
-  @keyframes orbit-in {
-    from { opacity: 0; transform: scale(.84) translateX(18px); }
-  }
 }
 
-/* The trace shares the illustration's grid cell and intrinsic aspect ratio. */
 .about-trace {
   display: none;
 }

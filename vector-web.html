@@ -11,13 +11,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Vector-Web | BROMO</title>
+  <link rel="icon" type="image/x-icon" href="assets/images/fav.ico">
 
   <meta
     name="description"
     content="Vector-Web is a community-based spatial observation platform for exploring suspected disease vector reports across Indonesia."
   >
 
-  <!-- Leaflet -->
   <link
     rel="stylesheet"
     id="leaflet-css"
@@ -26,7 +26,6 @@
     crossorigin="anonymous"
   >
 
-  <!-- BROMO -->
   <link
     rel="stylesheet"
     href="assets/css/style.css"
@@ -35,23 +34,18 @@
   <script defer src="assets/js/navigation.js"></script>
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/footer.js"></script>
 </head>
-
 
 <body>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<!-- =====================================================
-     NAVIGATION
-===================================================== -->
-
 <header class="site-header">
   <div class="container navbar">
 
     <a href="index.html" class="brand">
-      <span class="brand-mark">B</span>
-      <span class="brand-name">BROMO</span>
+      <img src="assets/images/bromo.webp" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
     </a>
 
     <nav id="site-nav" class="nav-links" aria-label="Main">
@@ -67,17 +61,15 @@
 
 <main id="main-content" tabindex="-1">
 
-
-<!-- =====================================================
-     HERO
-===================================================== -->
-
 <section class="product-detail-hero">
-  <div class="container">
+  <nav aria-label="Breadcrumb" class="container breadcrumb">
+    <ol>
+      <li><a href="index.html">BROMO</a></li>
+      <li aria-current="page">Vector-Web</li>
+    </ol>
+  </nav>
 
-    <div class="product-breadcrumb">
-      BROMO / Vector-Web
-    </div>
+  <div class="container">
 
     <div class="product-detail-grid">
 
@@ -122,11 +114,6 @@
     </div>
   </div>
 </section>
-
-
-<!-- =====================================================
-     01 OVERVIEW
-===================================================== -->
 
 <section class="model-section">
   <div class="container">
@@ -175,11 +162,6 @@
   </div>
 </section>
 
-
-<!-- =====================================================
-     02 VECTOR DASHBOARD
-===================================================== -->
-
 <section
   class="vector-dashboard-section"
   id="vector-dashboard"
@@ -211,11 +193,6 @@
       </div>
 
     </div>
-
-
-    <!-- =============================
-         FILTERS
-    ============================== -->
 
     <div class="vector-map-filters">
 
@@ -261,7 +238,6 @@
 
       </div>
 
-
       <div class="vector-filter-group">
 
         <label class="vector-filter-label" for="cityFilter">
@@ -278,7 +254,6 @@
         </select>
 
       </div>
-
 
       <div class="vector-filter-group">
 
@@ -300,11 +275,6 @@
 
     </div>
 
-
-    <!-- =============================
-         SUMMARY
-    ============================== -->
-
     <div class="vector-stat-grid">
 
       <div class="vector-stat-card">
@@ -325,7 +295,6 @@
         </span>
 
       </div>
-
 
       <div class="vector-stat-card">
 
@@ -349,7 +318,6 @@
 
       </div>
 
-
       <div class="vector-stat-card">
 
         <span class="vector-stat-label">
@@ -371,7 +339,6 @@
         </span>
 
       </div>
-
 
       <div class="vector-stat-card">
 
@@ -397,11 +364,6 @@
 
     </div>
 
-
-    <!-- =============================
-         MAP
-    ============================== -->
-
     <p id="map-unavailable" class="vector-demo-note" role="status" hidden>
       The interactive map is unavailable. Use the location filters and the
       reports by city table below to explore the demonstration data.
@@ -415,9 +377,6 @@
         aria-label="Suspected vector reports by city"
         class="vector-live-map"
       ></div>
-
-
-      <!-- LEGEND -->
 
       <div class="vector-live-legend">
 
@@ -438,9 +397,6 @@
         </p>
 
       </div>
-
-
-      <!-- MAP NOTE -->
 
       <div class="vector-map-disclaimer">
 
@@ -463,11 +419,6 @@
 
     </div>
 
-
-    <!-- =============================
-         SELECTED AREA
-    ============================== -->
-
     <div class="vector-area-summary" role="status" aria-atomic="true">
 
       <div>
@@ -486,7 +437,6 @@
         </p>
 
       </div>
-
 
       <div class="vector-area-numbers">
 
@@ -513,7 +463,6 @@
       </div>
 
     </div>
-
 
     <p class="vector-demo-note">
       Current observations are demonstration data used to
@@ -543,11 +492,6 @@
   </div>
 </section>
 
-
-<!-- =====================================================
-     03 HOW TO READ THE MAP
-===================================================== -->
-
 <section class="model-section">
   <div class="container">
 
@@ -560,7 +504,6 @@
           Map Interpretation
         </div>
       </div>
-
 
       <div>
 
@@ -575,7 +518,6 @@
           appear yellow, while increasing concentrations
           progress through orange toward red.
         </p>
-
 
         <div class="vector-summary-grid">
 
@@ -596,7 +538,6 @@
 
           </div>
 
-
           <div class="vector-summary-card">
 
             <span>
@@ -613,7 +554,6 @@
             </p>
 
           </div>
-
 
           <div class="vector-summary-card">
 
@@ -641,11 +581,6 @@
   </div>
 </section>
 
-
-<!-- =====================================================
-     04 COMMUNITY REPORT
-===================================================== -->
-
 <section
   class="model-section model-section-soft"
   id="submit-observation"
@@ -665,7 +600,6 @@
 
       </div>
 
-
       <div>
 
         <h2 class="model-section-title">
@@ -679,7 +613,6 @@
           breeding sites together with supporting spatial
           and observational information.
         </p>
-
 
         <div class="vector-form-preview">
 
@@ -701,7 +634,6 @@
 
           </div>
 
-
           <div class="vector-form-grid">
 
             <div class="vector-field">
@@ -718,7 +650,6 @@
 
             </div>
 
-
             <div class="vector-field">
 
               <label for="observation-date">
@@ -732,7 +663,6 @@
               >
 
             </div>
-
 
             <div class="vector-field">
 
@@ -748,7 +678,6 @@
 
             </div>
 
-
             <div class="vector-field">
 
               <label for="observation-city">
@@ -763,7 +692,6 @@
 
             </div>
 
-
             <div class="vector-field vector-field-wide">
 
               <label for="observation-location">
@@ -777,7 +705,6 @@
               >
 
             </div>
-
 
             <div class="vector-field vector-field-wide">
 
@@ -800,7 +727,6 @@
 
             </div>
 
-
             <div class="vector-field vector-field-wide">
 
               <label for="observation-notes">
@@ -816,7 +742,6 @@
             </div>
 
           </div>
-
 
           <button
             class="btn btn-primary"
@@ -834,11 +759,6 @@
   </div>
 </section>
 
-
-<!-- =====================================================
-     05 VERIFICATION
-===================================================== -->
-
 <section class="model-section">
   <div class="container">
 
@@ -854,7 +774,6 @@
 
       </div>
 
-
       <div>
 
         <h2 class="model-section-title">
@@ -868,7 +787,6 @@
           separately to communicate the level of review
           associated with those reports.
         </p>
-
 
         <div class="vector-workflow">
 
@@ -889,11 +807,9 @@
 
           </div>
 
-
           <div class="vector-workflow-arrow">
             →
           </div>
-
 
           <div class="vector-workflow-card">
 
@@ -912,11 +828,9 @@
 
           </div>
 
-
           <div class="vector-workflow-arrow">
             →
           </div>
-
 
           <div class="vector-workflow-card">
 
@@ -944,11 +858,6 @@
   </div>
 </section>
 
-
-<!-- =====================================================
-     06 DATA & METHODOLOGY
-===================================================== -->
-
 <section class="model-section model-section-dark">
 
   <div class="container">
@@ -964,7 +873,6 @@
         </div>
 
       </div>
-
 
       <div>
 
@@ -988,7 +896,6 @@
           disease transmission risk.
         </p>
 
-
         <div class="scientific-reference">
 
           <span>
@@ -1010,16 +917,11 @@
 
 </main>
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-identity">
       <a class="footer-brand" href="index.html">
-        <span class="brand-mark">B</span>
-        <span class="brand-name">BROMO</span>
+        <img src="assets/images/bromo.webp" width="64" height="60" alt="BROMO">
       </a>
       <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
       <p>Modeling biological systems and their interactions with the environment.</p>
@@ -1047,18 +949,15 @@
       </svg>
     </a>
   </div>
-  <p class="container footer-copyright">&copy; 2026 BROMO. All rights reserved.</p>
+  <p class="container footer-copyright">&copy; <span class="copyright-years">2026</span> BROMO. All rights reserved.</p>
 </footer>
 
-
-<!-- Leaflet -->
 <script
   src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
   crossorigin="anonymous">
 </script>
 
-<!-- Vector-Web -->
 <script src="assets/js/vector-map.js"></script>
 
 </body>

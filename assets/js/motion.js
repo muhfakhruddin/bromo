@@ -7,15 +7,15 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.2,.75,.22,1)';
   const running = new Set();
-  let observer;
-  const timelines = new Set();
+  let entrance, exit;
+  const timelines = new Map();
 
-  function sequence() {
+  function sequence(element) {
     const timeline = gsap.timeline({
       defaults: { ease: 'power2.out' },
-      onComplete: () => timelines.delete(timeline)
+      onComplete: () => timelines.delete(element)
     });
-    timelines.add(timeline);
+    timelines.set(element, timeline);
     return timeline;
   }
 
@@ -25,17 +25,17 @@
     animation.onfinish = animation.oncancel = () => running.delete(animation);
   }
 
-  function enter(elements, delay = 0) {
+  function enter(element, elements, delay = 0) {
     const targets = [].concat(elements).filter(el =>
       el && !el.matches(':focus-within, :target') && !el.closest(':target:not(main)'));
     if (!targets.length) return;
-    sequence().from(targets, {
+    sequence(element).from(targets, {
       y: 12, duration: .48, stagger: .065, clearProps: 'transform'
     }, delay / 1000);
   }
 
   function drawNetwork(network) {
-    const timeline = sequence();
+    const timeline = sequence(network);
     for (const line of network.querySelectorAll('g path')) {
       const length = line.getTotalLength();
       timeline.fromTo(line,
@@ -55,17 +55,20 @@
       return;
     }
 
-    if (element.matches('.vector-dashboard-section, .model-section, .about-section, .approaches-section, .products-section')) {
-      enter(element.querySelector('h2, .vector-dashboard-title'), 45);
+    if (element.matches('h1')) {
+      const hero = element.closest('section');
+      const titles = hero.querySelectorAll('.hero-eyebrow, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
+      enter(element, [...titles]);
       return;
     }
+    if (element.matches('h2')) return enter(element, element, 45);
     const peers = [...element.parentElement.children];
     const index = peers.indexOf(element);
     const inRow = index > 0 && peers[index - 1].offsetTop === element.offsetTop;
-    enter(element, inRow ? Math.min(index, 3) * 70 : 0);
+    enter(element, element, inRow ? Math.min(index, 3) * 70 : 0);
   }
 
-  // Decorative curve in the original 768 x 512 illustration, never a data series.
+  // Coordinates follow the decorative illustration.
   function landscapeTrace() {
     const image = document.querySelector('.about-landscape');
     const svg = document.querySelector('.about-trace');
@@ -125,7 +128,6 @@
     return { start, reset };
   }
 
-  // Recreate the previous underline locally. Navigation never waits for an effect.
   function alignMenu() {
     if (!document.referrer || reduce.matches || innerWidth <= 800) return;
     const from = new URL(document.referrer);
@@ -142,43 +144,51 @@
   alignMenu();
   const trace = landscapeTrace();
   function init() {
-    observer?.disconnect();
+    entrance?.disconnect();
+    exit?.disconnect();
+    document.querySelectorAll('.motion-draw').forEach(el => el.classList.remove('motion-draw'));
     trace?.reset();
     running.forEach(animation => animation.cancel());
     timelines.forEach(timeline => timeline.revert());
     timelines.clear();
     if (reduce.matches || document.hidden) return;
 
-    if (!location.hash && scrollY < 10) {
-      const hero = document.querySelector('main > section:first-child');
-      const titles = hero.querySelectorAll('.hero-eyebrow, .product-breadcrumb, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
-      enter([...titles]);
-    }
-
-    observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        if (entry.boundingClientRect.bottom > 76) reveal(entry.target);
+    // The 20px threshold exceeds the 12px animation to prevent edge flicker.
+    const header = document.querySelector('.site-header').offsetHeight;
+    entrance = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        entrance.unobserve(target);
+        exit.observe(target);
+        reveal(target);
       }
-    }, { rootMargin: '-76px 0px -6% 0px' });
+    }, { rootMargin: `-${header + 20}px 0px -20px 0px` });
+    exit = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) continue;
+        exit.unobserve(target);
+        timelines.get(target)?.progress(1);
+        if (target.matches('.model-step')) target.parentElement.classList.remove('motion-draw');
+        if (target.matches('.about-trace')) trace.reset();
+        entrance.observe(target);
+      }
+    }, { rootMargin: `-${header}px 0px 0px 0px` });
 
     document.querySelectorAll([
-      'main > section:not(:first-child)', '.model-step', '.product-card',
+      'main h1', 'main > section:not(:first-child) h2', '.model-step', '.product-card',
       '.approach-card', '.focus-area', '.team-institutions > li',
       '.about-network', '.contact-details', '.lead-person img'
-    ].join(',')).forEach(element => observer.observe(element));
+    ].join(',')).forEach(element => entrance.observe(element));
     const image = document.querySelector('.about-landscape');
     if (image && trace) {
       const watch = () => {
-        if (!reduce.matches) observer.observe(document.querySelector('.about-trace'));
+        if (!reduce.matches) entrance.observe(document.querySelector('.about-trace'));
       };
       if (image.complete) watch();
       else image.addEventListener('load', watch, { once: true });
     }
   }
 
-  // Keep each interactive effect local and let touch scrolling pass through.
   function animateIcon(card) {
     const icon = card.querySelector('.about-icon');
     if (!icon) return;
@@ -196,7 +206,6 @@
   }
 
   function illuminate(element) {
-    const hero = element.matches('.hero');
     let frame, timer;
     function move(event) {
       if (reduce.matches || event.pointerType === 'touch' && event.type !== 'pointerdown') return;
@@ -205,22 +214,15 @@
         const box = element.getBoundingClientRect();
         const x = event.clientX - box.left;
         const y = event.clientY - box.top;
-        if (hero) {
-          element.style.setProperty('--orbit-x', (x / box.width - .5) * 50 + 'px');
-          element.style.setProperty('--orbit-y', (y / box.height - .5) * 40 + 'px');
-        } else {
-          element.style.setProperty('--spot-x', x + 'px');
-          element.style.setProperty('--spot-y', y + 'px');
-          element.classList.add('motion-lit');
-        }
+        element.style.setProperty('--spot-x', x + 'px');
+        element.style.setProperty('--spot-y', y + 'px');
+        element.classList.add('motion-lit');
       });
     }
     function clear() {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       element.classList.remove('motion-lit');
-      element.style.removeProperty('--orbit-x');
-      element.style.removeProperty('--orbit-y');
     }
     element.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch' || reduce.matches) return;
@@ -232,7 +234,7 @@
       if (event.pointerType !== 'touch') clear();
     });
     element.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' || reduce.matches || hero) return;
+      if (event.pointerType !== 'touch' || reduce.matches) return;
       clear();
       move(event);
       animateIcon(element);
@@ -242,9 +244,8 @@
     reduce.addEventListener('change', clear);
   }
 
-  document.querySelectorAll('.hero, .focus-area, .product-card, .approach-link').forEach(illuminate);
+  document.querySelectorAll('.focus-area, .product-card, .approach-link').forEach(illuminate);
 
-  // Highlight only edges already present in the collaboration illustration.
   const network = document.querySelector('.about-network');
   if (network) {
     const nodes = [...network.querySelectorAll('circle')];
@@ -285,8 +286,8 @@
   });
 
   document.addEventListener('focusin', event => {
-    // A keyboard target must never move away from the focus indicator.
-    for (const timeline of timelines) {
+    // Stop motion on keyboard focus.
+    for (const timeline of timelines.values()) {
       if (timeline.getChildren().some(tween => tween.targets().some(el => el.contains(event.target)))) {
         timeline.progress(1);
       }

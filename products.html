@@ -18,6 +18,7 @@
   <title>
     Research Products | BROMO
   </title>
+  <link rel="icon" type="image/x-icon" href="assets/images/fav.ico">
 
   <meta
     name="description"
@@ -33,34 +34,20 @@
   <script defer src="assets/js/navigation.js"></script>
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/footer.js"></script>
 </head>
-
 
 <body>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
-
-
-<!-- =========================
-     NAVIGATION
-     ========================= -->
 
 <header class="site-header">
 
   <div class="container navbar">
 
     <a href="index.html" class="brand">
-
-      <span class="brand-mark">
-        B
-      </span>
-
-      <span class="brand-name">
-        BROMO
-      </span>
-
+      <img src="assets/images/bromo.webp" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
     </a>
-
 
     <nav id="site-nav" class="nav-links" aria-label="Main">
 
@@ -92,13 +79,13 @@
 
 <main id="main-content" tabindex="-1">
 
-
-
-<!-- =========================
-     PAGE HEADER
-     ========================= -->
-
 <section class="products-section">
+  <nav aria-label="Breadcrumb" class="container breadcrumb">
+    <ol>
+      <li><a href="index.html">BROMO</a></li>
+      <li aria-current="page">Research Products</li>
+    </ol>
+  </nav>
 
   <div class="container">
 
@@ -119,7 +106,6 @@
 
       </div>
 
-
       <p class="products-intro">
         BROMO Research Products translate mathematical and
         computational research into explorable models,
@@ -129,18 +115,7 @@
 
     </div>
 
-
-
-    <!-- =========================
-         PRODUCT CATALOG
-         ========================= -->
-
     <div class="products-grid">
-
-
-      <!-- =========================
-           DENGUE MODELING
-           ========================= -->
 
       <a
         href="products/dengue/"
@@ -179,12 +154,6 @@
 
       </a>
 
-
-
-      <!-- =========================
-           PNEUMONIA & ENVIRONMENT
-           ========================= -->
-
       <a
         href="products/pneumonia/"
         class="product-card"
@@ -222,18 +191,11 @@
 
       </a>
 
-
     </div>
 
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     RESEARCH DIRECTION
-     ========================= -->
 
 <section class="model-section model-section-soft">
 
@@ -248,7 +210,6 @@
         </div>
 
       </div>
-
 
       <div>
 
@@ -285,8 +246,7 @@
   <div class="container footer-grid">
     <div class="footer-identity">
       <a class="footer-brand" href="index.html">
-        <span class="brand-mark">B</span>
-        <span class="brand-name">BROMO</span>
+        <img src="assets/images/bromo.webp" width="64" height="60" alt="BROMO">
       </a>
       <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
       <p>Modeling biological systems and their interactions with the environment.</p>
@@ -314,7 +274,7 @@
       </svg>
     </a>
   </div>
-  <p class="container footer-copyright">&copy; 2026 BROMO. All rights reserved.</p>
+  <p class="container footer-copyright">&copy; <span class="copyright-years">2026</span> BROMO. All rights reserved.</p>
 </footer>
 
 </body>

@@ -18,6 +18,63 @@ function log(message) {
   report.push(message);
 }
 
+async function checkScrollReplay(page, base) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base + 'about.html');
+  const card = page.locator('.focus-area').first();
+  for (let visit = 0; visit < 2; visit++) {
+    await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => gsap.isTweening(document.querySelector('.focus-area')));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !gsap.isTweening(document.querySelector('.focus-area')));
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(!await card.evaluate(el => gsap.isTweening(el)), 'Unexpected motion with reduced motion enabled');
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+async function checkTerrain(page, base) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + 'index.html');
+  const summit = page.locator('canvas.summit');
+  assert(await summit.isVisible(), 'Mountain did not load');
+  const changeFromStart = () => summit.evaluate(async canvas => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const initial = canvas.initialPixels ??= pixels;
+    let error = 0;
+    for (let i = 0; i < pixels.length; i++) error += Math.abs(pixels[i] - initial[i]);
+    return error / pixels.length;
+  });
+  await changeFromStart();
+  await page.getByRole('button', { name: 'Rotate right' }).click();
+  assert(await changeFromStart() > 5, 'Mountain did not rotate');
+  await summit.press('Home');
+  // Allow subpixel rasterization differences when drawing the same view again.
+  assert(await changeFromStart() < 0.01, 'Mountain did not reset');
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+async function checkBreadcrumb(page, base, file) {
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+  if (file === 'index.html') {
+    assert.equal(await trail.count(), 0);
+    return;
+  }
+  const parents = ['index.html'];
+  if (file.startsWith('products/')) parents.push('products.html');
+  if (file.startsWith('products/dengue/') && !file.endsWith('/index.html')) {
+    parents.push('products/dengue/index.html');
+  }
+  if (file.endsWith('/host-vector.html')) parents.push('products/dengue/temporal.html');
+  const urls = await trail.getByRole('link').evaluateAll(list => list.map(a => a.href));
+  assert.deepEqual(urls, parents.map(path => base + path), file + ': breadcrumb destinations');
+  assert(await trail.locator('li:last-child[aria-current="page"]').isVisible(), file + ': current page');
+  assert.equal(await trail.locator('[aria-current] a').count(), 0);
+}
+
 async function checkPage(page, base, file, links, ids, warnings) {
   // Exercise the same directory URLs used on GitHub Pages.
   const url = base + file.replace(/\/index\.html$/, '/');
@@ -27,6 +84,12 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert.equal(await page.locator('h1').count(), 1, file + ': expected one H1');
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
   assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
+  await checkBreadcrumb(page, base, file);
+  const faces = await page.evaluate(async () => {
+    const requested = ['700 48px "IBM Plex Sans"', '470 36px Newsreader'];
+    return Promise.all(requested.map(async font => (await document.fonts.load(font)).length));
+  });
+  assert.deepEqual(faces, [1, 1], file + ': local fonts');
   assert.equal(await page.evaluate(() => window.gsap?.version), '3.15.1', file + ': local GSAP');
   await page.keyboard.press('Tab');
   assert(await page.locator('.skip-link').evaluate(a => a === document.activeElement));
@@ -36,7 +99,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
     s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
 
   const copyright = page.locator('footer .footer-copyright');
-  assert.equal(await copyright.innerText(), '© 2026 BROMO. All rights reserved.', file + ': copyright');
+  const year = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', year: 'numeric' }).format();
+  const years = Number(year) > 2026 ? '2026–' + year : '2026';
+  assert.equal(await copyright.innerText(), '© ' + years + ' BROMO. All rights reserved.', file + ': copyright');
   assert(await copyright.isVisible(), file + ': hidden copyright');
 
   const nav = page.locator('nav.nav-links a');
@@ -46,6 +111,14 @@ async function checkPage(page, base, file, links, ids, warnings) {
   const hrefs = await nav.evaluateAll(list => list.map(a => a.href));
   assert.deepEqual(hrefs, destinations.map(d => base + d), file + ': global menu destinations');
   assert.equal(await page.locator('a.brand').evaluate(a => a.href), base + 'index.html', file + ': logo');
+  const logo = page.locator('a.brand img');
+  const footerLogo = page.locator('a.footer-brand img');
+  assert.equal(await footerLogo.evaluate(el => el.src), await logo.evaluate(el => el.src), file + ': footer logo');
+  assert(await footerLogo.evaluate(el => el.naturalWidth && el.alt === 'BROMO'), file + ': footer identity');
+  assert.equal(await page.locator('a.footer-brand').evaluate(el => el.href), base + 'index.html');
+  assert(await logo.evaluate(img => img.naturalWidth > 0 && img.alt.includes('BROMO')), file + ': missing logo');
+  assert.equal(await page.locator('link[rel="icon"]').evaluate(el => el.href),
+    base + 'assets/images/fav.ico', file + ': favicon');
   const data = await page.evaluate(() => ({
     ids: [...document.querySelectorAll('[id]')].map(e => e.id),
     refs: [...document.querySelectorAll('a[href],link[href],script[src],img[src]')]
@@ -78,10 +151,32 @@ async function checkPage(page, base, file, links, ids, warnings) {
   // Run the audit through the browser test API without relaxing the page policy.
   await page.evaluate(axeSource + '\n;void 0;');
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
-  for (const width of [1440, 801, 800, 390, 320]) {
+  for (const width of [1440, 1024, 901, 801, 800, 768, 540, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
+    if (width === 320) {
+      const fits = await page.evaluate(() => {
+        const sizes = [...document.querySelectorAll('main h1, main h2, main h3, main p')]
+          .map(el => [el, el.style.fontSize, parseFloat(getComputedStyle(el).fontSize)]);
+        try {
+          for (const [el, , size] of sizes) el.style.fontSize = size * 1.25 + 'px';
+          return document.documentElement.scrollWidth <= innerWidth &&
+            sizes.every(([el]) => el.scrollWidth <= el.clientWidth + 1);
+        } finally {
+          for (const [el, original] of sizes) el.style.fontSize = original;
+        }
+      });
+      assert(fits, file + ': enlarged text overflow at ' + width);
+    }
+    assert(await logo.evaluate(img => {
+      const box = img.getBoundingClientRect();
+      const header = img.closest('header').getBoundingClientRect();
+      const menu = document.querySelector(innerWidth > 800 ? '.nav-links' : '.nav-toggle');
+      return box.width > 0 && box.top >= header.top && box.bottom <= header.bottom &&
+        box.right + 8 <= menu.getBoundingClientRect().left &&
+        Math.abs(box.width * img.naturalHeight / img.naturalWidth - box.height) < 1;
+    }), file + ': logo size or menu overlap at ' + width);
     if (file === 'index.html' && width <= 390) {
       assert(await page.locator('.hero-title').evaluate(el => {
         const text = document.createRange();
@@ -273,6 +368,12 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'interactive mountain';
+    await checkTerrain(page, base);
+    log('PASS mountain rotation and keyboard reset');
+    stage = 'scroll replay';
+    await checkScrollReplay(page, base);
+    log('PASS scroll replay and reduced motion');
     stage = 'mobile navigation';
     await page.setViewportSize({ width: 390, height: 844 });
     for (const [index, dest] of destinations.entries()) {

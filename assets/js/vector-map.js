@@ -1,14 +1,3 @@
-/* =========================================================
-   BROMO VECTOR-WEB
-   Interactive Community Observation Map
-   Prototype data only
-   ========================================================= */
-
-
-/* =========================================================
-   MAP INITIALIZATION
-   ========================================================= */
-
 function hasMapStyles() {
   // Failed requests can still leave an empty or inaccessible stylesheet.
   try {
@@ -46,14 +35,7 @@ function initializeMap() {
 
 const map = initializeMap();
 
-
-
-/* =========================================================
-   PROVINCE / CITY MAP EXTENTS
-   Prototype list.
-   More Indonesian administrative areas can be added later.
-   ========================================================= */
-
+// The prototype covers a subset of administrative areas.
 const areas = {
 
   indonesia: {
@@ -61,7 +43,6 @@ const areas = {
     center: [-2.5, 118],
     zoom: 5
   },
-
 
   dki: {
     name: "DKI Jakarta",
@@ -103,7 +84,6 @@ const areas = {
     }
   },
 
-
   jabar: {
     name: "West Java",
     center: [-6.90, 107.60],
@@ -138,7 +118,6 @@ const areas = {
     }
   },
 
-
   banten: {
     name: "Banten",
     center: [-6.40, 106.10],
@@ -160,7 +139,6 @@ const areas = {
 
     }
   },
-
 
   jateng: {
     name: "Central Java",
@@ -184,7 +162,6 @@ const areas = {
     }
   },
 
-
   jatim: {
     name: "East Java",
     center: [-7.54, 112.24],
@@ -207,7 +184,6 @@ const areas = {
     }
   },
 
-
   bali: {
     name: "Bali",
     center: [-8.4095, 115.1889],
@@ -226,16 +202,7 @@ const areas = {
 
 };
 
-
-
-/* =========================================================
-   DEMONSTRATION REPORT DATA
-
-   IMPORTANT:
-   These values are interface demonstration data only.
-   They are NOT actual surveillance findings.
-   ========================================================= */
-
+// Demo reports do not represent surveillance findings.
 const reports = [
 
   {
@@ -251,7 +218,6 @@ const reports = [
     reported: 13
   },
 
-
   {
     province: "dki",
     city: "jakarta_selatan",
@@ -264,7 +230,6 @@ const reports = [
     pending: 21,
     reported: 12
   },
-
 
   {
     province: "jabar",
@@ -279,7 +244,6 @@ const reports = [
     reported: 16
   },
 
-
   {
     province: "jabar",
     city: "bogor",
@@ -292,7 +256,6 @@ const reports = [
     pending: 15,
     reported: 10
   },
-
 
   {
     province: "jabar",
@@ -307,7 +270,6 @@ const reports = [
     reported: 12
   },
 
-
   {
     province: "banten",
     city: "tangerang",
@@ -320,7 +282,6 @@ const reports = [
     pending: 17,
     reported: 10
   },
-
 
   {
     province: "jateng",
@@ -335,7 +296,6 @@ const reports = [
     reported: 7
   },
 
-
   {
     province: "jatim",
     city: "surabaya",
@@ -348,7 +308,6 @@ const reports = [
     pending: 19,
     reported: 13
   },
-
 
   {
     province: "bali",
@@ -365,12 +324,6 @@ const reports = [
 
 ];
 
-
-
-/* =========================================================
-   REPORT DENSITY COLOR
-   ========================================================= */
-
 function getDensityColor(total) {
 
   if (total >= 80) {
@@ -384,12 +337,6 @@ function getDensityColor(total) {
   return "#f0c84b";
 }
 
-
-
-/* =========================================================
-   REPORT CIRCLE SIZE
-   ========================================================= */
-
 function getRadius(total) {
 
   return Math.max(
@@ -399,19 +346,7 @@ function getRadius(total) {
 
 }
 
-
-
-/* =========================================================
-   MAP LAYER
-   ========================================================= */
-
 const reportLayer = map ? L.layerGroup().addTo(map) : null;
-
-
-
-/* =========================================================
-   FILTER ELEMENTS
-   ========================================================= */
 
 const provinceFilter =
   document.getElementById("provinceFilter");
@@ -421,12 +356,6 @@ const cityFilter =
 
 const periodFilter =
   document.getElementById("periodFilter");
-
-
-
-/* =========================================================
-   GET CITY NAME
-   ========================================================= */
 
 function getCityName(province, city) {
 
@@ -444,12 +373,6 @@ function getCityName(province, city) {
 
 }
 
-
-
-/* =========================================================
-   GET PROVINCE NAME
-   ========================================================= */
-
 function getProvinceName(province) {
 
   if (areas[province]) {
@@ -460,12 +383,6 @@ function getProvinceName(province) {
 
 }
 
-
-
-/* =========================================================
-   POPUP
-   ========================================================= */
-
 function createPopup(report) {
 
   const verifiedPercentage =
@@ -474,7 +391,6 @@ function createPopup(report) {
           (report.verified / report.total) * 100
         )
       : 0;
-
 
   return `
 
@@ -492,11 +408,9 @@ function createPopup(report) {
         ${getProvinceName(report.province)}
       </div>
 
-
       <div class="report-popup-total">
         ${report.total} Reports
       </div>
-
 
       <div>
         Verified:
@@ -513,7 +427,6 @@ function createPopup(report) {
         <strong>${report.reported}</strong>
       </div>
 
-
       <div class="report-popup-share">
         Verified proportion:
         <strong>${verifiedPercentage}%</strong>
@@ -525,12 +438,6 @@ function createPopup(report) {
 
 }
 
-
-
-/* =========================================================
-   FILTER REPORTS
-   ========================================================= */
-
 function getFilteredReports() {
 
   const province =
@@ -538,7 +445,6 @@ function getFilteredReports() {
 
   const city =
     cityFilter.value;
-
 
   return reports.filter(report => {
 
@@ -556,17 +462,10 @@ function getFilteredReports() {
 
 }
 
-
-
-/* =========================================================
-   DRAW REPORTS
-   ========================================================= */
-
 function drawReports() {
 
   const filteredReports =
     getFilteredReports();
-
 
   updateSummary(filteredReports);
   updateReportTable(filteredReports);
@@ -577,7 +476,6 @@ function drawReports() {
 
     const color =
       getDensityColor(report.total);
-
 
     const circle =
       L.circleMarker(
@@ -595,11 +493,9 @@ function drawReports() {
         }
       );
 
-
     circle.bindPopup(
       createPopup(report)
     );
-
 
     circle.addTo(reportLayer);
     const marker = circle.getElement();
@@ -650,12 +546,6 @@ function updateReportTable(filteredReports) {
   }
 }
 
-
-
-/* =========================================================
-   SUMMARY
-   ========================================================= */
-
 function updateSummary(filteredReports) {
 
   const totals =
@@ -681,7 +571,6 @@ function updateSummary(filteredReports) {
 
     );
 
-
   document.getElementById("totalReports").textContent =
     totals.total;
 
@@ -693,7 +582,6 @@ function updateSummary(filteredReports) {
 
   document.getElementById("reportedOnly").textContent =
     totals.reported;
-
 
   document.getElementById("areaTotal").textContent =
     totals.total;
@@ -707,7 +595,6 @@ function updateSummary(filteredReports) {
   document.getElementById("areaReported").textContent =
     totals.reported;
 
-
   const percentage = value => {
 
     if (totals.total === 0) {
@@ -720,18 +607,15 @@ function updateSummary(filteredReports) {
 
   };
 
-
   document.getElementById(
     "verifiedPercent"
   ).textContent =
     `${percentage(totals.verified)}% of reports`;
 
-
   document.getElementById(
     "pendingPercent"
   ).textContent =
     `${percentage(totals.pending)}% of reports`;
-
 
   document.getElementById(
     "reportedPercent"
@@ -740,21 +624,13 @@ function updateSummary(filteredReports) {
 
 }
 
-
-
-/* =========================================================
-   UPDATE CITY OPTIONS
-   ========================================================= */
-
 function updateCityOptions() {
 
   const province =
     provinceFilter.value;
 
-
   cityFilter.innerHTML =
     '<option value="all">All Cities / Regencies</option>';
-
 
   if (
     province !== "all" &&
@@ -780,12 +656,6 @@ function updateCityOptions() {
 
 }
 
-
-
-/* =========================================================
-   UPDATE SELECTED AREA LABEL
-   ========================================================= */
-
 function updateSelectedArea() {
 
   const province =
@@ -794,9 +664,7 @@ function updateSelectedArea() {
   const city =
     cityFilter.value;
 
-
   let label = "Indonesia";
-
 
   if (
     province !== "all" &&
@@ -808,7 +676,6 @@ function updateSelectedArea() {
 
   }
 
-
   if (
     province !== "all" &&
     city !== "all"
@@ -819,18 +686,11 @@ function updateSelectedArea() {
 
   }
 
-
   document.getElementById(
     "selectedArea"
   ).textContent = label;
 
 }
-
-
-
-/* =========================================================
-   MAP NAVIGATION
-   ========================================================= */
 
 function updateMapView() {
   if (!map) return;
@@ -840,7 +700,6 @@ function updateMapView() {
 
   const city =
     cityFilter.value;
-
 
   if (province === "all") {
 
@@ -856,7 +715,6 @@ function updateMapView() {
 
   }
 
-
   if (
     city !== "all" &&
     areas[province].cities &&
@@ -865,7 +723,6 @@ function updateMapView() {
 
     const selectedCity =
       areas[province].cities[city];
-
 
     map.flyTo(
       selectedCity.center,
@@ -879,7 +736,6 @@ function updateMapView() {
 
   }
 
-
   map.flyTo(
     areas[province].center,
     areas[province].zoom,
@@ -889,12 +745,6 @@ function updateMapView() {
   );
 
 }
-
-
-
-/* =========================================================
-   PROVINCE CHANGE
-   ========================================================= */
 
 provinceFilter.addEventListener(
   "change",
@@ -911,12 +761,6 @@ provinceFilter.addEventListener(
   }
 );
 
-
-
-/* =========================================================
-   CITY CHANGE
-   ========================================================= */
-
 cityFilter.addEventListener(
   "change",
   function () {
@@ -930,13 +774,7 @@ cityFilter.addEventListener(
   }
 );
 
-
-
-/* =========================================================
-   PERIOD CHANGE
-   Placeholder until reports contain timestamps.
-   ========================================================= */
-
+// Period filtering requires timestamps, which demo reports lack.
 periodFilter.addEventListener(
   "change",
   function () {
@@ -945,12 +783,6 @@ periodFilter.addEventListener(
 
   }
 );
-
-
-
-/* =========================================================
-   INITIAL RENDER
-   ========================================================= */
 
 updateCityOptions();
 

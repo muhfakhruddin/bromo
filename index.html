@@ -16,6 +16,7 @@
   >
 
   <title>BROMO | Biomathematical Research on Modeling & Optimization</title>
+  <link rel="icon" type="image/x-icon" href="assets/images/fav.ico">
 
   <meta
     name="description"
@@ -31,34 +32,22 @@
   <script defer src="assets/js/navigation.js"></script>
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
+  <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/home.css">
+  <script defer src="assets/js/home.js"></script>
 </head>
-
 
 <body>
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
-
-
-<!-- =========================
-     NAVIGATION
-     ========================= -->
 
 <header class="site-header">
 
   <div class="container navbar">
 
     <a href="index.html" class="brand">
-
-      <span class="brand-mark">
-        B
-      </span>
-
-      <span class="brand-name">
-        BROMO
-      </span>
-
+      <img src="assets/images/bromo.webp" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
     </a>
-
 
     <nav id="site-nav" class="nav-links" aria-label="Main">
 
@@ -90,13 +79,21 @@
 
 <main id="main-content" tabindex="-1">
 
-
-
-<!-- =========================
-     HERO
-     ========================= -->
-
 <section class="hero">
+  <div class="terrain" hidden>
+    <canvas class="summit" role="img" tabindex="0" aria-label="Mountain model. Drag to rotate or use arrow keys. Home resets the view." width="1440" height="1152"></canvas>
+    <div class="rotor" role="group" aria-label="Rotate mountain">
+      <button type="button" data-turn="left" aria-label="Rotate left" title="Rotate left">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 2 11l5 5M3 11h11c9 0 9 9-1 9"/></svg>
+      </button>
+      <button type="button" data-turn="reset" aria-label="Reset view" title="Reset view">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      </button>
+      <button type="button" data-turn="right" aria-label="Rotate right" title="Rotate right">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 6 5 5-5 5M21 11H10c-9 0-9 9 1 9"/></svg>
+      </button>
+    </div>
+  </div>
 
   <div class="container">
 
@@ -120,7 +117,6 @@
         with the environment through mathematics, statistics,
         data, computation, and optimization.
       </p>
-
 
       <div class="hero-actions">
 
@@ -146,12 +142,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     ABOUT BROMO
-     ========================= -->
-
 <section
   class="about-section"
   id="about"
@@ -172,7 +162,6 @@
         </h2>
 
       </div>
-
 
       <div>
 
@@ -206,12 +195,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     FEATURED RESEARCH
-     ========================= -->
-
 <section
   class="products-section"
   id="products"
@@ -235,7 +218,6 @@
 
       </div>
 
-
       <p class="products-intro">
         Explore mathematical models, data-driven analyses,
         simulations, forecasting frameworks, and computational
@@ -244,11 +226,7 @@
 
     </div>
 
-
     <div class="products-grid">
-
-
-      <!-- DENGUE MODELING -->
 
       <a
         href="products/dengue/"
@@ -287,10 +265,6 @@
 
       </a>
 
-
-
-      <!-- PNEUMONIA & ENVIRONMENT -->
-
       <a
         href="products/pneumonia/"
         class="product-card"
@@ -328,9 +302,7 @@
 
       </a>
 
-
     </div>
-
 
     <div class="hero-actions">
 
@@ -346,12 +318,6 @@
   </div>
 
 </section>
-
-
-
-<!-- =========================
-     VECTOR-WEB
-     ========================= -->
 
 <section
   class="model-section model-section-soft"
@@ -369,7 +335,6 @@
         </div>
 
       </div>
-
 
       <div>
 
@@ -389,7 +354,6 @@
           geographical patterns and support the development of
           data-driven vector surveillance research.
         </p>
-
 
         <div class="model-placeholder">
 
@@ -413,7 +377,6 @@
 
         </div>
 
-
         <div class="hero-actions">
 
           <a
@@ -433,12 +396,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     PUBLICATIONS
-     ========================= -->
-
 <section
   class="model-section"
   id="publications"
@@ -455,7 +412,6 @@
         </div>
 
       </div>
-
 
       <div>
 
@@ -475,7 +431,6 @@
           connection between scientific research and its
           corresponding computational products.
         </p>
-
 
         <div class="model-placeholder">
 
@@ -503,12 +458,6 @@
 
 </section>
 
-
-
-<!-- =========================
-     OPEN COLLABORATION
-     ========================= -->
-
 <section class="model-section model-section-dark">
 
   <div class="container">
@@ -522,7 +471,6 @@
         </div>
 
       </div>
-
 
       <div>
 
@@ -554,16 +502,11 @@
 
 </main>
 
-<!-- =========================
-     FOOTER
-     ========================= -->
-
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-identity">
       <a class="footer-brand" href="index.html">
-        <span class="brand-mark">B</span>
-        <span class="brand-name">BROMO</span>
+        <img src="assets/images/bromo.webp" width="64" height="60" alt="BROMO">
       </a>
       <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
       <p>Modeling biological systems and their interactions with the environment.</p>
@@ -591,9 +534,8 @@
       </svg>
     </a>
   </div>
-  <p class="container footer-copyright">&copy; 2026 BROMO. All rights reserved.</p>
+  <p class="container footer-copyright">&copy; <span class="copyright-years">2026</span> BROMO. All rights reserved.</p>
 </footer>
-
 
 </body>
 
