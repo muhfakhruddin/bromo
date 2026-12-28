@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+import { prepareSite } from './site.mjs';
+
+const require = createRequire(import.meta.url);
+const menu = ['Home', 'Research Products', 'Vector-Web', 'Publications', 'About'];
+const destinations = ['index.html', 'products.html', 'vector-web.html', 'publications.html', 'about.html'];
+const required = [...destinations, 'products/pneumonia/index.html',
+  ...['index', 'host-vector', 'temporal', 'intermittent', 'spatiotemporal']
+    .map(name => 'products/dengue/' + name + '.html')];
+const report = [];
+function log(message) {
+  console.log(message);
+  report.push(message);
+}
+
+async function checkPage(page, base, file, links, ids, warnings) {
+  // Exercise the same directory URLs used on GitHub Pages.
+  const url = base + file.replace(/\/index\.html$/, '/');
+  const response = await page.goto(url);
+  assert.equal(response.status(), 200, file);
+  assert((await page.title()).trim(), file + ': empty title');
+  assert.equal(await page.locator('h1').count(), 1, file + ': expected one H1');
+  assert(await page.locator('h1').isVisible(), file + ': invisible H1');
+  assert(await page.evaluate(() => [...document.styleSheets].some(s =>
+    s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
+
+  const nav = page.locator('nav.nav-links a');
+  assert.deepEqual((await nav.allTextContents()).map(t => t.trim()), menu, file + ': menu labels');
+  const hrefs = await nav.evaluateAll(list => list.map(a => a.href));
+  assert.deepEqual(hrefs, destinations.map(d => base + d), file + ': global menu destinations');
+  assert.equal(await page.locator('a.brand').evaluate(a => a.href), base + 'index.html', file + ': logo');
+  const data = await page.evaluate(() => ({
+    ids: [...document.querySelectorAll('[id]')].map(e => e.id),
+    refs: [...document.querySelectorAll('a[href],link[href],script[src],img[src]')]
+      .map(e => ({ href: e.href || e.src, blank: e.target === '_blank',
+        protected: e.relList?.contains('noopener') || e.relList?.contains('noreferrer') }))
+  }));
+  ids.set(file, new Set(data.ids));
+  assert.equal(ids.get(file).size, data.ids.length, file + ': repeated ID');
+  for (const ref of data.refs) {
+    if (ref.blank) assert(ref.protected, file + ': unsafe new tab ' + ref.href);
+    const u = new URL(ref.href);
+    if (u.origin !== new URL(base).origin) {
+      assert(['https:', 'mailto:', 'tel:', 'data:'].includes(u.protocol), file + ': check protocol ' + ref.href);
+      continue;
+    }
+    assert(ref.href.startsWith(base), file + ': link outside project ' + ref.href);
+    const target = decodeURIComponent(u.pathname.slice('/bromo/'.length)) +
+      (u.pathname.endsWith('/') ? 'index.html' : '');
+    links.push({ file, target, hash: decodeURIComponent(u.hash.slice(1)) });
+  }
+
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  for (const width of [1440, 801, 800, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      file + ': horizontal overflow at ' + width);
+    if (width > 800) {
+      assert(await nav.first().isVisible(), file + ': missing desktop menu');
+    } else if (!(await nav.first().isVisible())) {
+      warnings.add('NAV-02: menu hidden on small screens');
+    }
+    if (width !== 1440 && width !== 390) continue;
+    const issues = await page.evaluate(async () => {
+      const result = await window.axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
+      });
+      return result.violations.flatMap(v => v.nodes.map(n => ({
+        id: v.id, impact: v.impact, selector: n.target.join(' '),
+        preview: n.target.length === 1 && n.target[0] === '.vector-field:nth-child(1) > select' &&
+          document.querySelector(n.target[0])?.disabled === true
+      })));
+    });
+    for (const issue of issues) {
+      const description = file + ' ' + width + ': ' + issue.id + ' ' + issue.selector;
+      if (file === 'vector-web.html' && issue.id === 'select-name' && issue.preview) {
+        warnings.add('UX-03: disabled observation preview lacks an accessible name');
+      } else if (['critical', 'serious'].includes(issue.impact)) {
+        assert.fail(description);
+      } else warnings.add(description);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function checkMap(page, base) {
+  await page.goto(base + 'vector-web.html');
+  const totals = async () => page.evaluate(() =>
+    ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
+      .map(id => Number(document.getElementById(id).textContent.trim())));
+  assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
+  const dots = page.locator('#vectorMap path.leaflet-interactive');
+  assert.equal(await dots.count(), 9);
+  await page.locator('#provinceFilter').selectOption('dki');
+  assert.deepEqual(await totals(), [172, 101, 46, 25], 'DKI demo summary');
+  await page.locator('#cityFilter').selectOption('jakarta_timur');
+  assert.deepEqual(await totals(), [100, 62, 25, 13], 'East Jakarta demo summary');
+  await page.locator('#cityFilter').selectOption('jakarta_pusat');
+  assert.deepEqual(await totals(), [0, 0, 0, 0], 'Empty demo area');
+  await page.locator('#provinceFilter').selectOption('all');
+  assert.equal(await page.locator('#cityFilter').inputValue(), 'all');
+  assert.equal(await dots.count(), 9);
+  assert.deepEqual(await totals(), [549, 291, 159, 99], 'Reset demo summary');
+}
+
+async function run() {
+  const { base, files, server, dir } = await prepareSite();
+  let browser, page, keep = false;
+  let stage = 'site preparation';
+  try {
+    for (const name of required) assert(files.has(name), 'Missing page: ' + name);
+    const html = [...files].filter(f => f.endsWith('.html'));
+    const ids = new Map(), links = [], warnings = new Set(), errors = [];
+    browser = await chromium.launch({ channel: 'chrome', headless: true });
+    page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('response', r => {
+      if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+    });
+    // No requests to third parties during CI. Use the exact Leaflet release locally.
+    await page.route('**/*', route => {
+      const url = route.request().url();
+      if (url.startsWith(base)) return route.continue();
+      const leaflet = url.match(/^https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:css|js))$/);
+      if (leaflet) return route.fulfill({ path: require.resolve('leaflet/dist/' + leaflet[1]) });
+      if (!/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
+      return route.abort();
+    });
+    log('Chrome ' + browser.version() + ' | site files: ' + files.size);
+    for (const file of html) {
+      stage = 'page checks for ' + file;
+      await checkPage(page, base, file, links, ids, warnings);
+      log('PASS ' + file);
+    }
+    for (const { file, target, hash } of links) {
+      stage = 'internal links in ' + file;
+      assert(files.has(target), file + ': missing ' + target);
+      if (hash) assert(ids.get(target)?.has(hash), file + ': missing ' + target + '#' + hash);
+    }
+    log('PASS ' + links.length + ' local references | ' + html.length * menu.length + ' navigation targets');
+    for (const file of required.filter(f => f.startsWith('products/'))) {
+      for (const [index, dest] of destinations.entries()) {
+        stage = 'navigation from ' + file + ' to ' + dest;
+        await page.goto(base + file.replace(/\/index\.html$/, '/'));
+        await page.locator('nav.nav-links a').nth(index).click();
+        await page.waitForURL(base + dest);
+        assert(await page.locator('h1').isVisible(), file + ' -> ' + dest);
+      }
+    }
+    log('PASS product menu clicks');
+    stage = 'Vector-Web and browser errors';
+    await checkMap(page, base);
+    assert.deepEqual(errors, [], 'Page and network errors: ' + errors.join(', '));
+    log('PASS Vector-Web demo, filters and reset');
+    for (const message of warnings) log('KNOWN / REVIEW: ' + message);
+    log('PASS mandatory checks. External services and scientific validity are outside this test.');
+    if (process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, 'site=' + dir + '\n');
+      keep = true;
+    }
+  } catch (error) {
+    const artifacts = join(import.meta.dirname, 'artifacts');
+    mkdirSync(artifacts, { recursive: true });
+    // A public runner should not copy page data or screenshots into diagnostics.
+    const publicRun = process.env.GITHUB_ACTIONS === 'true';
+    log('FAIL ' + (publicRun ? stage + '. Reproduce locally for details.' : error.message));
+    writeFileSync(join(artifacts, 'failure.txt'), report.join('\n'));
+    if (publicRun) {
+      process.exitCode = 1;
+      return;
+    }
+    if (page) await page.screenshot({ path: join(artifacts, 'failure.png') }).catch(() => {});
+    throw error;
+  } finally {
+    server.close();
+    await browser?.close();
+    // Only remove the private directory created by mkdtemp for this run.
+    if (!keep) rmSync(dir, { recursive: true, force: true });
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+        '### Website QA\n\n' + report.map(s => '    ' + s).join('\n') + '\n');
+    }
+  }
+}
+
+await run();
