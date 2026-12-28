@@ -11,12 +11,11 @@
 .atlas .hero-actions { margin: 20px 0 0; }
 .atlas-figure { margin: 0; min-width: 0; }
 .atlas-chart { position: relative; }
-.atlas-chart img { display: block; width: 100%; height: auto; }
-.atlas-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.atlas-chart svg { display: block; width: 100%; height: auto; }
+.atlas-land path { fill: #e5d6c6; stroke: #855942; stroke-width: .65; }
+.atlas-land .active { fill: #a61919; }
 .atlas-chart text { fill: #58332a; font: 600 15px var(--sans); text-anchor: middle; }
 .atlas-chart .sea { fill: #83694f; font: 450 12px var(--serif); letter-spacing: .22em; }
-.atlas-labels path { stroke: #865741; stroke-width: 1; }
-.atlas-labels .active text { fill: #991624; font-weight: 700; }
 .atlas-pins circle { fill: #8d3124; stroke: white; stroke-width: 1.6; }
 .atlas-pins .outer-ring {
   stroke: #aa101b;
@@ -97,7 +96,7 @@
 .atlas .vector-map-container { display: flex; flex-direction: column; margin: 0; height: auto; border-radius: 5px; box-shadow: none; }
 .atlas .vector-map-container[hidden] { display: none; }
 .atlas .vector-map-container[hidden] + .ranking { grid-column: 1 / -1; }
-.atlas .vector-live-map { flex: 1; min-height: 410px; background: #f3ebe3; }
+.atlas .vector-live-map { flex: 1; min-height: 455px; background: #eef4f5; }
 .atlas-key {
   display: flex;
   flex-wrap: wrap;
@@ -116,7 +115,22 @@
   border-radius: 50%;
 }
 .atlas-key span:nth-child(2)::before { background: #ef6c35; }
-.atlas-key span:last-child::before { background: #a61919; }
+.atlas-key span:nth-child(3)::before { background: #a61919; }
+.atlas-key span:last-child::before { background: #c7cfd4; }
+.atlas .vector-map-container { position: relative; }
+.atlas .leaflet-tile-pane { filter: grayscale(1); opacity: .55; }
+.atlas .leaflet-interactive:focus-visible { outline: 3px solid #10243e; }
+.atlas .area-count {
+  background: #fff;
+  border: 0;
+  color: #38191a;
+  font: 600 13px var(--sans);
+  padding: 2px 6px;
+  border-radius: 12px;
+}
+#boundary-status { padding: 16px; color: #712025; }
+.map-credit { color: #695851; font-size: 14px; line-height: 1.55; margin: 14px 0; }
+.map-credit a { color: #761420; }
 .rank-heading h3 { font: 530 32px/1.1 var(--serif); margin: 12px 0 4px; }
 .rank-heading p { font-size: 15px; color: #65524a; margin: 0; }
 .rank-controls { display: flex; margin: 14px 0 8px; gap: 6px; }
@@ -126,7 +140,7 @@
   width: 100%;
   min-height: 44px;
   display: grid;
-  grid-template-columns: 38% 1fr 49px;
+  grid-template-columns: 44% 1fr 49px;
   align-items: center;
   gap: 8px;
   border-top: 1px solid #e6dbd5;
@@ -170,11 +184,38 @@
   .atlas .vector-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .atlas .vector-stat-card { border-bottom: 1px solid #eee0d9; }
   .atlas .vector-stat-label { font-size: 11px; min-height: 30px; }
-  .atlas-labels text { font-size: 19px; }
-  .atlas-chart .sea { display: none; }
+    .atlas-chart .sea { display: none; }
   #province-link { flex-direction: column; }
   #province-link span { font-size: 20px; }
   #province-link strong { font-size: 13px; }
   .atlas .vector-live-map { min-height: 340px; }
   .atlas .vector-summary-grid { grid-template-columns: 1fr; }
+}
+
+.extent-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  background: white;
+  border-bottom: 1px solid #ddd4ce;
+}
+.extent-controls button {
+  font: 600 14px var(--sans);
+  padding: 8px;
+  border: none;
+  background: white;
+  color: #661722;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.extent-controls [aria-pressed="true"] { background: #661722; color: white; }
+.atlas .leaflet-tooltip.area-count { pointer-events: none; }
+.atlas .area-count b { padding-left: 4px; color: #831522; }
+.atlas .leaflet-control-scale-line { color: #253943; border-color: #253943; }
+.atlas .leaflet-tooltip:not(.area-count) { max-width: 230px; white-space: normal; }
+
+@media (max-width: 650px) {
+  .atlas .area-count { font-size: 11px; padding: 1px 4px; }
+  .atlas .area-count b { padding-left: 2px; }
 }

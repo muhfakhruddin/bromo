@@ -24,7 +24,7 @@ export async function prepareSite() {
   for (const file of files) {
     assert(!file.split('/').some(part => part.startsWith('.')), 'Hidden path: ' + file);
     assert(Object.hasOwn(types, extname(file)), 'Review this asset type: ' + file);
-    if (file.endsWith('.txt') && file !== 'assets/vendor/leaflet/LICENSE.txt') assert(/^assets\/fonts\/(ibm-plex-sans|newsreader)-OFL\.txt$/.test(file));
+    if (file.endsWith('.txt') && !['assets/vendor/leaflet/LICENSE.txt', 'assets/maps/NOTICE.txt'].includes(file)) assert(/^assets\/fonts\/(ibm-plex-sans|newsreader)-OFL\.txt$/.test(file));
     const source = join(root, file);
     assert.equal(realpathSync(source), source, 'Unexpected symlink: ' + file);
     const dest = join(dir, file);

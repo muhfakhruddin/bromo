@@ -353,7 +353,7 @@ async function checkMapFallback(page, base) {
         assert(await page.locator('#vectorMap').isHidden());
         assert(await page.locator('#report-rows').isVisible());
         assert.equal(await page.locator('#report-rows tr').count(), 9);
-        await page.locator('#provinceFilter').selectOption('dki');
+        await page.locator('#provinceFilter').selectOption('31');
         assert.equal(await page.locator('#report-rows tr').count(), 2);
         assert.equal(await page.locator('#totalReports').innerText(), '172');
       } finally {
@@ -373,8 +373,8 @@ async function checkMap(page, base) {
     ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
       .map(id => Number(document.getElementById(id).textContent.trim())));
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
-  const dots = page.locator('#vectorMap path.leaflet-interactive');
-  assert.equal(await dots.count(), 9);
+  const polygons = page.locator('#vectorMap path.leaflet-interactive');
+  assert.equal(await polygons.count(), 38);
   const map = page.locator('#vectorMap');
   await map.evaluate(el => el.scrollIntoView({ block: 'center' }));
   const before = await page.evaluate(() => window.scrollY);
@@ -382,10 +382,23 @@ async function checkMap(page, base) {
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(y => window.scrollY < y - 100, before);
   assert(await page.locator('#vectorMap .leaflet-control-zoom-in').isVisible());
-  assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 9);
-  const marker = page.getByRole('button', { name: 'East Jakarta, 100 reports' });
+  assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 38);
+  assert.equal(await page.locator('#provinceFilter option').count(), 39);
+  assert.equal(await page.locator('#cityFilter option').count(), 515);
+  await page.getByRole('button', { name: 'DKI Jakarta, 172 reports' }).press('Enter');
+  const marker = page.getByRole('button', { name: 'Kota Jakarta Timur, 100 reports' });
+  await marker.waitFor({ state: 'attached' });
+  assert.equal(await polygons.count(), 6);
+  assert.equal(await page.locator('#provinceFilter').inputValue(), '31');
+  const width = async () => marker.evaluate(el => el.getBoundingClientRect().width);
+  const closeUp = await width();
+  await page.getByRole('button', { name: 'Include Kepulauan Seribu' }).click();
+  assert(await width() < closeUp);
+  await page.getByRole('button', { name: 'Mainland' }).click();
   await marker.press('Enter');
   assert(await page.locator('.leaflet-popup-content').isVisible());
+  assert.equal(await page.locator('#cityFilter').inputValue(), '31.75');
+  assert.equal(await polygons.count(), 1);
   await marker.press('Escape');
   assert.equal(await marker.getAttribute('aria-expanded'), 'false');
   await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
@@ -393,6 +406,7 @@ async function checkMap(page, base) {
   assert.equal(await marker.getAttribute('aria-expanded'), 'true');
   await marker.press('Escape');
   await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
+  await page.locator('.reset-view').click();
   await page.locator('.report-details summary').press('Enter');
   const rows = page.locator('#report-rows tr');
   assert.equal(await rows.count(), 9);
@@ -400,20 +414,36 @@ async function checkMap(page, base) {
   await page.setViewportSize({ width: 390, height: 844 });
   assert(await page.locator('.report-table').evaluate(el => el.scrollWidth <= el.clientWidth));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.locator('#provinceFilter').selectOption('dki');
+  await page.locator('#provinceFilter').selectOption('31');
   assert.equal(await rows.count(), 2);
   assert.deepEqual(await totals(), [172, 101, 46, 25], 'DKI demo summary');
-  await page.locator('#cityFilter').selectOption('jakarta_timur');
-  assert.deepEqual(await rows.locator('th,td').allTextContents(), ['East Jakarta', '100', '62', '25', '13']);
+  await page.locator('#cityFilter').selectOption('31.75');
+  assert.deepEqual(await rows.locator('th,td').allTextContents(), ['Kota Jakarta Timur', '100', '62', '25', '13']);
   assert.deepEqual(await totals(), [100, 62, 25, 13], 'East Jakarta demo summary');
-  await page.locator('#cityFilter').selectOption('jakarta_pusat');
+  await page.locator('#cityFilter').selectOption('31.71');
   assert.match(await rows.innerText(), /No demonstration reports/);
-  assert.deepEqual(await totals(), [0, 0, 0, 0], 'Empty demo area');
+  assert.deepEqual(await page.locator('.vector-stat-value').allTextContents(), ['—', '—', '—', '—']);
+  assert.equal(await polygons.count(), 1);
   await page.locator('#provinceFilter').selectOption('all');
   assert.equal(await page.locator('#cityFilter').inputValue(), 'all');
   assert.equal(await rows.count(), 9);
-  assert.equal(await dots.count(), 9);
+  assert.equal(await polygons.count(), 38);
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'Reset demo summary');
+  const codes = await page.locator('#provinceFilter option').evaluateAll(options =>
+    options.map(o => o.value).filter(v => v !== 'all'));
+  const seen = new Set();
+  for (const code of codes) {
+    await page.locator('#provinceFilter').selectOption(code);
+    await page.locator('#boundary-status').waitFor({ state: 'hidden' });
+    const cities = await page.locator('#cityFilter optgroup option').evaluateAll(list => list.map(o => o.value));
+    assert.equal(await polygons.count(), cities.length, 'Missing boundaries for ' + code);
+    for (const city of cities) {
+      assert(city.startsWith(code + '.') && !seen.has(city), 'Invalid area ' + city);
+      seen.add(city);
+    }
+  }
+  assert.equal(seen.size, 514);
+  await page.locator('.reset-view').click();
 }
 
 async function run() {
@@ -439,7 +469,7 @@ async function run() {
     await page.route('**/*', route => {
       const url = route.request().url();
       if (url.startsWith(base)) return route.continue();
-      if (!/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
+      if (!/^https:\/\/tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
       return route.abort();
     });
     log('Chrome ' + browser.version() + ' | site files: ' + files.size);

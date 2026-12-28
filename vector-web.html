@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; style-src 'self'; img-src 'self' data: https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; font-src 'self'"
+    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'"
   >
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -121,13 +121,13 @@
       </div>
       <figure class="atlas-figure">
         <div class="atlas-chart">
-          <img src="assets/images/java-bali.svg" width="660" height="302" alt="Java, Madura and Bali">
           <svg viewBox="0 0 660 302" aria-hidden="true">
+            <g class="atlas-land"></g>
+            <text x="97" y="253" class="sea">INDIAN OCEAN</text>
+            <text x="558" y="56" class="sea">PACIFIC OCEAN</text>
+            <path d="M633 57V21l-5 11 5-3 5 3-5-11" stroke="currentColor"/>
+            <text x="633" y="16">N</text>
             <g class="atlas-pins"></g>
-            <text x="340" y="77" class="sea">JAVA SEA</text>
-            <text x="92" y="218" class="sea">INDIAN OCEAN</text>
-            <text x="591" y="21">N</text>
-            <g class="atlas-labels"></g>
           </svg>
         </div>
         <figcaption hidden>
@@ -160,8 +160,7 @@
         </h2>
 
         <p class="model-text">
-          Explore the geographical concentration and
-          verification status of community reports.
+          Explore 38 provinces and 514 cities and regencies. Select a province on the map or use the filters to view local boundaries.
         </p>
 
       </div>
@@ -185,31 +184,6 @@
           <option value="all">
             All Provinces
           </option>
-
-          <option value="dki">
-            DKI Jakarta
-          </option>
-
-          <option value="jabar">
-            West Java
-          </option>
-
-          <option value="banten">
-            Banten
-          </option>
-
-          <option value="jateng">
-            Central Java
-          </option>
-
-          <option value="jatim">
-            East Java
-          </option>
-
-          <option value="bali">
-            Bali
-          </option>
-
         </select>
 
       </div>
@@ -335,12 +309,17 @@
       <div
         id="vectorMap"
         role="region"
-        aria-label="Suspected vector reports by city"
+        aria-label="Demonstration reports by province, regency or city"
         class="vector-live-map"
       ></div>
 
+      <div class="extent-controls" hidden>
+        <button type="button" aria-pressed="true">Mainland</button>
+        <button type="button" aria-pressed="false">Include Kepulauan Seribu</button>
+      </div>
+      <div id="boundary-status" role="status" hidden></div>
       <div class="atlas-key" aria-label="Report counts">
-          <span>Under 50</span><span>50–79</span><span>80 or more</span>
+          <span>Under 50</span><span>50–79</span><span>80 or more</span><span>No demo data</span>
         </div>
 
     </div>
@@ -349,7 +328,7 @@
         <div class="rank-heading">
           <div class="section-label">Selected area</div>
           <h3 id="rank-title"><span id="selectedArea">Indonesia</span></h3>
-          <p>Choose a city to focus the map.</p>
+          <p>Select a city to focus the map.</p>
         </div>
         <div class="rank-controls" role="group" aria-label="Compare by">
           <button type="button" data-metric="total" aria-pressed="true">Reports</button>
@@ -358,7 +337,15 @@
         <div id="ranking-list"></div>
       </aside>
     </div>
-    <p class="vector-demo-note">Dates are unavailable for the sample reports.
+    <p class="map-credit">
+      Generalized boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+      via <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026/tree/c4d208a03a71553a1082f960ebdaa88c1d8e9389/data/2026-10-10b">Geofabrik, October 2026</a>
+      (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>).
+      <a href="https://github.com/cahyadsn/wilayah/tree/6d4cd58844412bea10a8efc2650d0215eb173a16">Administrative codes</a>
+      and <a href="assets/maps/NOTICE.txt">data notes</a>.
+    </p>
+    <p class="vector-demo-note">Colors show counts from nine sample cities, not disease risk.
+      Gray indicates missing data, not zero reports. Dates are unavailable for the sample reports.
       Current observations are demonstration data used to
       develop and test the Vector-Web interface. They do not
       represent actual surveillance findings.
@@ -917,6 +904,7 @@
   crossorigin="anonymous">
 </script>
 
+<script defer src="assets/maps/indonesia.js"></script>
 <script defer src="assets/js/vector-map.js"></script>
 
 </body>
