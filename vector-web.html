@@ -205,9 +205,23 @@
 
       </div>
 
+      <div class="vector-filter-group">
+        <label class="vector-filter-label" for="periodFilter">
+          Observation Period <span class="period-preview">Demo</span>
+        </label>
+        <select class="vector-select" id="periodFilter" aria-describedby="period-note">
+          <option value="all">All Time</option>
+          <option value="30">Last 30 Days</option>
+          <option value="90">Last 3 Months</option>
+          <option value="365">Last 12 Months</option>
+        </select>
+      </div>
+
       <button class="reset-view" type="button">Reset filters</button>
 
     </div>
+
+    <p id="period-note" role="status">Period preview only. Sample reports have no dates, so counts include all periods.</p>
 
     <div class="vector-stat-grid" role="status" aria-atomic="true">
 
@@ -345,7 +359,7 @@
       and <a href="assets/maps/NOTICE.txt">data notes</a>.
     </p>
     <p class="vector-demo-note">Colors show counts from nine sample cities, not disease risk.
-      Gray indicates missing data, not zero reports. Dates are unavailable for the sample reports.
+      Gray indicates missing data, not zero reports.
       Current observations are demonstration data used to
       develop and test the Vector-Web interface. They do not
       represent actual surveillance findings.
