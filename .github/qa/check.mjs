@@ -25,10 +25,17 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert((await page.title()).trim(), file + ': empty title');
   assert.equal(await page.locator('h1').count(), 1, file + ': expected one H1');
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
+  assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
+  await page.keyboard.press('Tab');
+  assert(await page.locator('.skip-link').evaluate(a => a === document.activeElement));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement === document.querySelector('main'));
   assert(await page.evaluate(() => [...document.styleSheets].some(s =>
     s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
 
   const nav = page.locator('nav.nav-links a');
+  const current = page.locator('nav a[aria-current]');
+  assert.equal(await current.evaluate(a => a.href), base + (file.startsWith('products/') ? 'products.html' : file));
   assert.deepEqual((await nav.allTextContents()).map(t => t.trim()), menu, file + ': menu labels');
   const hrefs = await nav.evaluateAll(list => list.map(a => a.href));
   assert.deepEqual(hrefs, destinations.map(d => base + d), file + ': global menu destinations');
@@ -85,16 +92,12 @@ async function checkPage(page, base, file, links, ids, warnings) {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
       });
       return result.violations.flatMap(v => v.nodes.map(n => ({
-        id: v.id, impact: v.impact, selector: n.target.join(' '),
-        preview: n.target.length === 1 && n.target[0] === '.vector-field:nth-child(1) > select' &&
-          document.querySelector(n.target[0])?.disabled === true
+        id: v.id, impact: v.impact, selector: n.target.join(' ')
       })));
     });
     for (const issue of issues) {
       const description = file + ' ' + width + ': ' + issue.id + ' ' + issue.selector;
-      if (file === 'vector-web.html' && issue.id === 'select-name' && issue.preview) {
-        warnings.add('UX-03: disabled observation preview lacks an accessible name');
-      } else if (['critical', 'serious'].includes(issue.impact)) {
+      if (['critical', 'serious'].includes(issue.impact)) {
         assert.fail(description);
       } else warnings.add(description);
     }
@@ -104,20 +107,46 @@ async function checkPage(page, base, file, links, ids, warnings) {
 
 async function checkMap(page, base) {
   await page.goto(base + 'vector-web.html');
+  const fields = page.locator('.vector-form-preview :is(select,input,textarea)');
+  assert.equal(await fields.count(), 6);
+  assert(await fields.evaluateAll(list => list.every(f => f.disabled && f.labels.length === 1)));
+  assert(await page.getByRole('combobox', { name: 'Observation Type' }).isDisabled());
   const totals = async () => page.evaluate(() =>
     ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
       .map(id => Number(document.getElementById(id).textContent.trim())));
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
   const dots = page.locator('#vectorMap path.leaflet-interactive');
   assert.equal(await dots.count(), 9);
+  assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 9);
+  const marker = page.getByRole('button', { name: 'East Jakarta, 100 reports' });
+  await marker.press('Enter');
+  assert(await page.locator('.leaflet-popup-content').isVisible());
+  await marker.press('Escape');
+  assert.equal(await marker.getAttribute('aria-expanded'), 'false');
+  await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
+  await marker.press('Space');
+  assert.equal(await marker.getAttribute('aria-expanded'), 'true');
+  await marker.press('Escape');
+  await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
+  await page.locator('.report-details summary').press('Enter');
+  const rows = page.locator('#report-rows tr');
+  assert.equal(await rows.count(), 9);
+  assert(await rows.first().isVisible());
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(await page.locator('.report-table').evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#provinceFilter').selectOption('dki');
+  assert.equal(await rows.count(), 2);
   assert.deepEqual(await totals(), [172, 101, 46, 25], 'DKI demo summary');
   await page.locator('#cityFilter').selectOption('jakarta_timur');
+  assert.deepEqual(await rows.locator('th,td').allTextContents(), ['East Jakarta', '100', '62', '25', '13']);
   assert.deepEqual(await totals(), [100, 62, 25, 13], 'East Jakarta demo summary');
   await page.locator('#cityFilter').selectOption('jakarta_pusat');
+  assert.match(await rows.innerText(), /No demonstration reports/);
   assert.deepEqual(await totals(), [0, 0, 0, 0], 'Empty demo area');
   await page.locator('#provinceFilter').selectOption('all');
   assert.equal(await page.locator('#cityFilter').inputValue(), 'all');
+  assert.equal(await rows.count(), 9);
   assert.equal(await dots.count(), 9);
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'Reset demo summary');
 }

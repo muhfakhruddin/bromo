@@ -29,6 +29,8 @@
 
 <body>
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <!-- =====================================================
      NAVIGATION
 ===================================================== -->
@@ -44,13 +46,15 @@
     <nav id="site-nav" class="nav-links" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="products.html">Research Products</a>
-      <a href="vector-web.html">Vector-Web</a>
+      <a href="vector-web.html" aria-current="page">Vector-Web</a>
       <a href="publications.html">Publications</a>
       <a href="about.html">About</a>
     </nav>
 
   </div>
 </header>
+
+<main id="main-content" tabindex="-1">
 
 
 <!-- =====================================================
@@ -391,6 +395,8 @@
 
       <div
         id="vectorMap"
+        role="region"
+        aria-label="Suspected vector reports by city"
         class="vector-live-map"
       ></div>
 
@@ -446,7 +452,7 @@
          SELECTED AREA
     ============================== -->
 
-    <div class="vector-area-summary">
+    <div class="vector-area-summary" role="status" aria-atomic="true">
 
       <div>
 
@@ -498,6 +504,25 @@
       develop and test the Vector-Web interface. They do not
       represent actual surveillance findings.
     </p>
+
+    <details class="report-details" hidden>
+      <summary>View reports by city</summary>
+      <div class="report-table" tabindex="0" role="region" aria-label="Scrollable reports table">
+        <table>
+          <caption>Demonstration reports for the selected area</caption>
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              <th scope="col">Total</th>
+              <th scope="col">Verified</th>
+              <th scope="col">Pending</th>
+              <th scope="col">Reported only</th>
+            </tr>
+          </thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+    </details>
 
   </div>
 </section>
@@ -665,11 +690,11 @@
 
             <div class="vector-field">
 
-              <label>
+              <label for="observation-type">
                 Observation Type
               </label>
 
-              <select disabled>
+              <select id="observation-type" disabled>
                 <option>Suspected adult mosquito</option>
                 <option>Suspected larvae</option>
                 <option>Potential breeding site</option>
@@ -680,11 +705,11 @@
 
             <div class="vector-field">
 
-              <label>
+              <label for="observation-date">
                 Observation Date
               </label>
 
-              <input
+              <input id="observation-date"
                 type="text"
                 placeholder="Observation date"
                 disabled
@@ -695,11 +720,11 @@
 
             <div class="vector-field">
 
-              <label>
+              <label for="observation-province">
                 Province
               </label>
 
-              <input
+              <input id="observation-province"
                 type="text"
                 placeholder="Province"
                 disabled
@@ -710,11 +735,11 @@
 
             <div class="vector-field">
 
-              <label>
+              <label for="observation-city">
                 City / Regency
               </label>
 
-              <input
+              <input id="observation-city"
                 type="text"
                 placeholder="City / Regency"
                 disabled
@@ -725,11 +750,11 @@
 
             <div class="vector-field vector-field-wide">
 
-              <label>
+              <label for="observation-location">
                 Observation Location
               </label>
 
-              <input
+              <input id="observation-location"
                 type="text"
                 placeholder="Location selected from map / GPS"
                 disabled
@@ -740,11 +765,11 @@
 
             <div class="vector-field vector-field-wide">
 
-              <label>
+              <span class="vector-field-label" id="photo-label">
                 Observation Photo
-              </label>
+              </span>
 
-              <div class="vector-upload-preview">
+              <div class="vector-upload-preview" role="group" aria-labelledby="photo-label">
 
                 <strong>
                   Upload supporting image
@@ -762,11 +787,11 @@
 
             <div class="vector-field vector-field-wide">
 
-              <label>
+              <label for="observation-notes">
                 Field Notes
               </label>
 
-              <textarea
+              <textarea id="observation-notes"
                 rows="4"
                 placeholder="Optional observation notes"
                 disabled
@@ -967,6 +992,7 @@
   </div>
 </section>
 
+</main>
 
 <!-- =====================================================
      FOOTER
