@@ -1,10 +1,23 @@
 (() => {
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
+  const { gsap } = window;
+  if (!gsap) return;
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.2,.75,.22,1)';
   const running = new Set();
   let observer;
+  const timelines = new Set();
+
+  function sequence() {
+    const timeline = gsap.timeline({
+      defaults: { ease: 'power2.out' },
+      onComplete: () => timelines.delete(timeline)
+    });
+    timelines.add(timeline);
+    return timeline;
+  }
 
   function play(element, frames, duration, delay = 0) {
     const animation = element.animate(frames, { duration, delay, easing: ease, fill: 'backwards' });
@@ -12,24 +25,26 @@
     animation.onfinish = animation.oncancel = () => running.delete(animation);
   }
 
-  function enter(element, delay = 0) {
-    if (!element || element.matches(':focus-within, :target') || element.closest(':target:not(main)')) return;
-    play(element, [
-      { translate: '0 12px' },
-      { translate: '0 0' }
-    ], 480, delay);
+  function enter(elements, delay = 0) {
+    const targets = [].concat(elements).filter(el =>
+      el && !el.matches(':focus-within, :target') && !el.closest(':target:not(main)'));
+    if (!targets.length) return;
+    sequence().from(targets, {
+      y: 12, duration: .48, stagger: .065, clearProps: 'transform'
+    }, delay / 1000);
   }
 
   function drawNetwork(network) {
+    const timeline = sequence();
     for (const line of network.querySelectorAll('g path')) {
       const length = line.getTotalLength();
-      play(line, [
-        { strokeDasharray: String(length), strokeDashoffset: length },
-        { strokeDasharray: String(length), strokeDashoffset: 0 }
-      ], 1250);
+      timeline.fromTo(line,
+        { strokeDasharray: length, strokeDashoffset: length },
+        { strokeDashoffset: 0, duration: 1.25, clearProps: 'strokeDasharray,strokeDashoffset' }, 0);
     }
-    network.querySelectorAll('circle').forEach((dot, i) =>
-      play(dot, [{ opacity: 0 }, { opacity: 1 }], 340, i * 72));
+    timeline.from(network.querySelectorAll('circle'), {
+      opacity: 0, duration: .34, stagger: .072, clearProps: 'opacity'
+    }, .08);
   }
 
   function reveal(element) {
@@ -59,7 +74,8 @@
     const point = svg.querySelector('g');
     const length = line.getTotalLength();
     const samples = Array.from({ length: 201 }, (_, i) => line.getPointAtLength(length * i / 200));
-    let frame, progress = 0, target = 0;
+    const marker = { progress: 0 };
+    let tween;
 
     function render(fraction) {
       const p = line.getPointAtLength(fraction * length);
@@ -67,30 +83,22 @@
       line.setAttribute('stroke-dashoffset', (1 - fraction) * length);
     }
 
-    function follow() {
-      progress += (target - progress) * .2;
-      render(progress);
-      frame = Math.abs(target - progress) > .001 ? requestAnimationFrame(follow) : 0;
-    }
-
     function reset() {
-      cancelAnimationFrame(frame);
-      frame = 0;
+      tween?.kill();
       svg.setAttribute('opacity', '0');
     }
 
     function start() {
       if (reduce.matches || !image.naturalWidth) return;
       reset();
-      progress = 0;
-      const begin = performance.now();
-      function advance(now) {
-        progress = Math.min(1, Math.max(0, (now - begin) / 1800));
-        render(progress);
-        svg.setAttribute('opacity', Math.min(1, progress * 10, (1 - progress) * 6));
-        frame = progress < 1 ? requestAnimationFrame(advance) : 0;
-      }
-      frame = requestAnimationFrame(advance);
+      marker.progress = 0;
+      tween = gsap.to(marker, {
+        progress: 1, duration: 1.8, ease: 'power1.inOut',
+        onUpdate() {
+          render(marker.progress);
+          svg.setAttribute('opacity', Math.min(1, this.time() / .18, (1.8 - this.time()) / .3));
+        }
+      });
     }
 
     line.setAttribute('stroke-dasharray', length);
@@ -99,11 +107,14 @@
       const rect = image.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width * 768;
       const index = samples.findIndex(p => p.x >= x);
-      target = index < 0 ? 1 : index / 200;
-      if (svg.getAttribute('opacity') === '0') progress = target;
-      cancelAnimationFrame(frame);
+      const target = index < 0 ? 1 : index / 200;
+      tween?.kill();
+      if (svg.getAttribute('opacity') === '0') marker.progress = target;
       svg.setAttribute('opacity', '1');
-      frame = requestAnimationFrame(follow);
+      tween = gsap.to(marker, {
+        progress: target, duration: .25, ease: 'power2.out',
+        onUpdate: () => render(marker.progress)
+      });
     });
     image.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'touch') reset();
@@ -134,12 +145,14 @@
     observer?.disconnect();
     trace?.reset();
     running.forEach(animation => animation.cancel());
+    timelines.forEach(timeline => timeline.revert());
+    timelines.clear();
     if (reduce.matches || document.hidden) return;
 
     if (!location.hash && scrollY < 10) {
       const hero = document.querySelector('main > section:first-child');
-      hero.querySelectorAll('.hero-eyebrow, .product-breadcrumb, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro')
-        .forEach((element, i) => enter(element, i * 65));
+      const titles = hero.querySelectorAll('.hero-eyebrow, .product-breadcrumb, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
+      enter([...titles]);
     }
 
     observer = new IntersectionObserver(entries => {
@@ -272,6 +285,12 @@
   });
 
   document.addEventListener('focusin', event => {
+    // A keyboard target must never move away from the focus indicator.
+    for (const timeline of timelines) {
+      if (timeline.getChildren().some(tween => tween.targets().some(el => el.contains(event.target)))) {
+        timeline.progress(1);
+      }
+    }
     for (const animation of running) {
       if (animation.effect.target.contains(event.target)) animation.cancel();
     }
