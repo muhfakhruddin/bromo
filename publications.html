@@ -15,6 +15,8 @@
     content="width=device-width, initial-scale=1.0"
   >
 
+  <link rel="preload" href="assets/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <title>Publications | BROMO</title>
   <link rel="icon" type="image/x-icon" href="assets/images/fav.ico">
 
@@ -57,7 +59,7 @@
   <div class="container navbar">
 
     <a href="index.html" class="brand">
-      <img src="assets/images/bromo.webp" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
+      <img src="assets/images/bromo.webp" srcset="assets/images/bromo-180.webp 180w, assets/images/bromo-360.webp 360w, assets/images/bromo.webp 600w" sizes="(max-width: 330px) 52vw, 172px" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
     </a>
 
     <nav id="site-nav" class="nav-links" aria-label="Main">
@@ -341,7 +343,7 @@
   <div class="container footer-grid">
     <div class="footer-identity">
       <a class="footer-brand" href="index.html">
-        <img src="assets/images/bromo.webp" width="64" height="60" alt="BROMO">
+        <img src="assets/images/bromo.webp" srcset="assets/images/bromo-180.webp 180w, assets/images/bromo-360.webp 360w, assets/images/bromo.webp 600w" sizes="(max-width: 330px) 52vw, 172px" width="64" height="60" alt="BROMO">
       </a>
       <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
       <p>Modeling biological systems and their interactions with the environment.</p>

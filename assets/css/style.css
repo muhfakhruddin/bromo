@@ -8,12 +8,19 @@
 @font-face {
   font-family: Newsreader;
   src: url("../fonts/newsreader.woff2") format("woff2");
-  font-weight: 200 800;
+  font-weight: 400 550;
   font-display: swap;
 }
 
 button, input, select, textarea {
   font-family: inherit;
+}
+
+@media (scripting: enabled) {
+  main :is(.browse, .figure-options, .library-tools, .atlas-figure figcaption)[hidden] {
+    visibility: hidden;
+    display: flex;
+  }
 }
 
 main h1 {
@@ -189,6 +196,17 @@ body {
 
 .nav-toggle {
   display: none;
+}
+
+@media (max-width: 800px) and (scripting: enabled) {
+  .navbar:not(:has(.nav-toggle)) .nav-links {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    margin-left: 16px;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
 }
 
 @media (max-width: 800px) {
