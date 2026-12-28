@@ -241,6 +241,23 @@ async function checkPublications(page, base) {
   }
 }
 
+async function checkPublicationFilters(page, base) {
+  await page.goto(base + 'publications.html');
+  const search = page.getByRole('searchbox');
+  const results = page.locator('.paper:visible');
+  await search.fill('gotz');
+  assert(await page.locator('#P01').isVisible() && await page.locator('#P03').isVisible());
+  await search.fill('10.1016/j.ecocom.2019.100768');
+  await page.getByRole('button', { name: 'Pneumonia', exact: true }).click();
+  assert.equal(await results.count(), 0);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  assert.equal(await results.count(), await page.locator('.paper').count());
+  await search.fill('P05');
+  assert.equal(await results.first().getAttribute('id'), 'P05');
+  await page.locator('.reference-index a[href="#P01"]').click();
+  assert(await page.locator('#P01').evaluate(el => el.getBoundingClientRect().top < innerHeight && !el.hidden));
+}
+
 const leafletUrl = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
 const cors = { 'access-control-allow-origin': '*' };
 
@@ -386,6 +403,7 @@ async function run() {
     log('PASS mobile navigation and keyboard controls');
     stage = 'publication links';
     await checkPublications(page, base);
+    await checkPublicationFilters(page, base);
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     try {
       await checkPublications(fallback, base);
