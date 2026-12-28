@@ -526,7 +526,18 @@ cityFilter.addEventListener('change', () => {
   const city = cityFilter.value;
   selectArea(city === 'all' ? provinceFilter.value : city.slice(0, 2), city);
 });
-document.querySelector('.reset-view').addEventListener('click', () => selectArea('all'));
+const periodFilter = document.getElementById('periodFilter');
+const periodNote = document.getElementById('period-note');
+const defaultNote = periodNote.textContent;
+periodFilter.addEventListener('change', () => {
+  periodNote.textContent = periodFilter.value === 'all' ? defaultNote
+    : periodFilter.selectedOptions[0].text + ' · Preview only. Undated sample reports are still shown for all periods.';
+});
+document.querySelector('.reset-view').addEventListener('click', () => {
+  periodFilter.value = 'all';
+  periodNote.textContent = defaultNote;
+  selectArea('all');
+});
 const metrics = document.querySelectorAll('[data-metric]');
 metrics.forEach(button => button.addEventListener('click', () => {
   metric = button.dataset.metric;

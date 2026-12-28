@@ -343,6 +343,14 @@ async function checkMap(page, base) {
     ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
       .map(id => Number(document.getElementById(id).textContent.trim())));
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
+  const period = page.getByRole('combobox', { name: /Observation Period/ });
+  assert.deepEqual(await period.locator('option').allTextContents(),
+    ['All Time', 'Last 30 Days', 'Last 3 Months', 'Last 12 Months']);
+  for (const value of ['30', '90', '365']) {
+    await period.selectOption(value);
+    assert.match(await page.locator('#period-note').innerText(), /Preview only/);
+    assert.deepEqual(await totals(), [549, 291, 159, 99], 'Undated samples must not change');
+  }
   const polygons = page.locator('#vectorMap path.leaflet-interactive');
   assert.equal(await polygons.count(), 38);
   const map = page.locator('#vectorMap');
@@ -361,6 +369,7 @@ async function checkMap(page, base) {
   assert.equal(await polygons.count(), 6);
   assert.equal(await page.locator('#provinceFilter').inputValue(), '31');
   const width = async () => marker.evaluate(el => el.getBoundingClientRect().width);
+  assert.equal(await period.inputValue(), '365');
   const closeUp = await width();
   await page.getByRole('button', { name: 'Include Kepulauan Seribu' }).click();
   assert(await width() < closeUp);
@@ -377,6 +386,8 @@ async function checkMap(page, base) {
   await marker.press('Escape');
   await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
   await page.locator('.reset-view').click();
+  assert.equal(await period.inputValue(), 'all');
+  assert.match(await page.locator('#period-note').innerText(), /Period preview only/);
   await page.locator('.report-details summary').press('Enter');
   const rows = page.locator('#report-rows tr');
   assert.equal(await rows.count(), 9);

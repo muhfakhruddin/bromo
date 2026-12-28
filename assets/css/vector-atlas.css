@@ -77,8 +77,16 @@
 .atlas .vector-dashboard-heading h2 { font-size: clamp(30px,3.6vw,50px); max-width: none; margin: 15px 0; }
 .atlas .vector-dashboard-heading p { margin: 0; font-size: 17px; }
 .atlas .vector-prototype-badge { color: #731321; background: #f8eee7; min-height: 32px; border: none; border-radius: 3px; }
-.atlas .vector-map-filters { grid-template-columns: 1fr 1fr auto; align-items: end; padding: 18px 0; border: 0; margin: 0; }
+.atlas .vector-map-filters { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) minmax(206px,.85fr) auto; align-items: end; padding: 18px 0; border: 0; margin: 0; }
 .atlas .vector-select, .atlas .reset-view { min-height: 46px; border: 1px solid #beaba3; border-radius: 4px; padding: 10px 14px; }
+.atlas .period-preview {
+  margin-left: 4px;
+  font-weight: 500;
+  color: #851a2a;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#period-note { color: #60504b; font-size: 14px; margin: 0 0 18px; line-height: 1.5; }
 .atlas .vector-filter-group { min-width: 0; margin: 0; }
 .atlas .vector-stat-grid { gap: 0; border-top: 1px solid #a02522; border-bottom: 1px solid #dccfc7; }
 .atlas .vector-stat-card {
@@ -174,6 +182,7 @@
 .atlas .scientific-reference { border-color: #b89784; color: #75151e; }
 .atlas .scientific-reference span { color: #67504b; }
 @media (max-width: 950px) {
+  .atlas .vector-map-filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .atlas-hero, .atlas-workspace { grid-template-columns: minmax(0,1fr); gap: 28px; }
   .atlas-figure { width: min(100%,650px); margin: auto; }
   .atlas .vector-dashboard-heading { display: grid; gap: 12px; }
