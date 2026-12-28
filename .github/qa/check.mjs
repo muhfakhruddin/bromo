@@ -91,6 +91,8 @@ async function checkBreadcrumb(page, base, file) {
   assert.deepEqual(urls, parents.map(path => base + path), file + ': breadcrumb destinations');
   assert(await trail.locator('li:last-child[aria-current="page"]').isVisible(), file + ': current page');
   assert.equal(await trail.locator('[aria-current] a').count(), 0);
+  assert(await trail.locator('a').evaluateAll(links =>
+    links.every(link => getComputedStyle(link).textDecorationLine === 'none')));
 }
 
 async function checkPage(page, base, file, links, ids, warnings) {
@@ -259,6 +261,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
 }
 
 async function checkPublications(page, base) {
+  await page.goto(base + 'index.html#publications');
+  await page.locator('#publications').getByRole('link', { name: 'View publications' }).click();
+  assert.equal(page.url(), base + 'publications.html');
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     for (const id of ['P01', 'P02', 'P03', 'P04', 'P05']) {

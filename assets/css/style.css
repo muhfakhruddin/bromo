@@ -569,13 +569,16 @@ main > :is(.product-detail-hero, .products-section):first-child {
   padding-block: 9px;
   color: var(--bromo-dark-red);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: #d3aca8;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 
 .breadcrumb a:is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
+  color: var(--bromo-red);
+}
+
+.breadcrumb a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .product-detail-grid {
