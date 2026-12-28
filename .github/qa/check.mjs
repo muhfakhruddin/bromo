@@ -284,6 +284,13 @@ async function checkMap(page, base) {
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
   const dots = page.locator('#vectorMap path.leaflet-interactive');
   assert.equal(await dots.count(), 9);
+  const map = page.locator('#vectorMap');
+  await map.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  const before = await page.evaluate(() => window.scrollY);
+  await map.hover();
+  await page.mouse.wheel(0, -300);
+  await page.waitForFunction(y => window.scrollY < y - 100, before);
+  assert(await page.locator('#vectorMap .leaflet-control-zoom-in').isVisible());
   assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 9);
   const marker = page.getByRole('button', { name: 'East Jakarta, 100 reports' });
   await marker.press('Enter');
