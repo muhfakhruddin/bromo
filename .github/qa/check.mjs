@@ -35,6 +35,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert(await page.evaluate(() => [...document.styleSheets].some(s =>
     s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
 
+  const copyright = page.locator('footer .footer-copyright');
+  assert.equal(await copyright.innerText(), '© 2026 BROMO. All rights reserved.', file + ': copyright');
+  assert(await copyright.isVisible(), file + ': hidden copyright');
+
   const nav = page.locator('nav.nav-links a');
   const current = page.locator('nav a[aria-current]');
   assert.equal(await current.evaluate(a => a.href), base + (file.startsWith('products/') ? 'products.html' : file));

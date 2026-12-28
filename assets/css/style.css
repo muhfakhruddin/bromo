@@ -2350,6 +2350,15 @@ body {
   font-size: 15px;
 }
 
+.footer-copyright {
+  margin-top: clamp(20px, 3vw, 36px);
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 249, 245, .24);
+  color: #e8cdca;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .footer-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
