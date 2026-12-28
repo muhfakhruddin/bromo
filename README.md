@@ -1,34 +1,59 @@
-# BROMO
+<p align="center">
+  <a href="https://muhfakhruddin.github.io/bromo/">
+    <img src="assets/images/bromo.webp" alt="BROMO · Kolaborasi &amp; Kontribusi" width="320">
+  </a>
+</p>
 
-**Biomathematical Research on Modeling & Optimization**
+<h1 align="center">Biomathematical Research on Modeling &amp; Optimization</h1>
 
-BROMO brings together mathematical models, computational research, and publications on biological systems and their interactions with the environment.
+<p align="center">
+  <a href="https://muhfakhruddin.github.io/bromo/"><strong>Visit BROMO</strong></a> ·
+  <a href="https://muhfakhruddin.github.io/bromo/products.html">Research Products</a> ·
+  <a href="https://muhfakhruddin.github.io/bromo/publications.html">Publications</a> ·
+  <a href="https://muhfakhruddin.github.io/bromo/about.html#team">Team</a>
+</p>
 
-[Visit BROMO](https://muhfakhruddin.github.io/bromo/) · [Research team](https://muhfakhruddin.github.io/bromo/about.html#team) · [Contact](https://muhfakhruddin.github.io/bromo/about.html#research-contact)
+How does human mobility relate to dengue transmission? How do environmental conditions and the relationships between regions help explain patterns in pneumonia cases?
 
-## Explore the site
+BROMO brings together mathematical models, statistical analyses, and computational research on biological systems and their interactions with the environment. The site connects each research topic with the methods used to study it and the publications behind those methods.
 
-| Section | Contents |
+## Explore the research
+
+### [Dengue modeling](https://muhfakhruddin.github.io/bromo/products/dengue/)
+
+The dengue collection offers three ways to explore patterns of disease incidence.
+
+| Approach | Research question |
 | --- | --- |
-| [Research Products](https://muhfakhruddin.github.io/bromo/products.html) | Modeling approaches for dengue and pneumonia |
-| [Vector-Web](https://muhfakhruddin.github.io/bromo/vector-web.html) | An interactive map and filters for demonstration reports |
-| [Publications](https://muhfakhruddin.github.io/bromo/publications.html) | Studies and their connections to research products |
-| [About](https://muhfakhruddin.github.io/bromo/about.html) | Research focus, collaborators, and support |
+| [Temporal](https://muhfakhruddin.github.io/bromo/products/dengue/temporal.html) | How do transmission dynamics change over time? |
+| [Spatio-temporal](https://muhfakhruddin.github.io/bromo/products/dengue/spatiotemporal.html) | How do location and movement between regions relate to transmission? |
+| [Intermittent](https://muhfakhruddin.github.io/bromo/products/dengue/intermittent.html) | How can models account for time series with many periods of zero reported cases? |
 
-Vector-Web uses sample data. The map does not report current surveillance findings.
+The [host–vector model](https://muhfakhruddin.github.io/bromo/products/dengue/host-vector.html) describes how interactions between people and mosquitoes shape dengue transmission over time.
 
-## Local preview
+### [Pneumonia and the environment](https://muhfakhruddin.github.io/bromo/products/pneumonia/)
 
-The site uses static HTML, CSS, and JavaScript. From the repository root, start a local server with Python 3.
+This collection examines changes in pneumonia cases over time in relation to environmental conditions. A [related study](https://muhfakhruddin.github.io/bromo/publications.html#P05) explores how a model can account for dependence between regions as well as environmental factors.
+
+## From observations to publications
+
+[Vector-Web](https://muhfakhruddin.github.io/bromo/vector-web.html) is an interactive map of suspected disease vector reports in Indonesia. Use the location filters to explore the distribution of reports. The map uses **demonstration data** and does not represent current surveillance findings.
+
+The [publication library](https://muhfakhruddin.github.io/bromo/publications.html) connects research products with their source studies. Examples include work on [dengue and weather in Jakarta](https://muhfakhruddin.github.io/bromo/publications.html#P01) and [vehicle mobility in Bandung](https://muhfakhruddin.github.io/bromo/publications.html#P03).
+
+## Research and collaboration
+
+Read about the [research focus](https://muhfakhruddin.github.io/bromo/about.html), meet the [team and collaborators](https://muhfakhruddin.github.io/bromo/about.html#team), or use the [research contact](https://muhfakhruddin.github.io/bromo/about.html#research-contact) for questions about the work.
+
+<details>
+<summary>Website maintenance</summary>
+
+The website uses static HTML, CSS, and JavaScript. To preview it locally with Python 3, run the following command from the repository root and open [localhost:8000](http://localhost:8000/).
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000/). Edit the top-level HTML files for the main pages, `products/` for individual models, and `assets/` for shared styles, scripts, and images.
+The [QA guide](.github/qa/README.md) covers local checks and the [GitHub Actions workflow](https://github.com/muhfakhruddin/bromo/actions/workflows/website.yml). These checks test site behavior. Scientific content requires separate review.
 
-## Website checks
-
-GitHub Actions runs [website checks](https://github.com/muhfakhruddin/bromo/actions/workflows/website.yml) on pushes and pull requests. See the [QA guide](.github/qa/README.md) for local setup and release checks.
-
-Keep changes focused and describe how to verify them. The checks cover website behavior. Scientific changes require separate review.
+</details>
