@@ -1039,6 +1039,203 @@ body {
 
 }
 
+/* About: Research Lead and Team */
+
+.lead-profile,
+.team-directory {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: clamp(48px, 7vw, 100px);
+  align-items: start;
+}
+
+.lead-identity .model-section-title {
+  margin: 36px 0 12px;
+  text-wrap: balance;
+}
+
+.lead-affiliation {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 24px 0;
+  margin-bottom: 24px;
+  border-top: 2px solid var(--bromo-red);
+  border-bottom: 1px solid #e5dfdc;
+}
+
+.lead-affiliation img {
+  object-fit: contain;
+  flex: none;
+}
+
+.lead-affiliation p {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 16px;
+  color: var(--bromo-gray);
+}
+
+.lead-affiliation strong {
+  display: block;
+  color: var(--bromo-red);
+  font-size: 18px;
+}
+
+.lead-details .product-tags {
+  padding-top: 4px;
+}
+
+.lead-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--bromo-dark-red);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lead-contact:hover,
+.lead-contact:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.lead-contact span {
+  font-size: 20px;
+}
+
+.team-intro .model-section-title {
+  margin: 36px 0 24px;
+  text-wrap: balance;
+}
+
+.team-intro .model-text {
+  margin-bottom: 0;
+}
+
+.team-institutions,
+.team-members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-institutions {
+  border-top: 2px solid var(--bromo-red);
+}
+
+.team-institutions > li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  align-items: center;
+  gap: 26px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e5dfdc;
+}
+
+.team-institutions img {
+  display: block;
+  width: 100%;
+  height: 86px;
+  padding: 10px;
+  object-fit: contain;
+  background: var(--bromo-white);
+  border: 1px solid #ede8e5;
+  border-radius: 8px;
+}
+
+.team-institutions img[src$="/uii.webp"] {
+  padding: 0;
+}
+
+.team-institutions img[src$="/university.svg"] {
+  padding: 18px;
+}
+
+.team-institutions h3 {
+  margin: 0 0 8px;
+  color: var(--bromo-red);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.team-members {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 901px) and (min-height: 700px) {
+  .team-intro {
+    position: sticky;
+    top: 120px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .team-members:has(li:nth-child(3)) {
+    display: grid;
+  }
+
+  .team-members li:nth-child(2):last-child {
+    padding-left: 16px;
+    border-left: 1px solid #d3cbc6;
+  }
+}
+
+@media (max-width: 1079px) {
+  .team-members {
+    display: grid;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .lead-profile,
+  .team-directory {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 540px) {
+  .lead-affiliation {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .team-institutions > li {
+    grid-template-columns: 76px 1fr;
+    gap: 16px;
+  }
+
+  .team-institutions img {
+    height: 72px;
+    padding: 7px;
+  }
+
+  .team-institutions img[src$="/university.svg"] {
+    padding: 15px;
+  }
+
+  .team-institutions h3 {
+    font-size: 11px;
+    letter-spacing: 0.075em;
+  }
+}
+
 /* =========================================================
    VECTOR-WEB
    ========================================================= */
