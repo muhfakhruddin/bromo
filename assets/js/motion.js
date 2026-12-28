@@ -153,22 +153,13 @@
     skipUntil = now + 180;
   }
 
-  // A touchpad can keep sending wheel events after scroll events stop.
-  function atEnd(event) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-        event.deltaY <= 0 || Math.abs(event.deltaX) >= event.deltaY ||
-        event.target.closest?.('select, textarea, [contenteditable], .nav-links, .report-table, #vectorMap')) return;
-    const root = document.scrollingElement;
-    if (root.scrollHeight - root.clientHeight - scrollY > 1) return;
-    if (event.cancelable) event.preventDefault();
-    pauseReveals(performance.now());
-  }
-
+  // Leave overscroll and direction changes on the browser's native input path.
+  let nearEnd = false;
   const end = document.querySelector('.footer-copyright');
   if (end) {
     new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) window.addEventListener('wheel', atEnd, { passive: false });
-      else window.removeEventListener('wheel', atEnd);
+      if (entry.isIntersecting || nearEnd) pauseReveals(performance.now());
+      nearEnd = entry.isIntersecting;
     }).observe(end);
   }
 
@@ -176,8 +167,8 @@
     const now = performance.now();
     const delta = scrollY - lastY;
     const elapsed = now - lastTime;
-    if (Math.sign(delta) === direction && elapsed < 120 &&
-        Math.abs(delta) > Math.max(24, elapsed * 1.5)) {
+    if (nearEnd || (Math.sign(delta) === direction && elapsed < 120 &&
+        Math.abs(delta) > Math.max(24, elapsed * 1.5))) {
       pauseReveals(now);
     }
     lastY = scrollY;
