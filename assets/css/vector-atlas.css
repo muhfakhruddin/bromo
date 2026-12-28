@@ -33,12 +33,15 @@
     75% { opacity: .25; transform: scale(1.6); }
   }
 }
-.atlas-figure figcaption:not([hidden]) {
+.atlas-figure figcaption {
   display: flex;
   gap: 12px;
   align-items: center;
   border-block: 1px solid #dacac0;
   padding: 10px 0;
+}
+@media not (scripting: enabled) {
+  .atlas-figure figcaption[hidden] { display: none; }
 }
 .atlas-figure button, .reset-view, .ranking button {
   border: none;

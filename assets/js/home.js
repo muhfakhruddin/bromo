@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const summit = document.querySelector('.summit'),
     c = summit.getContext('2d');
   if (!c) return;
@@ -93,9 +93,17 @@
   }
   const rows = 76,
     cols = 360;
-  const layers = Array.from({ length: rows + 1 }, (_, i) =>
-    loop(cols, (j) => ridge(j * tau, i / rows)),
-  );
+  panel.setAttribute('aria-busy', 'true');
+  const layers = [];
+  let start = performance.now();
+  for (let i = 0; i <= rows; i++) {
+    layers.push(loop(cols, j => ridge(j * tau, i / rows)));
+    if (performance.now() - start > 12) {
+      if (window.scheduler?.yield) await scheduler.yield();
+      else await new Promise(resolve => setTimeout(resolve, 0));
+      start = performance.now();
+    }
+  }
   const crater = Array.from({ length: 15 }, (_, k) =>
     layers[rows].map(([x, y, z]) => {
       const f = 1 - (k + 1) / 16;
@@ -333,7 +341,7 @@
           nearest = i;
         }
       });
-      if (nearest >= 0) {
+      if (nearest >= 0 && nearest !== state.n) {
         window.gsap?.killTweensOf(state, 'n');
         state.n = nearest;
         refresh();
@@ -379,10 +387,12 @@
   });
   render();
   panel.hidden = false;
+  panel.removeAttribute('aria-busy');
   if (window.gsap && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const e of entries)
+        for (const e of entries) {
+          if (!e.isIntersecting) gsap.killTweensOf(state, 'n');
           if (e.isIntersecting && !reduce.matches && !drag) {
             gsap.fromTo(
               state,
@@ -390,18 +400,14 @@
               { n: 250, duration: 1.7, ease: 'power2.out', onUpdate: refresh, overwrite: 'auto' },
             );
           }
+        }
       },
       { threshold: 0.22 },
     );
     observer.observe(summit);
   }
 
-  function plate(target, kind) {
-    const el = document.createElement('canvas');
-    el.width = 1200;
-    el.height = 550;
-    el.setAttribute('aria-hidden', 'true');
-    target.append(el);
+  function plate(el, kind) {
     const g = el.getContext('2d');
     g.scale(2, 2);
     if (kind < 2) {
@@ -483,7 +489,34 @@
         );
     }
   }
-  document
-    .querySelectorAll('.model-section-grid > div:first-child')
-    .forEach(plate);
-})();
+  const plates = [...document.querySelectorAll('.model-section-grid > div:first-child')].map(target => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 550;
+    canvas.setAttribute('aria-hidden', 'true');
+    target.append(canvas);
+    return canvas;
+  });
+  if (!('IntersectionObserver' in window)) {
+    plates.forEach(plate);
+    return;
+  }
+  const pending = new Set(plates);
+  function drawOnce(canvas) {
+    if (!pending.delete(canvas)) return;
+    observer.unobserve(canvas);
+    plate(canvas, plates.indexOf(canvas));
+    if (!pending.size) window.removeEventListener('beforeprint', drawAll);
+  }
+  const drawAll = () => pending.forEach(drawOnce);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) drawOnce(entry.target);
+  }, { rootMargin: '400px 0px' });
+  plates.forEach(canvas => observer.observe(canvas));
+  window.addEventListener('beforeprint', drawAll);
+})().catch(error => {
+  const terrain = document.querySelector('.terrain');
+  terrain.removeAttribute('aria-busy');
+  if (terrain.hidden) terrain.classList.add('unavailable');
+  console.error(error);
+});

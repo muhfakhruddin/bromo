@@ -30,7 +30,7 @@ function initializeMap() {
   return map;
 }
 
-const map = initializeMap();
+let map, boundaries, tiles;
 
 // Demo reports do not represent surveillance findings.
 const reports = [
@@ -166,7 +166,9 @@ function updateSummary(filtered) {
 
 function updateCityOptions() {
   const province = provinceFilter.value;
-  cityFilter.replaceChildren(new Option('All Cities / Regencies', 'all'));
+  if (cityFilter.dataset.province === province) return;
+  const options = document.createDocumentFragment();
+  options.append(new Option('All Cities / Regencies', 'all'));
   const regions = province === 'all' ? Object.keys(areas) : [province];
   for (const code of regions) {
     const group = document.createElement('optgroup');
@@ -174,8 +176,10 @@ function updateCityOptions() {
     for (const [id, name] of Object.entries(areas[code].cities)) {
       group.append(new Option(name, id));
     }
-    cityFilter.append(group);
+    options.append(group);
   }
+  cityFilter.replaceChildren(options);
+  cityFilter.dataset.province = province;
 }
 
 function updateReportTable(filteredReports) {
@@ -374,11 +378,6 @@ function renderRanking(filtered) {
 }
 
 const statusBox = document.getElementById('boundary-status');
-const boundaries = map && L.featureGroup().addTo(map);
-const tiles = map && location.protocol !== 'file:' && L.tileLayer(
-  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  { maxZoom: 19, noWrap: true, updateWhenIdle: true }
-);
 const loading = new Map();
 
 function loadDistricts(code) {
@@ -411,9 +410,10 @@ provinceWide.addEventListener('click', () => changeExtent(true));
 function placeLabels() {
   const occupied = [];
   const labels = boundaries.getLayers().filter(layer => layer instanceof L.Tooltip);
-  for (const label of labels) {
-    const node = label.getElement();
-    const box = node.getBoundingClientRect();
+  const nodes = labels.map(label => label.getElement());
+  const boxes = nodes.map(node => node.getBoundingClientRect());
+  for (const [i, node] of nodes.entries()) {
+    const box = boxes[i];
     const overlap = occupied.some(other => box.left < other.right + 4 && box.right + 4 > other.left &&
       box.top < other.bottom + 4 && box.bottom + 4 > other.top);
     node.style.visibility = overlap ? 'hidden' : '';
@@ -561,9 +561,41 @@ function selectArea(province, city = 'all') {
 for (const code of Object.keys(areas).sort((a,b) => getProvinceName(a).localeCompare(getProvinceName(b)))) {
   provinceFilter.append(new Option(getProvinceName(code), code));
 }
-if (map) {
-  map.on('zoomend', placeLabels);
-  new ResizeObserver(fitSelection).observe(document.getElementById('vectorMap'));
+function scheduleMap() {
+  const container = document.getElementById('vectorMap');
+  const dashboard = document.getElementById('vector-dashboard');
+  let observer;
+  function load() {
+    observer?.disconnect();
+    dashboard.removeEventListener('focusin', load);
+    window.removeEventListener('beforeprint', load);
+    const script = document.createElement('script');
+    script.src = 'assets/vendor/leaflet/leaflet.js';
+    script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+    script.crossOrigin = 'anonymous';
+    container.setAttribute('aria-busy', 'true');
+    script.onload = script.onerror = () => {
+      container.removeAttribute('aria-busy');
+      map = initializeMap();
+      if (!map) return;
+      boundaries = L.featureGroup().addTo(map);
+      if (location.protocol !== 'file:') {
+        tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          { maxZoom: 19, noWrap: true, updateWhenIdle: true });
+      }
+      map.on('zoomend', placeLabels);
+      new ResizeObserver(fitSelection).observe(container);
+      renderBoundaries(provinceFilter.value, cityFilter.value);
+    };
+    document.head.append(script);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) load();
+  }, { rootMargin: '260px 0px' });
+  observer.observe(container);
+  dashboard.addEventListener('focusin', load);
+  window.addEventListener('beforeprint', load);
 }
 provinceFilter.addEventListener('change', () => selectArea(provinceFilter.value));
 cityFilter.addEventListener('change', () => {
@@ -593,6 +625,7 @@ if (Object.keys(areas).length) {
   setupAtlas();
   setupExamples();
   selectArea('all');
+  scheduleMap();
 } else {
   document.getElementById('vector-dashboard').querySelectorAll('button,select').forEach(el => el.disabled = true);
   document.querySelector('.vector-map-container').hidden = true;

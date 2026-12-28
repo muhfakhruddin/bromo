@@ -69,6 +69,7 @@ async function checkTerrain(page, base) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + 'index.html');
   const summit = page.locator('canvas.summit');
+  await summit.waitFor({ state: 'visible' });
   assert(await summit.isVisible(), 'Mountain did not load');
   const changeFromStart = () => summit.evaluate(async canvas => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -84,6 +85,14 @@ async function checkTerrain(page, base) {
   await summit.press('Home');
   // Allow subpixel rasterization differences when drawing the same view again.
   assert(await changeFromStart() < 0.01, 'Mountain did not reset');
+  const plates = page.locator('.model-section-grid canvas');
+  assert.equal(await plates.count(), 3);
+  for (const canvas of await plates.all()) {
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForFunction(el =>
+      el.getContext('2d').getImageData(0, 0, el.width, el.height).data.some(value => value),
+    await canvas.elementHandle());
+  }
   await page.emulateMedia({ reducedMotion: null });
 }
 
@@ -169,6 +178,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
   const logo = page.locator('a.brand img');
   const footerLogo = page.locator('a.footer-brand img');
   assert.equal(await footerLogo.evaluate(el => el.src), await logo.evaluate(el => el.src), file + ': footer logo');
+  assert.equal(await logo.evaluate(el => el.currentSrc), base + 'assets/images/bromo-180.webp',
+    file + ': standard density logo');
+  assert.equal(await footerLogo.evaluate(el => el.currentSrc), await logo.evaluate(el => el.currentSrc),
+    file + ': reuse the header image');
   assert(await footerLogo.evaluate(el => el.naturalWidth && el.alt === 'BROMO'), file + ': footer identity');
   assert.equal(await page.locator('a.footer-brand').evaluate(el => el.href), base + 'index.html');
   assert(await logo.evaluate(img => img.naturalWidth > 0 && img.alt.includes('BROMO')), file + ': missing logo');
@@ -349,6 +362,8 @@ async function checkMapFallback(page, base) {
       });
       try {
         await page.goto(base + 'vector-web.html');
+        await page.locator('#vectorMap').evaluate(el => el.scrollIntoView());
+        await page.locator('#map-unavailable').waitFor({ state: 'visible' });
         assert(await page.locator('#map-unavailable').isVisible(), ext + ': ' + failure);
         assert(await page.locator('#vectorMap').isHidden());
         assert(await page.locator('#report-rows').isVisible());
@@ -364,7 +379,14 @@ async function checkMapFallback(page, base) {
 }
 
 async function checkMap(page, base) {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + 'vector-web.html');
+  await page.waitForFunction(() => document.querySelector('#provinceFilter').options.length === 39);
+  assert.equal(await page.locator('script[src$="/leaflet.js"]').count(), 0, 'Defer Leaflet below the fold');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const mapFiles = () => page.locator('script[src*="assets/maps/"]').evaluateAll(scripts =>
+    scripts.map(script => script.src.split('/').pop()));
+  assert.deepEqual(await mapFiles(), ['indonesia.js'], 'Load provincial boundaries on demand');
   const fields = page.locator('.vector-form-preview :is(select,input,textarea)');
   assert.equal(await fields.count(), 6);
   assert(await fields.evaluateAll(list => list.every(f => f.disabled && f.labels.length === 1)));
@@ -393,9 +415,11 @@ async function checkMap(page, base) {
     assert.deepEqual(await totals(), [549, 291, 159, 99], 'Undated samples must not change');
   }
   const polygons = page.locator('#vectorMap path.leaflet-interactive');
-  assert.equal(await polygons.count(), 38);
   const map = page.locator('#vectorMap');
   await map.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await polygons.nth(37).waitFor({ state: 'attached' });
+  assert.equal(await page.locator('script[src$="/leaflet.js"]').count(), 1);
+  assert.equal(await polygons.count(), 38);
   const before = await page.evaluate(() => window.scrollY);
   await map.hover();
   await page.mouse.wheel(0, -300);
@@ -440,6 +464,7 @@ async function checkMap(page, base) {
   assert(await page.locator('.report-table').evaluate(el => el.scrollWidth <= el.clientWidth));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#provinceFilter').selectOption('31');
+  assert.equal((await mapFiles()).filter(name => name === '31.js').length, 1, 'Reuse Jakarta boundaries');
   assert.equal(await rows.count(), 2);
   assert.deepEqual(await totals(), [172, 101, 46, 25], 'DKI demo summary');
   await page.locator('#cityFilter').selectOption('31.75');

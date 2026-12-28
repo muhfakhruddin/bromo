@@ -1,4 +1,11 @@
 (() => {
+  const terrain = document.querySelector('.terrain[hidden]');
+  if (terrain) {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (terrain.hidden && !terrain.hasAttribute('aria-busy')) terrain.classList.add('unavailable');
+    }, { once: true });
+  }
+
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
   const { gsap } = window;
@@ -76,7 +83,7 @@
     const line = svg.querySelector('path');
     const point = svg.querySelector('g');
     const length = line.getTotalLength();
-    const samples = Array.from({ length: 201 }, (_, i) => line.getPointAtLength(length * i / 200));
+    let samples;
     const marker = { progress: 0 };
     let tween;
 
@@ -109,7 +116,8 @@
       if (reduce.matches || event.pointerType === 'touch' || !image.naturalWidth) return;
       const rect = image.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width * 768;
-      const index = samples.findIndex(p => p.x >= x);
+      samples ??= Array.from({ length: 201 }, (_, i) => line.getPointAtLength(length * i / 200).x);
+      const index = samples.findIndex(px => px >= x);
       const target = index < 0 ? 1 : index / 200;
       tween?.kill();
       if (svg.getAttribute('opacity') === '0') marker.progress = target;
