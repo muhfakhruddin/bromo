@@ -478,48 +478,22 @@ function createPopup(report) {
 
   return `
 
-    <div style="min-width:220px">
+    <div class="report-popup">
 
-      <div
-        style="
-          font-size:11px;
-          font-weight:700;
-          letter-spacing:.08em;
-          color:#a61919;
-          margin-bottom:5px;
-        "
-      >
+      <div class="report-popup-label">
         SUSPECTED VECTOR REPORTS
       </div>
 
-      <div
-        style="
-          font-size:18px;
-          font-weight:700;
-          margin-bottom:2px;
-        "
-      >
+      <div class="report-popup-city">
         ${getCityName(report.province, report.city)}
       </div>
 
-      <div
-        style="
-          font-size:12px;
-          color:#6f6a67;
-          margin-bottom:14px;
-        "
-      >
+      <div class="report-popup-province">
         ${getProvinceName(report.province)}
       </div>
 
 
-      <div
-        style="
-          font-size:25px;
-          font-weight:700;
-          margin-bottom:12px;
-        "
-      >
+      <div class="report-popup-total">
         ${report.total} Reports
       </div>
 
@@ -540,13 +514,7 @@ function createPopup(report) {
       </div>
 
 
-      <div
-        style="
-          margin-top:10px;
-          padding-top:10px;
-          border-top:1px solid #eee;
-        "
-      >
+      <div class="report-popup-share">
         Verified proportion:
         <strong>${verifiedPercentage}%</strong>
       </div>

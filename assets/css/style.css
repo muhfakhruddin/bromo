@@ -457,6 +457,11 @@ body {
   opacity: 0.7;
 }
 
+.section-label-accent {
+  color: var(--bromo-red);
+  opacity: 1;
+}
+
 .about-title {
   margin: 18px 0 0;
 
@@ -1773,6 +1778,42 @@ body {
 
 .vector-live-map .leaflet-control-zoom a {
   color: var(--bromo-black);
+}
+
+.report-popup {
+  min-width: 220px;
+}
+
+.report-popup-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #a61919;
+  margin-bottom: 5px;
+}
+
+.report-popup-city {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.report-popup-province {
+  font-size: 12px;
+  color: #6f6a67;
+  margin-bottom: 14px;
+}
+
+.report-popup-total {
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.report-popup-share {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
 }
 
 .vector-live-map .leaflet-popup-content-wrapper {
