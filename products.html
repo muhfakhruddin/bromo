@@ -35,6 +35,8 @@
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/collection.css">
+  <script defer src="assets/js/collection.js"></script>
 </head>
 
 <body>
@@ -101,7 +103,7 @@
 
         <h1 class="products-title">
           Mathematical research,
-          made explorable.
+          <span>made explorable.</span>
         </h1>
 
       </div>
@@ -115,20 +117,35 @@
 
     </div>
 
-    <div class="products-grid">
+    <div class="browse" role="group" aria-label="Browse research products" hidden>
+      <button type="button" aria-controls="topics" aria-pressed="true">By topic</button>
+      <button type="button" aria-controls="models" aria-pressed="false">Model index</button>
+    </div>
+
+    <div class="model-index" id="models" hidden>
+      <a href="products/dengue/temporal.html"><span>01</span>Temporal Modeling<small>Dengue</small></a>
+      <a href="products/dengue/spatiotemporal.html"><span>02</span>Spatio-Temporal Modeling<small>Dengue</small></a>
+      <a href="products/dengue/intermittent.html"><span>03</span>Intermittent Time Series Modeling<small>Dengue</small></a>
+      <a href="products/dengue/host-vector.html"><span>04</span>Host–Vector Model<small>Dengue</small></a>
+      <a href="products/pneumonia/"><span>05</span>Pneumonia &amp; Environment<small>Pneumonia</small></a>
+    </div>
+
+    <div id="topics" class="products-grid">
 
       <a
         href="products/dengue/"
         class="product-card"
       >
 
+        <div class="plate" aria-hidden="true">
+          <img src="assets/images/dengue-plate.svg" width="600" height="248" alt="">
+          <span>01</span>
+        </div>
         <div class="product-category">
           Infectious Disease
         </div>
 
-        <h2 class="product-title">
-          Dengue Modeling
-        </h2>
+        <h2 class="product-title">Dengue Modeling<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12H20M13 5l7 7-7 7"/></svg></h2>
 
         <p class="product-description">
           Mathematical and computational approaches for
@@ -159,13 +176,15 @@
         class="product-card"
       >
 
+        <div class="plate" aria-hidden="true">
+          <img src="assets/images/pneumonia-plate.svg" width="600" height="248" alt="">
+          <span>02</span>
+        </div>
         <div class="product-category">
           Health–Environment System
         </div>
 
-        <h2 class="product-title">
-          Pneumonia &amp; Environment
-        </h2>
+        <h2 class="product-title">Pneumonia &amp; Environment<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12H20M13 5l7 7-7 7"/></svg></h2>
 
         <p class="product-description">
           Mathematical and computational exploration of
@@ -209,14 +228,13 @@
           Research Direction
         </div>
 
-      </div>
-
-      <div>
-
         <h2 class="model-section-title">
           An evolving collection of
           computational research.
         </h2>
+      </div>
+
+      <div>
 
         <p class="model-text">
           BROMO Research Products are developed from ongoing

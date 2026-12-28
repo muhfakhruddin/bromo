@@ -1,0 +1,89 @@
+.product-detail-hero {
+  padding-bottom: clamp(44px, 5vw, 74px);
+  background: #fbf9f5;
+  border-bottom: 1px solid #ece4dc;
+}
+.product-detail-grid {
+  align-items: center;
+  grid-template-columns: 1fr 1.06fr;
+  gap: 6%;
+  margin-top: clamp(36px, 4.4vw, 68px);
+}
+.product-detail-grid > * { min-width: 0; }
+.product-code, .section-label-accent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.product-code::before, .section-label-accent::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.product-detail-title span {
+  display: block;
+  color: #571521;
+  font: 470 1.04em/1.06 var(--serif);
+  letter-spacing: -.043em;
+  margin-top: .06em;
+}
+.product-detail-lead {
+  margin: 22px 0 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  color: #645a57;
+}
+.research-figure { margin: 0; }
+.research-figure img { width: 100%; height: auto; display: block; }
+.figure-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.figure-options[hidden], .research-figure [hidden] { display: none; }
+.figure-options button {
+  background: transparent;
+  color: #642127;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-radius: 24px;
+  border: 1px solid #cebcb5;
+  cursor: pointer;
+}
+.figure-options button:hover { border-color: var(--bromo-red); }
+.figure-options [aria-pressed="true"] {
+  color: white;
+  background: #8b1c23;
+  border-color: #8b1c23;
+}
+.research-figure figcaption {
+  padding: 15px 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-block: 1px solid #dacbc3;
+  color: #665553;
+  font-size: 14px;
+}
+.research-figure a, .research-figure strong {
+  font-weight: 600;
+  color: var(--bromo-dark-red);
+  text-underline-offset: 4px;
+}
+@media (max-width: 800px) {
+  .product-detail-grid { grid-template-columns: 1fr; gap: 32px; }
+  .research-figure { width: min(100%, 560px); margin: auto; }
+  .figure-options button { font-size: 13px; padding-inline: 11px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .research-figure .layer { animation: reveal-layer 320ms ease-out; }
+  @keyframes reveal-layer { from { opacity: 0; transform: translateY(4px); } }
+}
