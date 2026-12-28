@@ -35,7 +35,7 @@ body {
 
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 1100; /* Above Leaflet controls when the menu is open. */
 }
 
 .navbar {
@@ -107,14 +107,84 @@ body {
 
 /* Mobile */
 
+.nav-toggle {
+  display: none;
+}
+
 @media (max-width: 800px) {
 
   .container {
     width: min(100% - 30px, 1180px);
   }
 
+  /* Keep the links available if the navigation script cannot load. */
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
   .nav-links {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid #ded8d5;
+    border-radius: 100px;
+    background: var(--bromo-white);
+    color: var(--bromo-black);
+    font: 600 14px Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .nav-toggle::before {
+    content: "";
+    width: 16px;
+    height: 2px;
+    background: var(--bromo-red);
+    box-shadow: 0 -5px var(--bromo-red), 0 5px var(--bromo-red);
+  }
+
+  .nav-toggle[aria-expanded="true"] {
+    border-color: var(--bromo-red);
+    color: var(--bromo-red);
+    background: var(--bromo-ivory);
+  }
+
+  .nav-toggle[aria-expanded="false"] + .nav-links {
     display: none;
+  }
+
+  .nav-toggle + .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 0 15px 8px;
+    max-height: calc(100vh - 77px);
+    max-height: calc(100dvh - 77px);
+    overflow-y: auto;
+    background: var(--bromo-white);
+    box-shadow: 0 12px 24px rgba(23, 20, 20, 0.10);
+  }
+
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  .nav-toggle + .nav-links a {
+    border-top: 1px solid #ebe5e2;
+    padding: 0 8px;
   }
 
 }
