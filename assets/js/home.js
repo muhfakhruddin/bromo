@@ -5,8 +5,7 @@
   const { sin, cos, pow, PI, min, max } = Math,
     tau = 2 * PI;
   const paper = '#fbf9f5',
-    red = '#ac1f27',
-    claret = '#55111f';
+    red = '#ac1f27';
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   function ink(g, pts, color, w = 1, fill = '') {
     g.beginPath();
@@ -360,33 +359,15 @@
   function plate(target, kind) {
     const el = document.createElement('canvas');
     el.width = 1200;
-    el.height = kind < 2 ? 360 : 550;
+    el.height = 550;
     el.setAttribute('aria-hidden', 'true');
-    if (kind < 2) target.prepend(el);
-    else target.append(el);
+    target.append(el);
     const g = el.getContext('2d');
     g.scale(2, 2);
     if (kind < 2) {
-      g.fillStyle = kind ? '#f0ebe2' : '#f5eae4';
-      g.fillRect(0, 0, 600, 180);
-      for (let j = 0; j < 52; j++) {
-        const pts = loop(220, (u) => {
-          const x = u * 600,
-            h = j / 52;
-          return [
-            x,
-            kind
-              ? 90 + (h - 0.5) * 260 * cos(4 * u) + 44 * sin(9 * u + 2 * h)
-              : 142 + 65 * sin(7 * u - 1.3 + h * 3) + 35 * cos(13 * u + 3 * h) - 100 * h,
-          ];
-        });
-        ink(g, pts, j % 10 ? '#ac5d50' : claret, j % 10 ? 0.64 : 1.3);
-        if (j % 10 === 0) for (const i of [35 + j, 150 - j]) pin(g, ...pts[i], 3);
-      }
-    } else if (kind < 4) {
       for (let i = 0; i < 24; i++)
         for (let j = 0; j < 12; j++) dot(g, i * 24 + 17, j * 23 + 12, 1.1, '#d6c8c4');
-      if (kind === 2) {
+      if (kind === 0) {
         for (let j = 0; j < 18; j++) {
           const pts = loop(220, (u) => {
             const t = u * tau,
@@ -462,8 +443,7 @@
         );
     }
   }
-  document.querySelectorAll('.product-card').forEach(plate);
   document
     .querySelectorAll('.model-section-grid > div:first-child')
-    .forEach((e, i) => plate(e, i + 2));
+    .forEach(plate);
 })();
