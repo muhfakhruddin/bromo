@@ -44,6 +44,8 @@
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/library.css">
+  <script defer src="assets/js/library.js"></script>
 </head>
 
 <body>
@@ -88,7 +90,7 @@
 
 <main id="main-content" tabindex="-1">
 
-<section class="product-detail-hero">
+<section class="product-detail-hero library-hero">
   <nav aria-label="Breadcrumb" class="container breadcrumb">
     <ol>
       <li><a href="index.html">BROMO</a></li>
@@ -96,479 +98,139 @@
     </ol>
   </nav>
 
+  <div class="container library-cover">
+    <div>
+      <div class="section-label">Scientific Library</div>
+      <h1>Publications</h1>
+      <p class="product-detail-lead">Scientific publications providing the mathematical, computational, and methodological foundations of research developed through BROMO.</p>
+      <div class="product-tags"><span class="product-tag">Biomathematics</span><span class="product-tag">Modeling</span><span class="product-tag">Environment</span><span class="product-tag">Computation</span></div>
+    </div>
+    <img src="assets/images/library.svg" alt="" width="600" height="332">
+  </div>
+</section>
+
+<div class="library">
   <div class="container">
-
-    <div class="product-detail-grid">
-
-      <div>
-
-        <div class="product-code">
-          Scientific Library
-        </div>
-
-        <h1 class="product-detail-title">
-          Publications
-        </h1>
-
+    <div class="library-tools" role="search" aria-label="Publication library" hidden>
+      <label class="paper-search">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search publications" placeholder="Title, author, keyword or DOI">
+      </label>
+      <div class="topics" role="group" aria-label="Research topic">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="dengue" aria-pressed="false">Dengue</button>
+        <button type="button" data-filter="pneumonia" aria-pressed="false">Pneumonia</button>
       </div>
-
-      <div>
-
-        <p class="product-detail-lead">
-          Scientific publications providing the mathematical,
-          computational, and methodological foundations of
-          research developed through BROMO.
-        </p>
-
-        <div class="product-tags">
-
-          <span class="product-tag">
-            Biomathematics
-          </span>
-
-          <span class="product-tag">
-            Modeling
-          </span>
-
-          <span class="product-tag">
-            Environment
-          </span>
-
-          <span class="product-tag">
-            Computation
-          </span>
-
-        </div>
-
-      </div>
-
+      <output aria-live="polite"></output>
+    </div>
+    <div class="empty-library" hidden>
+      <p>No matching publications. Try another keyword or topic.</p>
+      <button type="button">Clear filters</button>
     </div>
 
-  </div>
+    <section class="paper-group" data-topic="dengue">
+      <div class="section-label">Dengue Research</div>
+      <h2 class="model-section-title">Dengue dynamics, environment, and human mobility.</h2>
+      <article id="P01" class="paper" tabindex="-1" aria-labelledby="P01-title">
+        <div class="model-placeholder-label"><time>2019</time>Fakhruddin et al.</div>
+        <div class="paper-body">
+          <h3 id="P01-title">Assessing the interplay between dengue incidence and weather in Jakarta via a clustering integrated multiple regression model</h3>
+          <p class="journal">Ecological Complexity · Volume 39 · 100768</p>
+          <div class="product-tags"><span class="product-tag">Dengue</span><span class="product-tag">Weather</span><span class="product-tag">Jakarta</span><span class="product-tag">Prediction</span></div>
+          <details>
+            <summary>Authors &amp; citation</summary>
+            <p class="citation">Muhammad Fakhruddin, Prama Setia Putra, Karunia Putra Wijaya, Ardhasena Sopaheluwakan, Ratna Satyaningsih, Kurnia Endah Komalasari, Mamenun, Sumiati, Sapto Wahyu Indratno, Nuning Nuraini, Thomas Götz, Edy Soewono (2019). Assessing the interplay between dengue incidence and weather in Jakarta via a clustering integrated multiple regression model. <em>Ecological Complexity · Volume 39 · 100768</em>. <a href="https://doi.org/10.1016/j.ecocom.2019.100768">https://doi.org/10.1016/j.ecocom.2019.100768</a></p>
+            <button type="button" class="copy-citation" hidden>Copy citation</button>
+            <span role="status"></span>
+          </details>
+        </div>
+        <div class="paper-actions">
+          <a href="https://www.sciencedirect.com/science/article/abs/pii/S1476945X18302149" class="publisher" id="P01-link" aria-labelledby="P01-link P01-title" target="_blank" rel="noopener noreferrer">View Publication<span aria-hidden="true"> ↗</span></a>
+          <div>Related Research Product<br><a href="products/dengue/">Dengue Modeling</a></div>
+        </div>
+      </article>
+      <article id="P02" class="paper" tabindex="-1" aria-labelledby="P02-title">
+        <div class="model-placeholder-label"><time>2021</time>Wijaya et al.</div>
+        <div class="paper-body">
+          <h3 id="P02-title">Learning from panel data of dengue incidence and meteorological factors in Jakarta, Indonesia</h3>
+          <p class="journal">Stochastic Environmental Research and Risk Assessment · Volume 35 · Issue 2 · 437–456</p>
+          <div class="product-tags"><span class="product-tag">Dengue</span><span class="product-tag">Meteorology</span><span class="product-tag">Panel Data</span><span class="product-tag">Jakarta</span></div>
+          <details>
+            <summary>Authors &amp; citation</summary>
+            <p class="citation">Karunia Putra Wijaya, Dipo Aldila, K. K. W. Hashita Erandi, Muhammad Fakhruddin, Miracle Amadi, Naleen Ganegoda (2021). Learning from panel data of dengue incidence and meteorological factors in Jakarta, Indonesia. <em>Stochastic Environmental Research and Risk Assessment · Volume 35 · Issue 2 · 437–456</em>. <a href="https://doi.org/10.1007/s00477-020-01887-w">https://doi.org/10.1007/s00477-020-01887-w</a></p>
+            <button type="button" class="copy-citation" hidden>Copy citation</button>
+            <span role="status"></span>
+          </details>
+        </div>
+        <div class="paper-actions">
+          <a href="https://link.springer.com/article/10.1007/s00477-020-01887-w" class="publisher" id="P02-link" aria-labelledby="P02-link P02-title" target="_blank" rel="noopener noreferrer">View Publication<span aria-hidden="true"> ↗</span></a>
+          <div>Related Research Product<br><a href="products/dengue/">Dengue Modeling</a></div>
+        </div>
+      </article>
+      <article id="P03" class="paper" tabindex="-1" aria-labelledby="P03-title">
+        <div class="model-placeholder-label"><time>2026</time>Septyawan et al.</div>
+        <div class="paper-body">
+          <h3 id="P03-title">Modeling dengue transmission in Bandung: Integrating vehicle mobility data for enhanced insights</h3>
+          <p class="journal">Applied Mathematical Modelling · Volume 156 · 116821</p>
+          <div class="product-tags"><span class="product-tag">Dengue</span><span class="product-tag">Mathematical Model</span><span class="product-tag">Human Mobility</span><span class="product-tag">Bandung</span></div>
+          <details>
+            <summary>Authors &amp; citation</summary>
+            <p class="citation">Stefanus Raynaldo Septyawan, Muhammad Fakhruddin, Rifky Fauzi, Nuning Nuraini, Chai Jian Tay, Asep K. Supriatna, Thomas Götz, Edy Soewono (2026). Modeling dengue transmission in Bandung: Integrating vehicle mobility data for enhanced insights. <em>Applied Mathematical Modelling · Volume 156 · 116821</em>. <a href="https://doi.org/10.1016/j.apm.2026.116821">https://doi.org/10.1016/j.apm.2026.116821</a></p>
+            <button type="button" class="copy-citation" hidden>Copy citation</button>
+            <span role="status"></span>
+          </details>
+        </div>
+        <div class="paper-actions">
+          <a href="https://www.sciencedirect.com/science/article/abs/pii/S0307904X2600082X" class="publisher" id="P03-link" aria-labelledby="P03-link P03-title" target="_blank" rel="noopener noreferrer">View Publication<span aria-hidden="true"> ↗</span></a>
+          <div>Related Research Product<br><a href="products/dengue/">Dengue Modeling</a></div>
+        </div>
+      </article>
+      <article id="P04" class="paper" tabindex="-1" aria-labelledby="P04-title">
+        <div class="model-placeholder-label"><time>2026</time>Sebayang et al.</div>
+        <div class="paper-body">
+          <h3 id="P04-title">Unraveling the impact of human mobility on dengue outbreaks in Peninsular Malaysia: a Granger causality approach</h3>
+          <p class="journal">International Journal of Environmental Health Research · Volume 36 · Issue 4 · 728–743</p>
+          <div class="product-tags"><span class="product-tag">Dengue</span><span class="product-tag">Human Mobility</span><span class="product-tag">Granger Causality</span><span class="product-tag">Malaysia</span></div>
+          <details>
+            <summary>Authors &amp; citation</summary>
+            <p class="citation">Afrina Andriani Sebayang, Muhammad Fakhruddin, Mia Siti Khumaeroh, Hilda Fahlena, Chai Jian Tay, Su Yean Teh, Ardhasena Sopaheluwakan, Nuning Nuraini, Edy Soewono (2026). Unraveling the impact of human mobility on dengue outbreaks in Peninsular Malaysia: a Granger causality approach. <em>International Journal of Environmental Health Research · Volume 36 · Issue 4 · 728–743</em>. <a href="https://doi.org/10.1080/09603123.2025.2540478">https://doi.org/10.1080/09603123.2025.2540478</a></p>
+            <button type="button" class="copy-citation" hidden>Copy citation</button>
+            <span role="status"></span>
+          </details>
+        </div>
+        <div class="paper-actions">
+          <a href="https://www.tandfonline.com/doi/abs/10.1080/09603123.2025.2540478" class="publisher" id="P04-link" aria-labelledby="P04-link P04-title" target="_blank" rel="noopener noreferrer">View Publication<span aria-hidden="true"> ↗</span></a>
+          <div>Related Research Product<br><a href="products/dengue/">Dengue Modeling</a></div>
+        </div>
+      </article>
+    </section>
 
-</section>
+    <section class="paper-group" data-topic="pneumonia">
+      <div class="section-label">Pneumonia &amp; Environment</div>
+      <h2 class="model-section-title">Environmental and interregional pneumonia modeling.</h2>
+      <article id="P05" class="paper" tabindex="-1" aria-labelledby="P05-title">
+        <div class="model-placeholder-label"><time>2026</time>Jamil et al.</div>
+        <div class="paper-body">
+          <h3 id="P05-title">Modeling pneumonia cases with environmental and interregional dependence using a vine copula-based multilayer perceptron</h3>
+          <p class="journal">Modeling Earth Systems and Environment · Volume 12 · Issue 4 · Article 193</p>
+          <div class="product-tags"><span class="product-tag">Pneumonia</span><span class="product-tag">Environment</span><span class="product-tag">Interregional</span><span class="product-tag">Machine Learning</span></div>
+          <details>
+            <summary>Authors &amp; citation</summary>
+            <p class="citation">Ahmad Saiful Jamil, Atina Ahdika, Muhammad Fakhruddin, Putu Yuliandari, Sumiati Sumiati (2026). Modeling pneumonia cases with environmental and interregional dependence using a vine copula-based multilayer perceptron. <em>Modeling Earth Systems and Environment · Volume 12 · Issue 4 · Article 193</em>. <a href="https://doi.org/10.1007/s40808-026-02830-8">https://doi.org/10.1007/s40808-026-02830-8</a></p>
+            <button type="button" class="copy-citation" hidden>Copy citation</button>
+            <span role="status"></span>
+          </details>
+        </div>
+        <div class="paper-actions">
+          <a href="https://link.springer.com/article/10.1007/s40808-026-02830-8" class="publisher" id="P05-link" aria-labelledby="P05-link P05-title" target="_blank" rel="noopener noreferrer">View Publication<span aria-hidden="true"> ↗</span></a>
+          <div>Related Research Product<br><a href="products/pneumonia/">Pneumonia &amp; Environment</a></div>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
 
 <section class="model-section">
-
-  <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-
-        <div class="section-label model-label">
-          Publication Library
-        </div>
-
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Research behind the
-          computational products.
-        </h2>
-
-        <p class="model-text">
-          BROMO connects computational research products with
-          their scientific foundations. Publications are assigned
-          stable reference identifiers that can be cited directly
-          from models, analyses, and other components of the
-          platform.
-        </p>
-
-        <p class="model-text">
-          Current publications focus primarily on dengue
-          transmission, environmental influences on infectious
-          diseases, human mobility, and pneumonia–environment
-          interactions.
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="model-section model-section-soft">
-
-  <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-
-        <div class="section-label model-label">
-          Dengue Research
-        </div>
-
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Dengue dynamics, environment,
-          and human mobility.
-        </h2>
-
-        <div
-          class="model-placeholder"
-          id="P01"
-        >
-
-          <div class="model-placeholder-label">
-            [P01] · 2019
-          </div>
-
-          <h3 id="P01-title">
-            Assessing the interplay between dengue incidence
-            and weather in Jakarta via a clustering integrated
-            multiple regression model
-          </h3>
-
-          <p>
-            Ecological Complexity · Volume 39 · 100768
-          </p>
-
-          <div class="product-tags">
-
-            <span class="product-tag">
-              Dengue
-            </span>
-
-            <span class="product-tag">
-              Weather
-            </span>
-
-            <span class="product-tag">
-              Jakarta
-            </span>
-
-            <span class="product-tag">
-              Prediction
-            </span>
-
-          </div>
-
-          <p class="product-description">
-            Related Research Product:
-            <a href="products/dengue/">
-              Dengue Modeling
-            </a>
-          </p>
-
-          <div class="hero-actions">
-
-            <a
-              href="https://www.sciencedirect.com/science/article/abs/pii/S1476945X18302149"
-              class="btn btn-primary"
-              id="P01-link"
-              aria-labelledby="P01-link P01-title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Publication
-            </a>
-
-          </div>
-
-        </div>
-
-        <div
-          class="model-placeholder"
-          id="P02"
-        >
-
-          <div class="model-placeholder-label">
-            [P02] · 2021
-          </div>
-
-          <h3 id="P02-title">
-            Learning from panel data of dengue incidence
-            and meteorological factors in Jakarta, Indonesia
-          </h3>
-
-          <p>
-            Stochastic Environmental Research and Risk Assessment
-            · Volume 35 · 437–456
-          </p>
-
-          <div class="product-tags">
-
-            <span class="product-tag">
-              Dengue
-            </span>
-
-            <span class="product-tag">
-              Meteorology
-            </span>
-
-            <span class="product-tag">
-              Panel Data
-            </span>
-
-            <span class="product-tag">
-              Jakarta
-            </span>
-
-          </div>
-
-          <p class="product-description">
-            Related Research Product:
-            <a href="products/dengue/">
-              Dengue Modeling
-            </a>
-          </p>
-
-          <div class="hero-actions">
-
-            <a
-              href="https://link.springer.com/article/10.1007/s00477-020-01887-w"
-              class="btn btn-primary"
-              id="P02-link"
-              aria-labelledby="P02-link P02-title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Publication
-            </a>
-
-          </div>
-
-        </div>
-
-        <div
-          class="model-placeholder"
-          id="P03"
-        >
-
-          <div class="model-placeholder-label">
-            [P03] · 2026
-          </div>
-
-          <h3 id="P03-title">
-            Modeling dengue transmission in Bandung:
-            Integrating vehicle mobility data for
-            enhanced insights
-          </h3>
-
-          <p>
-            Applied Mathematical Modelling
-            · Volume 156 · 116821
-          </p>
-
-          <div class="product-tags">
-
-            <span class="product-tag">
-              Dengue
-            </span>
-
-            <span class="product-tag">
-              Mathematical Model
-            </span>
-
-            <span class="product-tag">
-              Human Mobility
-            </span>
-
-            <span class="product-tag">
-              Bandung
-            </span>
-
-          </div>
-
-          <p class="product-description">
-            Related Research Product:
-            <a href="products/dengue/">
-              Dengue Modeling
-            </a>
-          </p>
-
-          <div class="hero-actions">
-
-            <a
-              href="https://www.sciencedirect.com/science/article/abs/pii/S0307904X2600082X"
-              class="btn btn-primary"
-              id="P03-link"
-              aria-labelledby="P03-link P03-title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Publication
-            </a>
-
-          </div>
-
-        </div>
-
-        <div
-          class="model-placeholder"
-          id="P04"
-        >
-
-          <div class="model-placeholder-label">
-            [P04] · 2026
-          </div>
-
-          <h3 id="P04-title">
-            Unraveling the impact of human mobility on
-            dengue outbreaks in Peninsular Malaysia:
-            a Granger causality approach
-          </h3>
-
-          <p>
-            International Journal of Environmental Health Research
-            · Volume 36 · Issue 4 · 728–743
-          </p>
-
-          <div class="product-tags">
-
-            <span class="product-tag">
-              Dengue
-            </span>
-
-            <span class="product-tag">
-              Human Mobility
-            </span>
-
-            <span class="product-tag">
-              Granger Causality
-            </span>
-
-            <span class="product-tag">
-              Malaysia
-            </span>
-
-          </div>
-
-          <p class="product-description">
-            Related Research Product:
-            <a href="products/dengue/">
-              Dengue Modeling
-            </a>
-          </p>
-
-          <div class="hero-actions">
-
-            <a
-              href="https://www.tandfonline.com/doi/abs/10.1080/09603123.2025.2540478"
-              class="btn btn-primary"
-              id="P04-link"
-              aria-labelledby="P04-link P04-title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Publication
-            </a>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="model-section">
-
-  <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-
-        <div class="section-label model-label">
-          Pneumonia &amp; Environment
-        </div>
-
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Environmental and interregional
-          pneumonia modeling.
-        </h2>
-
-        <div
-          class="model-placeholder"
-          id="P05"
-        >
-
-          <div class="model-placeholder-label">
-            [P05] · 2026
-          </div>
-
-          <h3 id="P05-title">
-            Modeling pneumonia cases with environmental
-            and interregional dependence using a vine
-            copula-based multilayer perceptron
-          </h3>
-
-          <p>
-            Modeling Earth Systems and Environment
-            · Volume 12 · Article 193
-          </p>
-
-          <div class="product-tags">
-
-            <span class="product-tag">
-              Pneumonia
-            </span>
-
-            <span class="product-tag">
-              Environment
-            </span>
-
-            <span class="product-tag">
-              Interregional
-            </span>
-
-            <span class="product-tag">
-              Machine Learning
-            </span>
-
-          </div>
-
-          <p class="product-description">
-            Related Research Product:
-            <a href="products/pneumonia/">
-              Pneumonia &amp; Environment
-            </a>
-          </p>
-
-          <div class="hero-actions">
-
-            <a
-              href="https://link.springer.com/article/10.1007/s40808-026-02830-8"
-              class="btn btn-primary"
-              id="P05-link"
-              aria-labelledby="P05-link P05-title"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Publication
-            </a>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="model-section model-section-soft">
 
   <div class="container">
 
@@ -597,24 +259,11 @@
           developments.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            BROMO RESEARCH STRUCTURE
-          </div>
-
-          <h3>
-            Scientific Research ↔ Research Products
-          </h3>
-
-          <p>
-            Stable publication identifiers such as [P01],
-            [P02], and [P03] allow models and computational
-            interfaces to reference their scientific
-            foundations directly.
-          </p>
-
-        </div>
+        <details class="library-note">
+          <summary>Research behind the computational products.</summary>
+          <p class="model-text"> BROMO connects computational research products with their scientific foundations. Publications are assigned stable reference identifiers that can be cited directly from models, analyses, and other components of the platform. </p>
+          <p class="model-text"> Current publications focus primarily on dengue transmission, environmental influences on infectious diseases, human mobility, and pneumonia–environment interactions. </p>
+        </details>
 
         <div class="hero-actions">
 
@@ -635,7 +284,7 @@
 
 </section>
 
-<section class="model-section model-section-dark">
+<section class="model-section model-section-soft">
 
   <div class="container">
 
@@ -670,17 +319,13 @@
           resources can be accessed.
         </p>
 
-        <div class="scientific-reference">
-
-          <span>
-            Publication References
-          </span>
-
-          <strong>
-            [P01] · [P02] · [P03] · [P04] · [P05]
-          </strong>
-
-        </div>
+        <nav class="reference-index" aria-label="Publication references">
+          <a href="#P01"><strong>Fakhruddin et al. (2019)</strong><span>Weather and dengue in Jakarta</span></a>
+          <a href="#P02"><strong>Wijaya et al. (2021)</strong><span>Dengue and meteorological panel data</span></a>
+          <a href="#P03"><strong>Septyawan et al. (2026)</strong><span>Vehicle mobility in Bandung</span></a>
+          <a href="#P04"><strong>Sebayang et al. (2026)</strong><span>Human mobility in Peninsular Malaysia</span></a>
+          <a href="#P05"><strong>Jamil et al. (2026)</strong><span>Pneumonia and regional dependence</span></a>
+        </nav>
 
       </div>
 

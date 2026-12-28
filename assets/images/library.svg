@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 332" fill="none">
+  <defs>
+    <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".85" fill="#d8bcb1"/>
+    </pattern>
+    <linearGradient id="paper">
+      <stop stop-color="#fff"/>
+      <stop offset=".45" stop-color="#f9ede5"/>
+      <stop offset=".5" stop-color="#e8d4c8"/>
+      <stop offset=".55" stop-color="#fff9f4"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#e38051"/>
+      <stop offset=".65" stop-color="#9b151f"/>
+      <stop offset="1" stop-color="#530f25"/>
+    </linearGradient>
+    <path id="leaf" d="M300 252Q242 202 33 221L111 86Q250 65 300 114Q350 65 489 86L567 221Q358 202 300 252Z" fill="url(#paper)"/>
+    <g id="folio">
+      <use href="#leaf" y="9"/>
+      <use href="#leaf" y="6"/>
+      <use href="#leaf" y="3"/>
+      <use href="#leaf"/>
+    </g>
+    <path id="wave" d="M86 179C162 158 160 74 222 84S293 225 347 162S402 15 458 44Q483 57 508 137"/>
+    <g id="lines">
+      <use href="#wave"/>
+      <use href="#wave" transform="translate(-1 7) scale(1.004 .97)"/>
+      <use href="#wave" transform="translate(-2 14) scale(1.008 .94)"/>
+      <use href="#wave" transform="translate(-3 21) scale(1.012 .91)"/>
+      <use href="#wave" transform="translate(-4 28) scale(1.016 .88)"/>
+    </g>
+  </defs>
+  <rect x="16" y="16" width="568" height="294" fill="url(#grid)"/>
+  <path d="M19 260Q228 246 282 294Q300 308 318 294Q372 246 581 260L508 124H92Z" fill="#681026"/>
+  <g stroke="#995849" stroke-width=".9" stroke-linejoin="round">
+    <use href="#folio" y="33"/>
+    <use href="#folio" y="22"/>
+    <use href="#folio" y="11"/>
+    <use href="#folio"/>
+    <path d="M300 114V252"/>
+  </g>
+  <g stroke="url(#ink)" stroke-width="1.1">
+    <use href="#lines"/>
+    <use href="#lines" transform="translate(-5 35) scale(1.02 .85)"/>
+    <use href="#lines" transform="translate(-10 65) scale(1.04 .73)"/>
+    <use href="#lines" transform="translate(-15 91) scale(1.06 .63)"/>
+    <use href="#lines" transform="translate(-20 114) scale(1.08 .54)"/>
+  </g>
+  <path d="M59 123L169 57L282 97L400 23L533 69" stroke="#b12423" stroke-width="1.4"/>
+  <g fill="#ab211d" stroke="#fff" stroke-width="2">
+    <circle cx="59" cy="123" r="5"/><circle cx="169" cy="57" r="6"/>
+    <circle cx="282" cy="97" r="5"/><circle cx="400" cy="23" r="6"/>
+    <circle cx="533" cy="69" r="5"/>
+  </g>
+</svg>
