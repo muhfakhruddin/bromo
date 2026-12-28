@@ -67,7 +67,7 @@ jobs:
           path: ${{ steps.test.outputs.site }}
 
   notify:
-    name: Assign QA follow-up
+    name: Report failure
     needs: qa
     if: >-
       failure() && needs.qa.result == 'failure' &&
@@ -81,13 +81,14 @@ jobs:
       group: qa-issue-${{ github.run_id }}
       cancel-in-progress: false
     steps:
-      - name: Create one public follow-up per failed push
+      - name: Open issue
         env:
           GH_TOKEN: ${{ github.token }}
         shell: python
         run: |
           import json, os, subprocess
           repo = os.environ['GITHUB_REPOSITORY']
+          assignee = 'azharhf'
           run = int(os.environ['GITHUB_RUN_ID'])
           url = f"https://github.com/{repo}/actions/runs/{run}"
           marker = f"<!-- bromo-qa-run-{run} -->"
@@ -100,17 +101,17 @@ jobs:
           issue = next((i for page in pages for i in page if marker in (i.get('body') or '')), None)
           if issue is None:
               payload = {
-                  'title': f'Website QA follow-up for run {run}',
-                  'body': f'Please review [QA run {run}]({url}) and track necessary corrections.\n\n{marker}',
-                  'assignees': ['azharhf']
+                  'title': 'Website checks failed',
+                  'body': f'[View test results]({url})\n\n{marker}',
+                  'assignees': [assignee]
               }
               issue = json.loads(subprocess.check_output(
                   ['gh', 'api', '--method', 'POST', api, '--input', '-'],
                   input=json.dumps(payload).encode()
               ))
-          print('QA follow-up:', issue['number'])
-          if not any(a['login'] == 'azharhf' for a in issue['assignees']):
-              raise SystemExit('Follow-up exists but is not assigned to azharhf')
+          print(f"Issue #{issue['number']}")
+          if not any(a['login'] == assignee for a in issue['assignees']):
+              raise SystemExit('Issue assignment failed')
 
   deploy:
     name: Publish verified main
