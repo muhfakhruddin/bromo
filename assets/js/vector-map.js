@@ -9,31 +9,42 @@
    MAP INITIALIZATION
    ========================================================= */
 
-const map = L.map("vectorMap", {
-  zoomControl: true,
-  minZoom: 4,
-  maxZoom: 18
-});
-
-
-/* Indonesia default view */
-
-map.setView([-2.5, 118], 5);
-
-
-/* =========================================================
-   OPENSTREETMAP
-   ========================================================= */
-
-L.tileLayer(
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-    maxZoom: 19,
-
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+function hasMapStyles() {
+  // Failed requests can still leave an empty or inaccessible stylesheet.
+  try {
+    return document.getElementById("leaflet-css").sheet?.cssRules.length > 0;
+  } catch {
+    return false;
   }
-).addTo(map);
+}
+
+function initializeMap() {
+  if (!window.L || !hasMapStyles()) {
+    document.querySelector(".vector-map-container").hidden = true;
+    document.getElementById("map-unavailable").hidden = false;
+    document.querySelector(".report-details").open = true;
+    return null;
+  }
+
+  const map = L.map("vectorMap", {
+    zoomControl: true,
+    minZoom: 4,
+    maxZoom: 18
+  });
+
+  map.setView([-2.5, 118], 5);
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }
+  ).addTo(map);
+  return map;
+}
+
+const map = initializeMap();
 
 
 
@@ -394,7 +405,7 @@ function getRadius(total) {
    MAP LAYER
    ========================================================= */
 
-const reportLayer = L.layerGroup().addTo(map);
+const reportLayer = map ? L.layerGroup().addTo(map) : null;
 
 
 
@@ -585,12 +596,15 @@ function getFilteredReports() {
 
 function drawReports() {
 
-  reportLayer.clearLayers();
-
   const filteredReports =
     getFilteredReports();
 
 
+  updateSummary(filteredReports);
+  updateReportTable(filteredReports);
+  if (!reportLayer) return;
+
+  reportLayer.clearLayers();
   filteredReports.forEach(report => {
 
     const color =
@@ -642,11 +656,6 @@ function drawReports() {
     });
 
   });
-
-
-  updateSummary(filteredReports);
-  updateReportTable(filteredReports);
-
 }
 
 function updateReportTable(filteredReports) {
@@ -856,6 +865,7 @@ function updateSelectedArea() {
    ========================================================= */
 
 function updateMapView() {
+  if (!map) return;
 
   const province =
     provinceFilter.value;
