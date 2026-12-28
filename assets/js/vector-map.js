@@ -355,8 +355,6 @@ const provinceFilter =
 const cityFilter =
   document.getElementById("cityFilter");
 
-const periodFilter =
-  document.getElementById("periodFilter");
 
 function getCityName(province, city) {
 
@@ -470,6 +468,7 @@ function drawReports() {
 
   updateSummary(filteredReports);
   updateReportTable(filteredReports);
+  renderRanking(filteredReports);
   if (!reportLayer) return;
 
   reportLayer.clearLayers();
@@ -584,18 +583,6 @@ function updateSummary(filteredReports) {
   document.getElementById("reportedOnly").textContent =
     totals.reported;
 
-  document.getElementById("areaTotal").textContent =
-    totals.total;
-
-  document.getElementById("areaVerified").textContent =
-    totals.verified;
-
-  document.getElementById("areaPending").textContent =
-    totals.pending;
-
-  document.getElementById("areaReported").textContent =
-    totals.reported;
-
   const percentage = value => {
 
     if (totals.total === 0) {
@@ -693,100 +680,119 @@ function updateSelectedArea() {
 
 }
 
-function updateMapView() {
-  if (!map) return;
+const provinces = [...new Set(reports.map(report => report.province))];
+const atlasLink = document.getElementById('province-link');
+let currentProvince = 0;
+let metric = 'total';
 
-  const province =
-    provinceFilter.value;
-
-  const city =
-    cityFilter.value;
-
-  if (province === "all") {
-
-    map.flyTo(
-      areas.indonesia.center,
-      areas.indonesia.zoom,
-      {
-        duration: 1.2
-      }
-    );
-
-    return;
-
+function showProvince(index) {
+  currentProvince = (index + provinces.length) % provinces.length;
+  const province = provinces[currentProvince];
+  const total = reports.filter(r => r.province === province).reduce((sum, r) => sum + r.total, 0);
+  atlasLink.querySelector('span').textContent = getProvinceName(province);
+  atlasLink.querySelector('strong').textContent = total + ' demo reports →';
+  for (const item of document.querySelectorAll('.atlas-chart [data-area]')) {
+    item.classList.toggle('active', item.dataset.area === province);
   }
-
-  if (
-    city !== "all" &&
-    areas[province].cities &&
-    areas[province].cities[city]
-  ) {
-
-    const selectedCity =
-      areas[province].cities[city];
-
-    map.flyTo(
-      selectedCity.center,
-      selectedCity.zoom,
-      {
-        duration: 1.2
-      }
-    );
-
-    return;
-
-  }
-
-  map.flyTo(
-    areas[province].center,
-    areas[province].zoom,
-    {
-      duration: 1.2
-    }
-  );
-
 }
 
-provinceFilter.addEventListener(
-  "change",
-  function () {
-
-    updateCityOptions();
-
-    updateMapView();
-
-    updateSelectedArea();
-
-    drawReports();
-
+function setupAtlas() {
+  const pins = document.querySelector('.atlas-pins');
+  const labels = document.querySelector('.atlas-labels');
+  const anchors = { dki: [135, 30], jabar: [208, 180], banten: [47, 161],
+    jateng: [319, 107], jatim: [466, 92], bali: [573, 269] };
+  function svg(parent, tag, attrs) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    parent.append(element);
+    return element;
   }
-);
-
-cityFilter.addEventListener(
-  "change",
-  function () {
-
-    updateMapView();
-
-    updateSelectedArea();
-
-    drawReports();
-
+  for (const province of provinces) {
+    const [x, y] = anchors[province];
+    const [lat, lng] = areas[province].center;
+    const label = svg(labels, 'g', { 'data-area': province });
+    svg(label, 'path', { d: 'M' + x + ' ' + (y + (y < 120 ? 10 : -16)) +
+      ' L' + ((lng - 105) * 56 + 26) + ' ' + ((-lat - 5.6) * 56 + 50) });
+    svg(label, 'text', { x, y }).textContent = getProvinceName(province);
   }
-);
-
-// Period filtering requires timestamps, which demo reports lack.
-periodFilter.addEventListener(
-  "change",
-  function () {
-
-    drawReports();
-
+  for (const r of reports) {
+    const pin = svg(pins, 'g', { 'data-area': r.province,
+      transform: 'translate(' + ((r.lng - 105) * 56 + 26) + ' ' + ((-r.lat - 5.6) * 56 + 50) + ')' });
+    svg(pin, 'circle', { r: 12, class: 'outer-ring' });
+    svg(pin, 'circle', { r: 5 });
   }
-);
+  document.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => showProvince(currentProvince + Number(button.dataset.step)));
+  });
+  atlasLink.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    selectArea(provinces[currentProvince]);
+  });
+  showProvince(0);
+  atlasLink.closest('figcaption').hidden = false;
+}
 
-updateCityOptions();
+function renderRanking(filtered) {
+  const list = document.getElementById('ranking-list');
+  const byShare = metric === 'verified';
+  const value = r => byShare ? 100 * r.verified / r.total : r.total;
+  const sorted = [...filtered].sort((a, b) => value(b) - value(a));
+  list.replaceChildren();
+  if (!sorted.length) {
+    list.textContent = 'No demonstration reports for this area.';
+    return;
+  }
+  for (const report of sorted) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = getCityName(report.province, report.city);
+    const bar = document.createElement('meter');
+    bar.max = byShare ? 100 : Math.max(...reports.map(r => r.total));
+    bar.value = value(report);
+    bar.setAttribute('aria-hidden', 'true');
+    const amount = document.createElement('strong');
+    amount.textContent = byShare ? value(report).toFixed(1) + '%' : report.total;
+    button.append(name, bar, amount);
+    button.addEventListener('click', () => {
+      selectArea(report.province, report.city);
+      cityFilter.focus();
+    });
+    list.append(button);
+  }
+}
 
-updateSelectedArea();
+function updateMapView() {
+  if (!map) return;
+  map.stop();
+  const filtered = getFilteredReports();
+  if (filtered.length > 1) {
+    map.fitBounds(filtered.map(r => [r.lat, r.lng]), { padding: [36, 36], maxZoom: 11, animate: false });
+  } else {
+    const area = areas[provinceFilter.value] || areas.indonesia;
+    const location = area.cities?.[cityFilter.value] || area;
+    map.setView(location.center, location.zoom, { animate: false });
+  }
+}
 
-drawReports();
+function selectArea(province, city = 'all') {
+  provinceFilter.value = province;
+  updateCityOptions();
+  cityFilter.value = city;
+  updateSelectedArea();
+  drawReports();
+  updateMapView();
+}
+
+provinceFilter.addEventListener('change', () => selectArea(provinceFilter.value));
+cityFilter.addEventListener('change', () => selectArea(provinceFilter.value, cityFilter.value));
+document.querySelector('.reset-view').addEventListener('click', () => selectArea('all'));
+const metrics = document.querySelectorAll('[data-metric]');
+metrics.forEach(button => button.addEventListener('click', () => {
+  metric = button.dataset.metric;
+  metrics.forEach(item => item.setAttribute('aria-pressed', item === button));
+  renderRanking(getFilteredReports());
+}));
+
+setupAtlas();
+selectArea('all');
