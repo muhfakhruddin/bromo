@@ -78,10 +78,24 @@ async function checkPage(page, base, file, links, ids, warnings) {
   // Run the audit through the browser test API without relaxing the page policy.
   await page.evaluate(axeSource + '\n;void 0;');
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
-  for (const width of [1440, 801, 800, 390, 320]) {
+  for (const width of [1440, 1024, 901, 801, 800, 768, 540, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
+    if (width === 320) {
+      const fits = await page.evaluate(() => {
+        const sizes = [...document.querySelectorAll('main h1, main h2, main h3, main p')]
+          .map(el => [el, el.style.fontSize, parseFloat(getComputedStyle(el).fontSize)]);
+        try {
+          for (const [el, , size] of sizes) el.style.fontSize = size * 1.25 + 'px';
+          return document.documentElement.scrollWidth <= innerWidth &&
+            sizes.every(([el]) => el.scrollWidth <= el.clientWidth + 1);
+        } finally {
+          for (const [el, original] of sizes) el.style.fontSize = original;
+        }
+      });
+      assert(fits, file + ': enlarged text overflow at ' + width);
+    }
     if (file === 'index.html' && width <= 390) {
       assert(await page.locator('.hero-title').evaluate(el => {
         const text = document.createRange();
