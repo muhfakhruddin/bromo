@@ -19,7 +19,11 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(resources)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const preload = self.registration.navigationPreload;
+    if (preload) await preload.enable().catch(() => {});
+    await self.clients.claim();
+  })());
 });
 
 async function fallback(code, original) {
@@ -39,10 +43,10 @@ async function fallback(code, original) {
   return new Response(html, { status: original?.status || 503, headers });
 }
 
-async function navigate(request) {
+async function navigate(event) {
   let response;
   try {
-    response = await fetch(request);
+    response = await event.preloadResponse || await fetch(event.request);
   } catch {
     return fallback(self.navigator.onLine ? 'Network' : 'Offline');
   }
@@ -55,7 +59,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
   const path = new URL(request.url).pathname;
   if (request.mode === 'navigate' && /(?:\/|\.html)$/.test(path)) {
-    event.respondWith(navigate(request));
+    event.respondWith(navigate(event));
   } else if (resources.includes(request.url) && request.mode !== 'navigate') {
     event.respondWith((async () => {
       const live = await fetch(request).catch(() => null);
