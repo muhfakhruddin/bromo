@@ -118,3 +118,14 @@
     if (!panel?.isConnected) hide();
   });
 })();
+
+(() => {
+  if (location.origin !== 'https://muhfakhruddin.github.io' ||
+      !location.pathname.startsWith('/bromo/')) return;
+
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = JSON.stringify({ token: '65ed3c2e76304097a3ab62ca8cf01c15' });
+  document.body.append(beacon);
+})();
