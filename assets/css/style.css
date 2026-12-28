@@ -419,7 +419,7 @@ body {
   }
 
   .hero-title {
-    font-size: min(23vw, 105px);
+    font-size: min(19.5vw, 105px);
   }
 
   .hero-subtitle {
@@ -797,6 +797,21 @@ body {
     grid-template-columns: 1fr;
   }
 
+}
+
+/* Keep long research terms within narrow columns as text size increases. */
+@media (max-width: 540px) {
+  main {
+    overflow-wrap: anywhere;
+  }
+
+  .product-detail-title {
+    font-size: clamp(36px, 11.25vw, 52px);
+  }
+
+  .model-placeholder {
+    padding-inline: clamp(16px, 5vw, 30px);
+  }
 }
 
 /* Clickable research framework */

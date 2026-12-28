@@ -18,6 +18,23 @@ function log(message) {
   report.push(message);
 }
 
+async function checkScrollReplay(page, base) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base + 'about.html');
+  const card = page.locator('.focus-area').first();
+  for (let visit = 0; visit < 2; visit++) {
+    await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => gsap.isTweening(document.querySelector('.focus-area')));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !gsap.isTweening(document.querySelector('.focus-area')));
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(!await card.evaluate(el => gsap.isTweening(el)), 'Unexpected motion with reduced motion enabled');
+  await page.emulateMedia({ reducedMotion: null });
+}
+
 async function checkPage(page, base, file, links, ids, warnings) {
   // Exercise the same directory URLs used on GitHub Pages.
   const url = base + file.replace(/\/index\.html$/, '/');
@@ -78,10 +95,24 @@ async function checkPage(page, base, file, links, ids, warnings) {
   // Run the audit through the browser test API without relaxing the page policy.
   await page.evaluate(axeSource + '\n;void 0;');
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
-  for (const width of [1440, 801, 800, 390, 320]) {
+  for (const width of [1440, 1024, 901, 801, 800, 768, 540, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
+    if (width === 320) {
+      const fits = await page.evaluate(() => {
+        const sizes = [...document.querySelectorAll('main h1, main h2, main h3, main p')]
+          .map(el => [el, el.style.fontSize, parseFloat(getComputedStyle(el).fontSize)]);
+        try {
+          for (const [el, , size] of sizes) el.style.fontSize = size * 1.25 + 'px';
+          return document.documentElement.scrollWidth <= innerWidth &&
+            sizes.every(([el]) => el.scrollWidth <= el.clientWidth + 1);
+        } finally {
+          for (const [el, original] of sizes) el.style.fontSize = original;
+        }
+      });
+      assert(fits, file + ': enlarged text overflow at ' + width);
+    }
     if (file === 'index.html' && width <= 390) {
       assert(await page.locator('.hero-title').evaluate(el => {
         const text = document.createRange();
@@ -273,6 +304,9 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'scroll replay';
+    await checkScrollReplay(page, base);
+    log('PASS scroll replay and reduced motion');
     stage = 'mobile navigation';
     await page.setViewportSize({ width: 390, height: 844 });
     for (const [index, dest] of destinations.entries()) {
