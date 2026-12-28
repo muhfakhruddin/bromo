@@ -214,3 +214,8 @@
 .atlas .area-count b { padding-left: 4px; color: #831522; }
 .atlas .leaflet-control-scale-line { color: #253943; border-color: #253943; }
 .atlas .leaflet-tooltip:not(.area-count) { max-width: 230px; white-space: normal; }
+
+@media (max-width: 650px) {
+  .atlas .area-count { font-size: 11px; padding: 1px 4px; }
+  .atlas .area-count b { padding-left: 2px; }
+}
