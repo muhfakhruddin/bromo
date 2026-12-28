@@ -13,6 +13,37 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: 88px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1200;
+  top: 10px;
+  left: 15px;
+  padding: 14px 18px;
+  transform: translateY(-150%);
+  background: var(--bromo-white);
+  color: var(--bromo-dark-red);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bromo-red);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px white;
+}
+
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
@@ -101,8 +132,14 @@ body {
   transition: color 0.2s ease;
 }
 
+.nav-links a[aria-current],
 .nav-links a:hover {
   color: var(--bromo-red);
+}
+
+.nav-links a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 /* Mobile */
@@ -377,7 +414,7 @@ body {
   }
 
   .hero-title {
-    font-size: clamp(70px, 25vw, 105px);
+    font-size: min(23vw, 105px);
   }
 
   .hero-subtitle {
@@ -1436,7 +1473,8 @@ body {
   grid-column: 1 / -1;
 }
 
-.vector-field label {
+.vector-field label,
+.vector-field-label {
   color: var(--bromo-black);
 
   font-size: 12px;
@@ -1926,6 +1964,86 @@ body {
 
   font-size: 11px;
   line-height: 1.6;
+}
+
+.report-details {
+  margin-top: 16px;
+  color: var(--bromo-black);
+  font-size: 14px;
+}
+
+.report-details summary {
+  width: fit-content;
+  padding: 14px 0;
+  color: var(--bromo-red);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-table {
+  overflow-x: auto;
+  border: 1px solid #e5dfdc;
+  border-radius: 12px;
+  background: white;
+}
+
+.report-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table caption,
+.report-table th,
+.report-table td {
+  padding: 12px 16px;
+  text-align: inherit;
+}
+
+.report-table caption,
+.report-table tr > :first-child {
+  text-align: left;
+}
+
+.report-table thead {
+  background: var(--bromo-ivory);
+}
+
+.report-table tr {
+  border-top: 1px solid #ebe5e2;
+}
+
+@media (max-width: 540px) {
+  .report-table table {
+    font-size: 13px;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 12px 4px;
+  }
+
+  .report-table tr > :first-child {
+    padding-left: 8px;
+  }
+
+  .report-table tr > :last-child {
+    padding-right: 8px;
+  }
+}
+
+@media (max-width: 350px) {
+  .report-table th,
+  .report-table td {
+    padding-inline: 2px;
+  }
+}
+
+.vector-live-map path[role="button"]:focus-visible {
+  outline: none;
+  stroke: var(--bromo-black);
+  stroke-width: 4px;
 }
 
 

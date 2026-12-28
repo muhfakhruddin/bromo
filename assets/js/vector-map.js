@@ -620,12 +620,57 @@ function drawReports() {
 
 
     circle.addTo(reportLayer);
+    const marker = circle.getElement();
+    const city = getCityName(report.province, report.city);
+    marker.setAttribute("role", "button");
+    marker.setAttribute("tabindex", "0");
+    marker.setAttribute("aria-label", `${city}, ${report.total} reports`);
+    marker.setAttribute("aria-expanded", "false");
+    circle.on("popupopen", () => marker.setAttribute("aria-expanded", "true"));
+    circle.on("popupclose", () => marker.setAttribute("aria-expanded", "false"));
+    marker.addEventListener("focus", () => {
+      map.panInside(circle.getLatLng(), { padding: [40, 40], animate: false });
+    });
+    marker.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        L.DomEvent.stop(event);
+        circle.togglePopup();
+      } else if (event.key === "Escape") {
+        L.DomEvent.stop(event);
+        circle.closePopup();
+      }
+    });
 
   });
 
 
   updateSummary(filteredReports);
+  updateReportTable(filteredReports);
 
+}
+
+function updateReportTable(filteredReports) {
+  const rows = document.getElementById("report-rows");
+  rows.replaceChildren();
+  rows.closest("details").hidden = false;
+
+  if (!filteredReports.length) {
+    const cell = rows.insertRow().insertCell();
+    cell.colSpan = 5;
+    cell.textContent = "No demonstration reports for this area.";
+    return;
+  }
+
+  for (const report of filteredReports) {
+    const row = rows.insertRow();
+    const city = document.createElement("th");
+    city.scope = "row";
+    city.textContent = getCityName(report.province, report.city);
+    row.append(city);
+    for (const key of ["total", "verified", "pending", "reported"]) {
+      row.insertCell().textContent = report[key];
+    }
+  }
 }
 
 
