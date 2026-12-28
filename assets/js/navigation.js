@@ -36,3 +36,74 @@
     if (event.persisted) close();
   });
 })();
+
+(() => {
+  const root = new URL('../../', document.currentScript.src);
+  let delay, expiry, panel;
+
+  function hide() {
+    clearTimeout(delay);
+    clearTimeout(expiry);
+    panel?.remove();
+  }
+
+  function show() {
+    panel ??= document.createElement('div');
+    panel.className = 'loading-view';
+    panel.setAttribute('role', 'status');
+    panel.innerHTML = `
+      <div>
+        <svg viewBox="0 0 360 192" aria-hidden="true" fill="none">
+          <g stroke="#c7987f" stroke-width=".8">
+            <circle cx="180" cy="104" r="85" stroke-dasharray="1 5"/>
+            <path d="M180 8v182M40 140h280" stroke-dasharray="3 6"/>
+          </g>
+          <g class="dawn">
+            <circle cx="231" cy="63" r="22" fill="#e79532"/>
+            <circle cx="231" cy="63" r="29" stroke="#e79532" stroke-opacity=".45"/>
+          </g>
+          <g stroke="#96322a" stroke-width="1.2">
+            <path fill="#fbf9f5" d="M18 150Q80 134 120 91L144 98L171 60L208 64Q246 120 342 150Z"/>
+            ${Array.from({length: 13}, (_, i) => {
+              const t = i / 13;
+              const x = 172 - 146 * t, y = 63 + 86 * t;
+              return `<path d="M${x} ${y}Q164 ${y + 37 * t} ${207 + t * 130} ${y + 2}"/>`;
+            }).join('')}
+          </g>
+          <path class="ascent" pathLength="1" stroke="#ae211b" stroke-width="3"
+            d="M26 159Q100 163 145 137T210 106L231 63"/>
+          <g fill="#a51f24" stroke="#fbf9f5" stroke-width="2">
+            <circle cx="77" cy="158" r="5"/><circle cx="145" cy="137" r="5"/>
+            <circle cx="210" cy="106" r="5"/>
+          </g>
+        </svg>
+        <strong>BROMO</strong>
+        <span>Loading…</span>
+      </div>`;
+    document.body.append(panel);
+    expiry = setTimeout(hide, 8000);
+  }
+
+  function waitForPage() {
+    hide();
+    delay = setTimeout(show, 500);
+  }
+
+  if (document.readyState !== 'complete') {
+    waitForPage();
+    window.addEventListener('load', hide, { once: true });
+  }
+  window.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || link.hasAttribute('download') ||
+        (link.target && link.target !== '_self')) return;
+    const url = new URL(link.href);
+    if (url.origin === root.origin && url.pathname.startsWith(root.pathname) &&
+        url.pathname !== location.pathname && /(?:\/|\.html)$/.test(url.pathname)) waitForPage();
+  });
+  window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', hide);
+  window.addEventListener('keydown', hide);
+  window.addEventListener('pointerdown', hide);
+})();
