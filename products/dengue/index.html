@@ -44,6 +44,9 @@
   <script defer src="../../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../../assets/js/motion.js"></script>
   <script defer src="../../assets/js/footer.js"></script>
+  <link rel="stylesheet" href="../../assets/css/research-detail.css">
+  <link rel="stylesheet" href="../../assets/css/dengue.css">
+  <script defer src="../../assets/js/research-detail.js"></script>
 </head>
 
 <body>
@@ -93,40 +96,45 @@
           Research Product · Dengue
         </div>
 
-        <h1 class="product-detail-title">
-          Dengue Modeling
-        </h1>
-
-      </div>
-
-      <div>
-
+        <h1 class="product-detail-title">Dengue <span>Modeling</span></h1>
         <p class="product-detail-lead">
           Mathematical and computational approaches for
           investigating dengue dynamics across time, space,
           environmental conditions, and human mobility.
         </p>
 
-        <div class="product-tags">
-
-          <span class="product-tag">
-            Temporal
-          </span>
-
-          <span class="product-tag">
-            Spatio-Temporal
-          </span>
-
-          <span class="product-tag">
-            Intermittent
-          </span>
-
+        <div class="figure-options" role="group" aria-label="Choose a modeling framework" hidden>
+            <button type="button" aria-controls="temporal" data-label="Temporal Modeling" data-href="temporal.html">Temporal</button>
+            <button type="button" aria-controls="spatial" data-label="Spatio-Temporal Modeling" data-href="spatiotemporal.html">Spatio-Temporal</button>
+            <button type="button" aria-controls="intermittent" data-label="Intermittent Time Series Modeling" data-href="intermittent.html">Intermittent</button>
         </div>
-
       </div>
 
+      <figure class="research-figure">
+        <img src="../../assets/images/dengue-plate.svg" alt="" width="600" height="248">
+        <div class="diagrams">
+          <div class="layer" id="temporal">
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 74C52 84 58 36 103 45S162 90 216 59S275 3 318 29S356 84 403 54S466 3 530 51"/><g fill="#fcf9f5" stroke-width="3"><circle cx="103" cy="45" r="5"/><circle cx="216" cy="59" r="5"/><circle cx="318" cy="29" r="5"/><circle cx="403" cy="54" r="5"/></g>
+            </svg>
+          </div>
+          <div class="layer" id="spatial" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 65L92 24 135 72 22 65M135 72L235 55 291 16 342 76 235 55M342 76L429 38 519 75 450 85 429 38M92 24L235 55M291 16L429 38" stroke="#bd8475"/><g fill="currentColor"><circle cx="22" cy="65" r="5"/><circle cx="92" cy="24" r="7"/><circle cx="135" cy="72" r="5"/><circle cx="235" cy="55" r="6"/><circle cx="291" cy="16" r="5"/><circle cx="342" cy="76" r="8"/><circle cx="429" cy="38" r="7"/><circle cx="519" cy="75" r="5"/><circle cx="450" cy="85" r="4"/></g>
+            </svg>
+          </div>
+          <div class="layer" id="intermittent" hidden>
+            <svg viewBox="0 0 540 106" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 81H530M46 81V45M61 81V30M147 81V60M265 81V18M280 81V54M403 81V46M468 81V25"/><g fill="currentColor"><circle cx="46" cy="45" r="4"/><circle cx="61" cy="30" r="4"/><circle cx="147" cy="60" r="4"/><circle cx="265" cy="18" r="4"/><circle cx="280" cy="54" r="4"/><circle cx="403" cy="46" r="4"/><circle cx="468" cy="25" r="4"/></g>
+            </svg>
+          </div>
+        </div>
+        <figcaption aria-live="polite">
+          <span>Explore framework</span>
+          <a href="temporal.html">Temporal Modeling</a>
+        </figcaption>
+      </figure>
     </div>
-
   </div>
 
 </section>
@@ -156,6 +164,12 @@
         class="approach-card approach-link"
       >
 
+        <svg class="method-art" width="360" height="144" viewBox="0 0 360 144" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none">
+            <defs><pattern id="grid-1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#b98770"/></pattern></defs>
+            <path fill="url(#grid-1)" opacity=".45" d="M0 0h360v144H0z"/>
+            <defs><path id="curve" d="M-5 92C40 88 43 30 91 51S132 122 181 89S217 22 255 40S295 107 365 62"/></defs><g stroke="#c47562" opacity=".55" stroke-width=".85"><use href="#curve" y="-20"/><use href="#curve" y="-16"/><use href="#curve" y="-12"/><use href="#curve" y="-8"/><use href="#curve" y="-4"/><use href="#curve" y="0"/><use href="#curve" y="4"/><use href="#curve" y="8"/><use href="#curve" y="12"/><use href="#curve" y="16"/><use href="#curve" y="20"/></g><path class="trace" pathLength="1" stroke="currentColor" stroke-width="2.2" d="M-5 92C40 88 43 30 91 51S132 122 181 89S217 22 255 40S295 107 365 62"/><g stroke="#fbf7f0" stroke-width="2.5" fill="currentColor"><circle cx="91" cy="51" r="5"/><circle cx="181" cy="89" r="5"/><circle cx="255" cy="40" r="5"/></g>
+          </svg>
+
         <div class="approach-number">
           01
         </div>
@@ -181,6 +195,12 @@
         class="approach-card approach-link"
       >
 
+        <svg class="method-art" width="360" height="144" viewBox="0 0 360 144" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none">
+            <defs><pattern id="grid-2" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#b98770"/></pattern></defs>
+            <path fill="url(#grid-2)" opacity=".45" d="M0 0h360v144H0z"/>
+            <g stroke="#be8b70" stroke-width=".9"><ellipse cx="183" cy="70" rx="48.6" ry="18" transform="rotate(-7 183 70)"/><ellipse cx="183" cy="70" rx="78.30000000000001" ry="29" transform="rotate(-7 183 70)"/><ellipse cx="183" cy="70" rx="108" ry="40" transform="rotate(-7 183 70)"/><ellipse cx="183" cy="70" rx="137.70000000000002" ry="51" transform="rotate(-7 183 70)"/></g><path stroke="#b97967" d="M38 89L69 44 112 96 142 45 183 70 212 112 285 95 259 47 320 66M69 44L142 45 259 47 212 112M112 96L212 112"/><path class="trace" pathLength="1" stroke="currentColor" stroke-width="2.2" d="M38 89L112 96 183 70 259 47M183 70L285 95 320 66"/><g stroke="#fbf7f0" stroke-width="2.5" fill="currentColor"><circle cx="38" cy="89" r="5"/><circle cx="69" cy="44" r="5"/><circle cx="112" cy="96" r="7"/><circle cx="142" cy="45" r="5"/><circle cx="183" cy="70" r="8"/><circle cx="212" cy="112" r="5"/><circle cx="259" cy="47" r="6"/><circle cx="285" cy="95" r="5"/><circle cx="320" cy="66" r="5"/></g>
+          </svg>
+
         <div class="approach-number">
           02
         </div>
@@ -205,6 +225,12 @@
         href="intermittent.html"
         class="approach-card approach-link"
       >
+
+        <svg class="method-art" width="360" height="144" viewBox="0 0 360 144" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none">
+            <defs><pattern id="grid-3" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#b98770"/></pattern></defs>
+            <path fill="url(#grid-3)" opacity=".45" d="M0 0h360v144H0z"/>
+            <path stroke="#ad7664" d="M10 111H349"/><path stroke="#b67a62" stroke-dasharray="1 6" d="M10 82H349M10 53H349"/><path class="trace" pathLength="1" stroke="currentColor" stroke-width="2.2" d="M25 111V83M39 111V63M92 111V81M147 111V40M160 111V71M237 111V55M280 111V91M314 111V31M327 111V53"/><g stroke="#fbf7f0" stroke-width="2.5" fill="currentColor"><circle cx="25" cy="83" r="5"/><circle cx="39" cy="63" r="5"/><circle cx="92" cy="81" r="5"/><circle cx="147" cy="40" r="5"/><circle cx="160" cy="71" r="5"/><circle cx="237" cy="55" r="5"/><circle cx="280" cy="91" r="5"/><circle cx="314" cy="31" r="5"/><circle cx="327" cy="53" r="5"/></g>
+          </svg>
 
         <div class="approach-number">
           03
