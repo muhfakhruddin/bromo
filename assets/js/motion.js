@@ -145,16 +145,31 @@
   const trace = landscapeTrace();
   let lastY = scrollY, lastTime = -Infinity, direction = 0, skipUntil = 0;
 
+  function pauseReveals(now) {
+    if (now >= skipUntil) {
+      timelines.forEach(timeline => timeline.progress(1));
+      trace?.reset();
+    }
+    skipUntil = now + 180;
+  }
+
+  // Leave overscroll and direction changes on the browser's native input path.
+  let nearEnd = false;
+  const end = document.querySelector('.footer-copyright');
+  if (end) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || nearEnd) pauseReveals(performance.now());
+      nearEnd = entry.isIntersecting;
+    }).observe(end);
+  }
+
   window.addEventListener('scroll', () => {
     const now = performance.now();
     const delta = scrollY - lastY;
     const elapsed = now - lastTime;
-    if (Math.sign(delta) === direction && elapsed < 120 && Math.abs(delta) > Math.max(48, elapsed * 1.8)) {
-      if (now >= skipUntil) {
-        timelines.forEach(timeline => timeline.progress(1));
-        trace?.reset();
-      }
-      skipUntil = now + 150;
+    if (nearEnd || (Math.sign(delta) === direction && elapsed < 120 &&
+        Math.abs(delta) > Math.max(24, elapsed * 1.5))) {
+      pauseReveals(now);
     }
     lastY = scrollY;
     lastTime = now;
