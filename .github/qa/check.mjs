@@ -63,10 +63,18 @@ async function checkPage(page, base, file, links, ids, warnings) {
 
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
-  for (const width of [1440, 801, 800, 390]) {
+  for (const width of [1440, 801, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
+    if (file === 'index.html' && width <= 390) {
+      assert(await page.locator('.hero-title').evaluate(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = text.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth;
+      }), 'Home title clipped at ' + width);
+    }
     if (width > 800) {
       assert(await toggle.isHidden(), file + ': unexpected desktop toggle');
       assert(await nav.first().isVisible(), file + ': missing desktop menu');
@@ -103,6 +111,24 @@ async function checkPage(page, base, file, links, ids, warnings) {
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function checkPublications(page, base) {
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ['P01', 'P02', 'P03', 'P04', 'P05']) {
+      await page.goto(base + 'publications.html#' + id);
+      const card = page.locator('#' + id);
+      const title = (await card.locator('h3').innerText()).replace(/\s+/g, ' ').trim();
+      assert(await card.getByRole('link', { name: 'View Publication ' + title, exact: true }).isVisible(),
+        id + ': publication link needs its title');
+      assert(await card.locator('.model-placeholder-label').evaluate(label => {
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        const box = label.getBoundingClientRect();
+        return box.top >= Math.max(header.bottom, 0) && box.bottom <= innerHeight;
+      }), id + ': fragment hidden at ' + width);
+    }
+  }
 }
 
 async function checkMap(page, base) {
@@ -207,6 +233,16 @@ async function run() {
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     log('PASS mobile navigation and keyboard controls');
+    stage = 'publication links';
+    await checkPublications(page, base);
+    const fallback = await browser.newPage({ javaScriptEnabled: false });
+    try {
+      await checkPublications(fallback, base);
+    } finally {
+      await fallback.close();
+    }
+    log('PASS publication fragments and link names with and without JavaScript');
+    await page.setViewportSize({ width: 1440, height: 900 });
     stage = 'Vector-Web and browser errors';
     await checkMap(page, base);
     assert.deepEqual(errors, [], 'Page and network errors: ' + errors.join(', '));

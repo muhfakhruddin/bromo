@@ -154,6 +154,11 @@ body {
     width: min(100% - 30px, 1180px);
   }
 
+  /* Expanded fallback links must not cover fragment targets. */
+  .site-header:not(:has(.nav-toggle)) {
+    position: static;
+  }
+
   /* Keep the links available if the navigation script cannot load. */
   .navbar {
     flex-wrap: wrap;
