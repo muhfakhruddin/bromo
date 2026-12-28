@@ -88,6 +88,33 @@
   padding: 32px 26px;
 }
 
+/* Align icons, labels, headings and descriptions within each row of cards. */
+@media (min-width: 621px) {
+  @supports (grid-template-rows: subgrid) {
+    .focus-area {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+  @supports not (grid-template-rows: subgrid) {
+    .focus-area h3 {
+      min-height: 2.36em;
+    }
+  }
+}
+
+@media (min-width: 1121px) {
+  .focus-area h3 {
+    max-width: 9em;
+  }
+}
+
+.focus-area p {
+  border-top: 1px solid #e5dfdc;
+  padding-top: 14px;
+}
+
 .focus-area + .focus-area {
   border-left: 1px solid #e5dfdc;
 }
