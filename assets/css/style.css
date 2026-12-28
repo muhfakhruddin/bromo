@@ -85,28 +85,6 @@ body {
   height: auto;
 }
 
-.brand-mark {
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: var(--bromo-red);
-  color: white;
-
-  border-radius: 50%;
-
-  font-weight: 700;
-}
-
-.brand-name {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-}
-
 .nav-links {
   display: flex;
   align-items: center;
@@ -2297,13 +2275,15 @@ body {
 }
 
 .footer-brand {
-  gap: 12px;
   margin-bottom: 19px;
+  padding: 6px 4px;
+  background: white;
+  border-radius: 50%;
 }
 
-.footer-brand .brand-mark {
-  background: #fff9f5;
-  color: #70101d;
+.footer-brand img {
+  object-fit: cover;
+  object-position: left center;
 }
 
 .footer-identity p {

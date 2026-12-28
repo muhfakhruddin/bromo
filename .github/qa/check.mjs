@@ -53,7 +53,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
     s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
 
   const copyright = page.locator('footer .footer-copyright');
-  assert.equal(await copyright.innerText(), '© 2026 BROMO. All rights reserved.', file + ': copyright');
+  const year = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', year: 'numeric' }).format();
+  const years = Number(year) > 2026 ? '2026–' + year : '2026';
+  assert.equal(await copyright.innerText(), '© ' + years + ' BROMO. All rights reserved.', file + ': copyright');
   assert(await copyright.isVisible(), file + ': hidden copyright');
 
   const nav = page.locator('nav.nav-links a');
@@ -64,6 +66,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert.deepEqual(hrefs, destinations.map(d => base + d), file + ': global menu destinations');
   assert.equal(await page.locator('a.brand').evaluate(a => a.href), base + 'index.html', file + ': logo');
   const logo = page.locator('a.brand img');
+  const footerLogo = page.locator('a.footer-brand img');
+  assert.equal(await footerLogo.evaluate(el => el.src), await logo.evaluate(el => el.src), file + ': footer logo');
+  assert(await footerLogo.evaluate(el => el.naturalWidth && el.alt === 'BROMO'), file + ': footer identity');
+  assert.equal(await page.locator('a.footer-brand').evaluate(el => el.href), base + 'index.html');
   assert(await logo.evaluate(img => img.naturalWidth > 0 && img.alt.includes('BROMO')), file + ': missing logo');
   assert.equal(await page.locator('link[rel="icon"]').evaluate(el => el.href),
     base + 'assets/images/fav.ico', file + ': favicon');

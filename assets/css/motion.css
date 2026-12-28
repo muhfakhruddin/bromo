@@ -69,12 +69,12 @@
     }
   }
 
-  .brand-mark, .footer-top svg, .lead-contact span, .focus-area .about-icon {
+  .footer-brand, .footer-top svg, .lead-contact span, .focus-area .about-icon {
     transition: transform 280ms var(--motion-ease);
   }
 
-  .footer-brand:is(:hover, :focus-visible) .brand-mark {
-    transform: rotate(-8deg) scale(1.05);
+  .footer-brand:is(:hover, :focus-visible) {
+    transform: scale(1.04);
   }
 
   .lead-contact:is(:hover, :focus-visible) span { transform: translateY(4px); }
