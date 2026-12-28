@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; style-src 'self' https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; img-src 'self' data: https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org; font-src 'self'"
+    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'"
   >
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -32,7 +32,7 @@
   <link
     rel="stylesheet"
     id="leaflet-css"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    href="assets/vendor/leaflet/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin="anonymous"
   >
@@ -46,9 +46,10 @@
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
+  <link rel="stylesheet" href="assets/css/vector-atlas.css">
 </head>
 
-<body>
+<body class="atlas">
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
@@ -82,7 +83,7 @@
 
   <div class="container">
 
-    <div class="product-detail-grid">
+    <div class="atlas-hero">
 
       <div>
         <div class="product-code">
@@ -92,9 +93,6 @@
         <h1 class="product-detail-title">
           Vector-Web
         </h1>
-      </div>
-
-      <div>
 
         <p class="product-detail-lead">
           A community-based spatial research platform for
@@ -116,60 +114,29 @@
           </a>
 
           <a href="#submit-observation" class="btn btn-secondary">
-            Submit Observation
+            Preview Form
           </a>
         </div>
 
       </div>
-
-    </div>
-  </div>
-</section>
-
-<section class="model-section">
-  <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-        <div class="model-step">01</div>
-
-        <div class="section-label model-label">
-          Overview
+      <figure class="atlas-figure">
+        <div class="atlas-chart">
+          <svg viewBox="0 0 660 302" aria-hidden="true">
+            <g class="atlas-land"></g>
+            <text x="97" y="253" class="sea">INDIAN OCEAN</text>
+            <text x="558" y="56" class="sea">PACIFIC OCEAN</text>
+            <path d="M633 57V21l-5 11 5-3 5 3-5-11" stroke="currentColor"/>
+            <text x="633" y="16">N</text>
+            <g class="atlas-pins"></g>
+          </svg>
         </div>
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Community observations for
-          exploratory vector surveillance.
-        </h2>
-
-        <p class="model-text">
-          Vector-Web provides a spatial interface for documenting
-          community reports of suspected disease vectors, larvae,
-          and potential breeding sites.
-        </p>
-
-        <p class="model-text">
-          Areas receiving a larger concentration of reports are
-          represented with stronger map intensity, allowing
-          clusters of suspected vector observations to be explored
-          geographically.
-        </p>
-
-        <p class="model-text">
-          Report density represents community-generated
-          observations and should not be interpreted directly
-          as confirmed vector abundance, disease incidence,
-          or epidemiological risk.
-        </p>
-
-      </div>
-
+        <figcaption hidden>
+          <button type="button" data-step="-1" aria-label="Previous province">←</button>
+          <a href="#vector-dashboard" id="province-link" aria-live="polite"><span></span><strong></strong></a>
+          <button type="button" data-step="1" aria-label="Next province">→</button>
+        </figcaption>
+      </figure>
     </div>
-
   </div>
 </section>
 
@@ -185,7 +152,7 @@
       <div>
 
         <div class="section-label model-label">
-          Observation Dashboard
+          01 &nbsp; / &nbsp; Observation Dashboard
         </div>
 
         <h2 class="model-section-title">
@@ -193,15 +160,12 @@
         </h2>
 
         <p class="model-text">
-          Explore the geographical concentration and
-          verification status of community reports.
+          Explore 38 provinces and 514 cities and regencies. Select a province on the map or use the filters to view local boundaries.
         </p>
 
       </div>
 
-      <div class="vector-prototype-badge">
-        Research Prototype
-      </div>
+      <div class="vector-prototype-badge">Research Prototype · Demo data</div>
 
     </div>
 
@@ -220,31 +184,6 @@
           <option value="all">
             All Provinces
           </option>
-
-          <option value="dki">
-            DKI Jakarta
-          </option>
-
-          <option value="jabar">
-            West Java
-          </option>
-
-          <option value="banten">
-            Banten
-          </option>
-
-          <option value="jateng">
-            Central Java
-          </option>
-
-          <option value="jatim">
-            East Java
-          </option>
-
-          <option value="bali">
-            Bali
-          </option>
-
         </select>
 
       </div>
@@ -267,26 +206,24 @@
       </div>
 
       <div class="vector-filter-group">
-
         <label class="vector-filter-label" for="periodFilter">
-          Observation Period
+          Observation Period <span class="period-preview">Demo</span>
         </label>
-
-        <select
-          class="vector-select"
-          id="periodFilter"
-        >
+        <select class="vector-select" id="periodFilter" aria-describedby="period-note">
           <option value="all">All Time</option>
           <option value="30">Last 30 Days</option>
           <option value="90">Last 3 Months</option>
           <option value="365">Last 12 Months</option>
         </select>
-
       </div>
+
+      <button class="reset-view" type="button">Reset filters</button>
 
     </div>
 
-    <div class="vector-stat-grid">
+    <p id="period-note" role="status">Period preview only. Sample reports have no dates, so counts include all periods.</p>
+
+    <div class="vector-stat-grid" role="status" aria-atomic="true">
 
       <div class="vector-stat-card">
 
@@ -380,102 +317,49 @@
       reports by city table below to explore the demonstration data.
     </p>
 
-    <div class="vector-map-container">
+    <div class="atlas-workspace">
+      <div class="vector-map-container">
 
       <div
         id="vectorMap"
         role="region"
-        aria-label="Suspected vector reports by city"
+        aria-label="Demonstration reports by province, regency or city"
         class="vector-live-map"
       ></div>
 
-      <div class="vector-live-legend">
-
-        <strong>
-          Suspected Vector Report Density
-        </strong>
-
-        <div class="density-gradient"></div>
-
-        <div class="density-labels">
-          <span>Low</span>
-          <span>Moderate</span>
-          <span>High</span>
+      <div class="extent-controls" hidden>
+        <button type="button" aria-pressed="true">Mainland</button>
+        <button type="button" aria-pressed="false">Include Kepulauan Seribu</button>
+      </div>
+      <div id="boundary-status" role="status" hidden></div>
+      <div class="atlas-key" aria-label="Report counts">
+          <span>Under 50</span><span>50–79</span><span>80 or more</span><span>No demo data</span>
         </div>
-
-        <p>
-          Yellow → Orange → Red
-        </p>
-
-      </div>
-
-      <div class="vector-map-disclaimer">
-
-        <strong>
-          Interpretation
-        </strong>
-
-        <p>
-          Red areas indicate a higher concentration of
-          community reports of suspected vectors or
-          potential breeding sites.
-        </p>
-
-        <p>
-          They do not represent confirmed vector abundance
-          or disease risk.
-        </p>
-
-      </div>
 
     </div>
 
-    <div class="vector-area-summary" role="status" aria-atomic="true">
-
-      <div>
-
-        <span class="vector-panel-kicker">
-          SELECTED AREA
-        </span>
-
-        <h3 id="selectedArea">
-          Indonesia
-        </h3>
-
-        <p>
-          Composition of community reports within
-          the currently selected map area.
-        </p>
-
-      </div>
-
-      <div class="vector-area-numbers">
-
-        <div>
-          <span>Total</span>
-          <strong id="areaTotal">0</strong>
+    <aside class="ranking" aria-labelledby="rank-title">
+        <div class="rank-heading">
+          <div class="section-label">Selected area</div>
+          <h3 id="rank-title"><span id="selectedArea">Indonesia</span></h3>
+          <p>Select a city to focus the map.</p>
         </div>
-
-        <div>
-          <span>Verified</span>
-          <strong id="areaVerified">0</strong>
+        <div class="rank-controls" role="group" aria-label="Compare by">
+          <button type="button" data-metric="total" aria-pressed="true">Reports</button>
+          <button type="button" data-metric="verified" aria-pressed="false">Verified share</button>
         </div>
-
-        <div>
-          <span>Pending</span>
-          <strong id="areaPending">0</strong>
-        </div>
-
-        <div>
-          <span>Reported Only</span>
-          <strong id="areaReported">0</strong>
-        </div>
-
-      </div>
-
+        <div id="ranking-list"></div>
+      </aside>
     </div>
-
-    <p class="vector-demo-note">
+    <p class="map-credit">
+      Generalized boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+      via <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026/tree/c4d208a03a71553a1082f960ebdaa88c1d8e9389/data/2026-10-10b">Geofabrik, October 2026</a>
+      (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>).
+      <a href="https://github.com/cahyadsn/wilayah/tree/6d4cd58844412bea10a8efc2650d0215eb173a16">Administrative codes</a>
+      and <a href="assets/maps/NOTICE.txt">data notes</a>.
+    </p>
+    <p class="vector-demo-note">Colors show counts from nine sample cities, not disease risk.
+      Gray indicates missing data, not zero reports.
       Current observations are demonstration data used to
       develop and test the Vector-Web interface. They do not
       represent actual surveillance findings.
@@ -503,430 +387,224 @@
   </div>
 </section>
 
-<section class="model-section">
+<nav class="field-index container" aria-label="Vector-Web guide">
+  <a href="#overview">Overview</a>
+  <a href="#reading">Reading the map</a>
+  <a href="#submit-observation">Form preview</a>
+  <a href="#verification">Verification</a>
+  <a href="#methodology">Methodology</a>
+</nav>
+<section class="model-section field-guide" id="overview">
   <div class="container">
-
-    <div class="model-section-grid">
-
+    <div class="field-overview">
       <div>
-        <div class="model-step">03</div>
-
-        <div class="section-label model-label">
-          Map Interpretation
+        <div class="guide-label">
+          <div class="model-step">02</div>
+          <div class="section-label model-label">Overview</div>
         </div>
+        <h2 class="model-section-title">Community observations for exploratory vector surveillance.</h2>
       </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          More reports,
-          stronger map intensity.
-        </h2>
-
-        <p class="model-text">
-          Vector-Web aggregates community observations
-          spatially. Locations with relatively few reports
-          appear yellow, while increasing concentrations
-          progress through orange toward red.
-        </p>
-
-        <div class="vector-summary-grid">
-
-          <div class="vector-summary-card">
-
-            <span>
-              LOW
-            </span>
-
-            <strong>
-              Lower Report Density
-            </strong>
-
-            <p>
-              Relatively fewer suspected vector reports
-              have been submitted in the area.
-            </p>
-
-          </div>
-
-          <div class="vector-summary-card">
-
-            <span>
-              MODERATE
-            </span>
-
-            <strong>
-              Moderate Report Density
-            </strong>
-
-            <p>
-              A larger concentration of community
-              observations has been recorded.
-            </p>
-
-          </div>
-
-          <div class="vector-summary-card">
-
-            <span>
-              HIGH
-            </span>
-
-            <strong>
-              Higher Report Density
-            </strong>
-
-            <p>
-              A comparatively high concentration of
-              suspected vector reports has been submitted.
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
+      <img src="assets/images/dengue-plate.svg" width="600" height="248" loading="lazy" alt="">
     </div>
-
+    <div class="field-prose">
+      <p class="model-text">Vector-Web provides a spatial interface for documenting community reports of suspected disease vectors, larvae, and potential breeding sites.</p>
+      <p class="model-text">Areas receiving a larger concentration of reports are represented with stronger map intensity, allowing clusters of suspected vector observations to be explored geographically.</p>
+      <p class="model-text">Report density represents community-generated observations and should not be interpreted directly as confirmed vector abundance, disease incidence, or epidemiological risk.</p>
+    </div>
   </div>
 </section>
-
-<section
-  class="model-section model-section-soft"
-  id="submit-observation"
->
-
+<section class="model-section field-guide" id="reading">
   <div class="container">
-
-    <div class="model-section-grid">
-
+    <div class="guide-intro">
       <div>
-
-        <div class="model-step">04</div>
-
-        <div class="section-label model-label">
-          Community Report
+        <div class="guide-label">
+          <div class="model-step">03</div>
+          <div class="section-label model-label">Map Interpretation</div>
         </div>
-
+        <h2 class="model-section-title">More reports, stronger map intensity.</h2>
       </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Report a suspected vector
-          observation.
-        </h2>
-
-        <p class="model-text">
-          The reporting module will allow community members
-          to document suspected vectors, larvae, or potential
-          breeding sites together with supporting spatial
-          and observational information.
-        </p>
-
-        <div class="vector-form-preview">
-
-          <div class="vector-form-header">
-
-            <span class="vector-panel-kicker">
-              REPORTING MODULE
-            </span>
-
-            <h3>
-              Submit an Observation
-            </h3>
-
-            <p>
-              Form preview — submission will be activated
-              when the database and verification system
-              are connected.
-            </p>
-
-          </div>
-
-          <div class="vector-form-grid">
-
-            <div class="vector-field">
-
-              <label for="observation-type">
-                Observation Type
-              </label>
-
-              <select id="observation-type" disabled>
-                <option>Suspected adult mosquito</option>
-                <option>Suspected larvae</option>
-                <option>Potential breeding site</option>
-              </select>
-
-            </div>
-
-            <div class="vector-field">
-
-              <label for="observation-date">
-                Observation Date
-              </label>
-
-              <input id="observation-date"
-                type="text"
-                placeholder="Observation date"
-                disabled
-              >
-
-            </div>
-
-            <div class="vector-field">
-
-              <label for="observation-province">
-                Province
-              </label>
-
-              <input id="observation-province"
-                type="text"
-                placeholder="Province"
-                disabled
-              >
-
-            </div>
-
-            <div class="vector-field">
-
-              <label for="observation-city">
-                City / Regency
-              </label>
-
-              <input id="observation-city"
-                type="text"
-                placeholder="City / Regency"
-                disabled
-              >
-
-            </div>
-
-            <div class="vector-field vector-field-wide">
-
-              <label for="observation-location">
-                Observation Location
-              </label>
-
-              <input id="observation-location"
-                type="text"
-                placeholder="Location selected from map / GPS"
-                disabled
-              >
-
-            </div>
-
-            <div class="vector-field vector-field-wide">
-
-              <span class="vector-field-label" id="photo-label">
-                Observation Photo
-              </span>
-
-              <div class="vector-upload-preview" role="group" aria-labelledby="photo-label">
-
-                <strong>
-                  Upload supporting image
-                </strong>
-
-                <span>
-                  Photo submission will be enabled
-                  in the live reporting module.
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="vector-field vector-field-wide">
-
-              <label for="observation-notes">
-                Field Notes
-              </label>
-
-              <textarea id="observation-notes"
-                rows="4"
-                placeholder="Optional observation notes"
-                disabled
-              ></textarea>
-
-            </div>
-
-          </div>
-
-          <button
-            class="btn btn-primary"
-            disabled
-          >
-            Submit Observation
-          </button>
-
-        </div>
-
-      </div>
-
+      <p class="model-text">Vector-Web aggregates community observations spatially. Locations with relatively few reports appear yellow, while increasing concentrations progress through orange toward red.</p>
     </div>
-
+    <div class="vector-summary-grid">
+      <div class="vector-summary-card">
+        <span>Low · Under 50</span>
+        <strong>Lower Report Density</strong>
+        <p>Relatively fewer suspected vector reports have been submitted in the area.</p>
+        <a href="#vector-dashboard" class="sample-link" data-example="51.71" hidden></a>
+      </div>
+      <div class="vector-summary-card">
+        <span>Moderate · 50–79</span>
+        <strong>Moderate Report Density</strong>
+        <p>A larger concentration of community observations has been recorded.</p>
+        <a href="#vector-dashboard" class="sample-link" data-example="35.78" hidden></a>
+      </div>
+      <div class="vector-summary-card">
+        <span>High · 80 or more</span>
+        <strong>Higher Report Density</strong>
+        <p>A comparatively high concentration of suspected vector reports has been submitted.</p>
+        <a href="#vector-dashboard" class="sample-link" data-example="31.75" hidden></a>
+      </div>
+    </div>
+    <div class="vector-map-disclaimer">
+      <strong>Interpretation</strong>
+      <p>Red areas indicate a higher concentration of community reports of suspected vectors or potential breeding sites.</p>
+      <p>They do not represent confirmed vector abundance or disease risk.</p>
+    </div>
   </div>
 </section>
-
-<section class="model-section">
+<section class="model-section field-guide" id="submit-observation">
   <div class="container">
-
-    <div class="model-section-grid">
-
+    <div class="form-columns">
       <div>
-
-        <div class="model-step">05</div>
-
-        <div class="section-label model-label">
-          Verification
+        <div class="guide-label">
+          <div class="model-step">04</div>
+          <div class="section-label model-label">Community Report</div>
         </div>
-
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Every report retains
-          its verification status.
-        </h2>
-
-        <p class="model-text">
-          Report density is calculated from submitted community
-          observations, while verification status is retained
-          separately to communicate the level of review
-          associated with those reports.
-        </p>
-
-        <div class="vector-workflow">
-
-          <div class="vector-workflow-card">
-
-            <span class="vector-workflow-number">
-              01
-            </span>
-
-            <h3>
-              Reported
-            </h3>
-
-            <p>
-              A community observation has been submitted
-              but has not yet entered or completed review.
-            </p>
-
-          </div>
-
-          <div class="vector-workflow-arrow">
-            →
-          </div>
-
-          <div class="vector-workflow-card">
-
-            <span class="vector-workflow-number">
-              02
-            </span>
-
-            <h3>
-              Pending Verification
-            </h3>
-
-            <p>
-              Supporting information is being reviewed
-              according to the verification procedure.
-            </p>
-
-          </div>
-
-          <div class="vector-workflow-arrow">
-            →
-          </div>
-
-          <div class="vector-workflow-card">
-
-            <span class="vector-workflow-number">
-              03
-            </span>
-
-            <h3>
-              Verified
-            </h3>
-
-            <p>
-              The observation has met the verification
-              criteria defined by the research protocol.
-            </p>
-
-          </div>
-
+        <h2 class="model-section-title">Report a suspected vector observation.</h2>
+        <p class="model-text">The reporting module will allow community members to document suspected vectors, larvae, or potential breeding sites together with supporting spatial and observational information.</p>
+        <div class="field-checklist">
+          <h3>Observation details</h3>
+          <ul>
+            <li>
+              <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+                <path d="M7 4h18l8 8v24H7ZM24 4v9h9M13 18h14M13 24h14M13 30h8"/>
+              </svg>Type and date</li>
+            <li>
+              <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+                <path d="M20 39C14 31 6 23 6 16a14 14 0 1 1 28 0c0 7-8 15-14 23ZM26 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0"/>
+              </svg>Location</li>
+            <li>
+              <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+                <path d="M3 12h8l3-5h12l3 5h8v22H3ZM28 22a8 8 0 1 1-16 0 8 8 0 1 1 16 0M31 16h2"/>
+              </svg>Photo and field notes</li>
+          </ul>
         </div>
-
       </div>
-
+      <div class="vector-form-preview">
+        <div class="vector-form-header">
+          <span class="vector-panel-kicker">REPORTING MODULE</span>
+          <h3>Submit an Observation</h3>
+          <p>Form preview — submission will be activated when the database and verification system are connected.</p>
+        </div>
+        <div class="vector-form-grid">
+          <div class="vector-field">
+            <label for="observation-type">Observation Type</label>
+            <select id="observation-type" disabled>
+              <option>Suspected adult mosquito</option>
+              <option>Suspected larvae</option>
+              <option>Potential breeding site</option>
+            </select>
+          </div>
+          <div class="vector-field">
+            <label for="observation-date">Observation Date</label>
+            <input id="observation-date" type="text" placeholder="Observation date" disabled>
+          </div>
+          <div class="vector-field">
+            <label for="observation-province">Province</label>
+            <input id="observation-province" type="text" placeholder="Province" disabled>
+          </div>
+          <div class="vector-field">
+            <label for="observation-city">City / Regency</label>
+            <input id="observation-city" type="text" placeholder="City / Regency" disabled>
+          </div>
+          <div class="vector-field vector-field-wide">
+            <label for="observation-location">Observation Location</label>
+            <input id="observation-location" type="text" placeholder="Location selected from map / GPS" disabled>
+          </div>
+          <div class="vector-field vector-field-wide">
+            <span class="vector-field-label" id="photo-label">Observation Photo</span>
+            <div class="vector-upload-preview" role="group" aria-labelledby="photo-label">
+              <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+                <path d="M3 12h8l3-5h12l3 5h8v22H3ZM28 22a8 8 0 1 1-16 0 8 8 0 1 1 16 0M31 16h2"/>
+              </svg>
+              <strong>Upload supporting image</strong>
+              <span>Photo submission will be enabled in the live reporting module.</span>
+            </div>
+          </div>
+          <div class="vector-field vector-field-wide">
+            <label for="observation-notes">Field Notes</label>
+            <textarea id="observation-notes" rows="4" placeholder="Optional observation notes" disabled></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" disabled>Submit Observation</button>
+      </div>
     </div>
-
   </div>
 </section>
-
-<section class="model-section model-section-dark">
-
+<section class="model-section field-guide" id="verification">
   <div class="container">
-
-    <div class="model-section-grid">
-
+    <div class="guide-intro">
       <div>
-
-        <div class="model-step">06</div>
-
-        <div class="section-label model-label">
-          Data &amp; Methodology
+        <div class="guide-label">
+          <div class="model-step">05</div>
+          <div class="section-label model-label">Verification</div>
         </div>
-
+        <h2 class="model-section-title">Every report retains its verification status.</h2>
       </div>
-
+      <p class="model-text">Report density is calculated from submitted community observations, while verification status is retained separately to communicate the level of review associated with those reports.</p>
+    </div>
+    <div class="status-profile" hidden>
+      <div class="status-caption">
+        <strong>
+        </strong>
+        <a href="#vector-dashboard">Change area ↑</a>
+      </div>
+      <div class="status-strip" aria-hidden="true">
+      </div>
+    </div>
+    <div class="vector-workflow">
+      <div class="vector-workflow-card">
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+          <path d="M7 4h18l8 8v24H7ZM24 4v9h9M13 18h14M13 24h14M13 30h8"/>
+        </svg>
+        <h3>Reported</h3>
+        <p>A community observation has been submitted but has not yet entered or completed review.</p>
+      </div>
+      <div class="vector-workflow-arrow" aria-hidden="true">→</div>
+      <div class="vector-workflow-card">
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+          <path d="M27 16a11 11 0 1 1-22 0 11 11 0 1 1 22 0M24 24l12 12M11 16h10M16 11v10"/>
+        </svg>
+        <h3>Pending Verification</h3>
+        <p>Supporting information is being reviewed according to the verification procedure.</p>
+      </div>
+      <div class="vector-workflow-arrow" aria-hidden="true">→</div>
+      <div class="vector-workflow-card">
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 40 40">
+          <path d="M4 20a16 16 0 1 0 32 0 16 16 0 1 0-32 0M12 20l5 5 11-11"/>
+        </svg>
+        <h3>Verified</h3>
+        <p>The observation has met the verification criteria defined by the research protocol.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="model-section field-guide" id="methodology">
+  <div class="container">
+    <div class="guide-end">
       <div>
-
-        <h2 class="model-section-title">
-          Community-generated data
-          require careful interpretation.
-        </h2>
-
-        <p class="model-text">
-          Differences in reporting activity may reflect
-          community participation, population distribution,
-          accessibility, awareness, or other factors in
-          addition to the underlying presence of vectors.
-        </p>
-
-        <p class="model-text">
-          Therefore, areas with high report density should
-          be interpreted as locations with a high concentration
-          of suspected vector reports and not automatically
-          as locations with high vector abundance or high
-          disease transmission risk.
-        </p>
-
+        <div class="guide-label">
+          <div class="model-step">06</div>
+          <div class="section-label model-label">Data &amp; Methodology</div>
+        </div>
+        <h2 class="model-section-title">Community-generated data require careful interpretation.</h2>
         <div class="scientific-reference">
-
-          <span>
-            Map Interpretation
-          </span>
-
-          <strong>
-            Report Density ≠ Disease Risk
-          </strong>
-
+          <span>Map Interpretation</span>
+          <strong>Report Density ≠ Disease Risk</strong>
         </div>
-
       </div>
-
+      <div>
+        <p class="model-text">Differences in reporting activity may reflect community participation, population distribution, accessibility, awareness, or other factors in addition to the underlying presence of vectors.</p>
+        <p class="model-text">Therefore, areas with high report density should be interpreted as locations with a high concentration of suspected vector reports and not automatically as locations with high vector abundance or high disease transmission risk.</p>
+        <a class="btn btn-secondary" href="#vector-dashboard">Return to map ↑</a>
+      </div>
     </div>
-
   </div>
 </section>
 
-</main>
+
+
+>
 
 <footer class="site-footer">
   <div class="container footer-grid">
@@ -964,12 +642,13 @@
 </footer>
 
 <script
-  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  defer src="assets/vendor/leaflet/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
   crossorigin="anonymous">
 </script>
 
-<script src="assets/js/vector-map.js"></script>
+<script defer src="assets/maps/indonesia.js"></script>
+<script defer src="assets/js/vector-map.js"></script>
 
 </body>
 </html>

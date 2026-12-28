@@ -19,6 +19,36 @@ function log(message) {
 }
 
 async function checkScrollReplay(page, base) {
+  const image = base + 'assets/images/library.svg';
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  await page.route(image, async route => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.goto(base + 'publications.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      scrollTo(0, document.scrollingElement.scrollHeight);
+    });
+    await page.mouse.move(460, 640);
+    const bottom = await page.evaluate(() => scrollY);
+    for (let i = 0; i < 24; i++) await page.mouse.wheel(0, 42);
+    assert.equal(await page.evaluate(() => scrollY), bottom);
+    assert.equal(await page.evaluate(() => document.readyState), 'interactive');
+    await page.mouse.wheel(0, -96);
+    await page.waitForFunction(y => scrollY < y - 50, bottom);
+    assert(Math.abs(bottom - await page.evaluate(() => scrollY) - 96) <= 2, 'Unexpected reverse scroll');
+    finish();
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(250);
+    assert(Math.abs(bottom - await page.evaluate(() => scrollY) - 96) <= 2, 'Position changed after load');
+    assert.equal(await page.locator('.loading-view').count(), 0);
+  } finally {
+    finish();
+    await page.unroute(image);
+  }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(base + 'about.html');
   const card = page.locator('.focus-area').first();
@@ -302,12 +332,12 @@ async function checkPublicationFilters(page, base) {
   assert(await page.locator('#P01').evaluate(el => el.getBoundingClientRect().top < innerHeight && !el.hidden));
 }
 
-const leafletUrl = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
+const leafletUrl = 'assets/vendor/leaflet/leaflet.';
 const cors = { 'access-control-allow-origin': '*' };
 
 async function checkMapFallback(page, base) {
   for (const ext of ['css', 'js']) {
-    const url = leafletUrl + ext;
+    const url = base + leafletUrl + ext;
     for (const failure of ['modified', 'offline']) {
       await page.route(url, route => {
         if (failure === 'offline') return route.abort();
@@ -323,7 +353,7 @@ async function checkMapFallback(page, base) {
         assert(await page.locator('#vectorMap').isHidden());
         assert(await page.locator('#report-rows').isVisible());
         assert.equal(await page.locator('#report-rows tr').count(), 9);
-        await page.locator('#provinceFilter').selectOption('dki');
+        await page.locator('#provinceFilter').selectOption('31');
         assert.equal(await page.locator('#report-rows tr').count(), 2);
         assert.equal(await page.locator('#totalReports').innerText(), '172');
       } finally {
@@ -343,8 +373,27 @@ async function checkMap(page, base) {
     ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
       .map(id => Number(document.getElementById(id).textContent.trim())));
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
-  const dots = page.locator('#vectorMap path.leaflet-interactive');
-  assert.equal(await dots.count(), 9);
+  const counts = page.locator('.status-count');
+  assert.deepEqual(await counts.allTextContents(), ['99 reports', '159 reports', '291 reports']);
+  const examples = page.locator('.sample-link');
+  assert.equal(await examples.count(), 3);
+  for (const [i, total] of [28, 67, 100].entries()) {
+    await examples.nth(i).click();
+    assert.equal((await totals())[0], total);
+    assert.equal(await page.locator('#cityFilter').inputValue(), await examples.nth(i).getAttribute('data-example'));
+  }
+  assert.deepEqual(await counts.allTextContents(), ['13 reports', '25 reports', '62 reports']);
+  await page.locator('.reset-view').click();
+  const period = page.getByRole('combobox', { name: /Observation Period/ });
+  assert.deepEqual(await period.locator('option').allTextContents(),
+    ['All Time', 'Last 30 Days', 'Last 3 Months', 'Last 12 Months']);
+  for (const value of ['30', '90', '365']) {
+    await period.selectOption(value);
+    assert.match(await page.locator('#period-note').innerText(), /Preview only/);
+    assert.deepEqual(await totals(), [549, 291, 159, 99], 'Undated samples must not change');
+  }
+  const polygons = page.locator('#vectorMap path.leaflet-interactive');
+  assert.equal(await polygons.count(), 38);
   const map = page.locator('#vectorMap');
   await map.evaluate(el => el.scrollIntoView({ block: 'center' }));
   const before = await page.evaluate(() => window.scrollY);
@@ -352,10 +401,27 @@ async function checkMap(page, base) {
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(y => window.scrollY < y - 100, before);
   assert(await page.locator('#vectorMap .leaflet-control-zoom-in').isVisible());
-  assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 9);
-  const marker = page.getByRole('button', { name: 'East Jakarta, 100 reports' });
+  assert.equal(await page.locator('#vectorMap path[role="button"][tabindex="0"][aria-label]').count(), 38);
+  assert.equal(await page.locator('#provinceFilter option').count(), 39);
+  assert.equal(await page.locator('#cityFilter option').count(), 515);
+  await page.getByRole('button', { name: 'DKI Jakarta, 172 reports' }).press('Enter');
+  const marker = page.getByRole('button', { name: 'Kota Jakarta Timur, 100 reports' });
+  await marker.waitFor({ state: 'attached' });
+  assert.equal(await polygons.count(), 6);
+  assert.equal(await page.locator('#provinceFilter').inputValue(), '31');
+  const south = page.locator('.area-count').filter({ hasText: 'Jakarta Selatan' });
+  assert.equal(await south.locator('strong').innerText(), '72 reports');
+  assert(await south.isVisible());
+  const width = async () => marker.evaluate(el => el.getBoundingClientRect().width);
+  assert.equal(await period.inputValue(), '365');
+  const closeUp = await width();
+  await page.getByRole('button', { name: 'Include Kepulauan Seribu' }).click();
+  assert(await width() < closeUp);
+  await page.getByRole('button', { name: 'Mainland' }).click();
   await marker.press('Enter');
   assert(await page.locator('.leaflet-popup-content').isVisible());
+  assert.equal(await page.locator('#cityFilter').inputValue(), '31.75');
+  assert.equal(await polygons.count(), 1);
   await marker.press('Escape');
   assert.equal(await marker.getAttribute('aria-expanded'), 'false');
   await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
@@ -363,6 +429,9 @@ async function checkMap(page, base) {
   assert.equal(await marker.getAttribute('aria-expanded'), 'true');
   await marker.press('Escape');
   await page.locator('.leaflet-popup-content').waitFor({ state: 'hidden' });
+  await page.locator('.reset-view').click();
+  assert.equal(await period.inputValue(), 'all');
+  assert.match(await page.locator('#period-note').innerText(), /Period preview only/);
   await page.locator('.report-details summary').press('Enter');
   const rows = page.locator('#report-rows tr');
   assert.equal(await rows.count(), 9);
@@ -370,20 +439,36 @@ async function checkMap(page, base) {
   await page.setViewportSize({ width: 390, height: 844 });
   assert(await page.locator('.report-table').evaluate(el => el.scrollWidth <= el.clientWidth));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.locator('#provinceFilter').selectOption('dki');
+  await page.locator('#provinceFilter').selectOption('31');
   assert.equal(await rows.count(), 2);
   assert.deepEqual(await totals(), [172, 101, 46, 25], 'DKI demo summary');
-  await page.locator('#cityFilter').selectOption('jakarta_timur');
-  assert.deepEqual(await rows.locator('th,td').allTextContents(), ['East Jakarta', '100', '62', '25', '13']);
+  await page.locator('#cityFilter').selectOption('31.75');
+  assert.deepEqual(await rows.locator('th,td').allTextContents(), ['Kota Jakarta Timur', '100', '62', '25', '13']);
   assert.deepEqual(await totals(), [100, 62, 25, 13], 'East Jakarta demo summary');
-  await page.locator('#cityFilter').selectOption('jakarta_pusat');
+  await page.locator('#cityFilter').selectOption('31.71');
   assert.match(await rows.innerText(), /No demonstration reports/);
-  assert.deepEqual(await totals(), [0, 0, 0, 0], 'Empty demo area');
+  assert.deepEqual(await page.locator('.vector-stat-value').allTextContents(), ['—', '—', '—', '—']);
+  assert.equal(await polygons.count(), 1);
   await page.locator('#provinceFilter').selectOption('all');
   assert.equal(await page.locator('#cityFilter').inputValue(), 'all');
   assert.equal(await rows.count(), 9);
-  assert.equal(await dots.count(), 9);
+  assert.equal(await polygons.count(), 38);
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'Reset demo summary');
+  const codes = await page.locator('#provinceFilter option').evaluateAll(options =>
+    options.map(o => o.value).filter(v => v !== 'all'));
+  const seen = new Set();
+  for (const code of codes) {
+    await page.locator('#provinceFilter').selectOption(code);
+    await page.locator('#boundary-status').waitFor({ state: 'hidden' });
+    const cities = await page.locator('#cityFilter optgroup option').evaluateAll(list => list.map(o => o.value));
+    assert.equal(await polygons.count(), cities.length, 'Missing boundaries for ' + code);
+    for (const city of cities) {
+      assert(city.startsWith(code + '.') && !seen.has(city), 'Invalid area ' + city);
+      seen.add(city);
+    }
+  }
+  assert.equal(seen.size, 514);
+  await page.locator('.reset-view').click();
 }
 
 async function run() {
@@ -405,13 +490,11 @@ async function run() {
     page.on('response', r => {
       if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
     });
-    // No requests to third parties during CI. Use the exact Leaflet release locally.
+    // Keep map tile requests offline in CI.
     await page.route('**/*', route => {
       const url = route.request().url();
       if (url.startsWith(base)) return route.continue();
-      const leaflet = url.match(/^https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:css|js))$/);
-      if (leaflet) return route.fulfill({ headers: cors, path: require.resolve('leaflet/dist/' + leaflet[1]) });
-      if (!/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
+      if (!/^https:\/\/tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
       return route.abort();
     });
     log('Chrome ' + browser.version() + ' | site files: ' + files.size);

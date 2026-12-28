@@ -18,370 +18,188 @@ function initializeMap() {
   const map = L.map("vectorMap", {
     zoomControl: true,
     scrollWheelZoom: false,
-    minZoom: 4,
+    minZoom: 1,
+    zoomSnap: 0.25,
+    zoomAnimation: false,
     maxZoom: 18
   });
 
   map.setView([-2.5, 118], 5);
-  L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }
-  ).addTo(map);
+  L.control.scale({ imperial: false }).addTo(map);
+  map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
   return map;
 }
 
 const map = initializeMap();
 
-// The prototype covers a subset of administrative areas.
-const areas = {
-
-  indonesia: {
-    name: "Indonesia",
-    center: [-2.5, 118],
-    zoom: 5
-  },
-
-  dki: {
-    name: "DKI Jakarta",
-    center: [-6.20, 106.84],
-    zoom: 10,
-
-    cities: {
-
-      jakarta_pusat: {
-        name: "Central Jakarta",
-        center: [-6.1754, 106.8272],
-        zoom: 12
-      },
-
-      jakarta_utara: {
-        name: "North Jakarta",
-        center: [-6.1384, 106.8637],
-        zoom: 12
-      },
-
-      jakarta_barat: {
-        name: "West Jakarta",
-        center: [-6.1683, 106.7588],
-        zoom: 12
-      },
-
-      jakarta_selatan: {
-        name: "South Jakarta",
-        center: [-6.2615, 106.8106],
-        zoom: 12
-      },
-
-      jakarta_timur: {
-        name: "East Jakarta",
-        center: [-6.2250, 106.9004],
-        zoom: 12
-      }
-
-    }
-  },
-
-  jabar: {
-    name: "West Java",
-    center: [-6.90, 107.60],
-    zoom: 8,
-
-    cities: {
-
-      bandung: {
-        name: "Bandung",
-        center: [-6.9175, 107.6191],
-        zoom: 12
-      },
-
-      bogor: {
-        name: "Bogor",
-        center: [-6.5950, 106.8166],
-        zoom: 12
-      },
-
-      depok: {
-        name: "Depok",
-        center: [-6.4025, 106.7942],
-        zoom: 12
-      },
-
-      bekasi: {
-        name: "Bekasi",
-        center: [-6.2383, 106.9756],
-        zoom: 12
-      }
-
-    }
-  },
-
-  banten: {
-    name: "Banten",
-    center: [-6.40, 106.10],
-    zoom: 9,
-
-    cities: {
-
-      tangerang: {
-        name: "Tangerang",
-        center: [-6.1783, 106.6319],
-        zoom: 12
-      },
-
-      tangsel: {
-        name: "South Tangerang",
-        center: [-6.2886, 106.7179],
-        zoom: 12
-      }
-
-    }
-  },
-
-  jateng: {
-    name: "Central Java",
-    center: [-7.15, 110.15],
-    zoom: 8,
-
-    cities: {
-
-      semarang: {
-        name: "Semarang",
-        center: [-6.9667, 110.4167],
-        zoom: 12
-      },
-
-      surakarta: {
-        name: "Surakarta",
-        center: [-7.5755, 110.8243],
-        zoom: 12
-      }
-
-    }
-  },
-
-  jatim: {
-    name: "East Java",
-    center: [-7.54, 112.24],
-    zoom: 8,
-
-    cities: {
-
-      surabaya: {
-        name: "Surabaya",
-        center: [-7.2575, 112.7521],
-        zoom: 12
-      },
-
-      malang: {
-        name: "Malang",
-        center: [-7.9666, 112.6326],
-        zoom: 12
-      }
-
-    }
-  },
-
-  bali: {
-    name: "Bali",
-    center: [-8.4095, 115.1889],
-    zoom: 9,
-
-    cities: {
-
-      denpasar: {
-        name: "Denpasar",
-        center: [-8.6705, 115.2126],
-        zoom: 12
-      }
-
-    }
-  }
-
-};
-
 // Demo reports do not represent surveillance findings.
 const reports = [
-
   {
-    province: "dki",
-    city: "jakarta_timur",
-
+    province: "31",
+    city: "31.75",
     lat: -6.225,
     lng: 106.900,
-
     total: 100,
     verified: 62,
     pending: 25,
     reported: 13
   },
-
   {
-    province: "dki",
-    city: "jakarta_selatan",
-
+    province: "31",
+    city: "31.74",
     lat: -6.261,
     lng: 106.811,
-
     total: 72,
     verified: 39,
     pending: 21,
     reported: 12
   },
-
   {
-    province: "jabar",
-    city: "bandung",
-
+    province: "32",
+    city: "32.73",
     lat: -6.917,
     lng: 107.619,
-
     total: 88,
     verified: 48,
     pending: 24,
     reported: 16
   },
-
   {
-    province: "jabar",
-    city: "bogor",
-
+    province: "32",
+    city: "32.71",
     lat: -6.595,
     lng: 106.817,
-
     total: 46,
     verified: 21,
     pending: 15,
     reported: 10
   },
-
   {
-    province: "jabar",
-    city: "depok",
-
+    province: "32",
+    city: "32.76",
     lat: -6.403,
     lng: 106.794,
-
     total: 61,
     verified: 31,
     pending: 18,
     reported: 12
   },
-
   {
-    province: "banten",
-    city: "tangerang",
-
+    province: "36",
+    city: "36.71",
     lat: -6.178,
     lng: 106.632,
-
     total: 53,
     verified: 26,
     pending: 17,
     reported: 10
   },
-
   {
-    province: "jateng",
-    city: "semarang",
-
+    province: "33",
+    city: "33.74",
     lat: -6.967,
     lng: 110.417,
-
     total: 34,
     verified: 15,
     pending: 12,
     reported: 7
   },
-
   {
-    province: "jatim",
-    city: "surabaya",
-
+    province: "35",
+    city: "35.78",
     lat: -7.258,
     lng: 112.752,
-
     total: 67,
     verified: 35,
     pending: 19,
     reported: 13
   },
-
   {
-    province: "bali",
-    city: "denpasar",
-
+    province: "51",
+    city: "51.71",
     lat: -8.671,
     lng: 115.213,
-
     total: 28,
     verified: 14,
     pending: 8,
     reported: 6
   }
-
 ];
-
 function getDensityColor(total) {
-
   if (total >= 80) {
     return "#a61919";
   }
-
   if (total >= 50) {
     return "#ef6c35";
   }
-
   return "#f0c84b";
 }
 
-function getRadius(total) {
+const { provinces: areas, national, districts } = typeof indonesia === 'undefined'
+  ? { provinces: {}, national: {}, districts: {} } : indonesia;
+const provinceFilter = document.getElementById('provinceFilter');
+const cityFilter = document.getElementById('cityFilter');
+const getCityName = (province, city) => areas[province].cities[city].replace(' Administrasi', '');
+const getProvinceName = province => province === '31' ? 'DKI Jakarta' : areas[province].name;
 
-  return Math.max(
-    12,
-    Math.min(32, 10 + total * 0.20)
-  );
-
+function getFilteredReports() {
+  return reports.filter(r => (provinceFilter.value === 'all' || r.province === provinceFilter.value)
+    && (cityFilter.value === 'all' || r.city === cityFilter.value));
 }
 
-const reportLayer = map ? L.layerGroup().addTo(map) : null;
-
-const provinceFilter =
-  document.getElementById("provinceFilter");
-
-const cityFilter =
-  document.getElementById("cityFilter");
-
-const periodFilter =
-  document.getElementById("periodFilter");
-
-function getCityName(province, city) {
-
-  if (
-    areas[province] &&
-    areas[province].cities &&
-    areas[province].cities[city]
-  ) {
-
-    return areas[province].cities[city].name;
-
+function updateSummary(filtered) {
+  for (const [key, amount, share] of [
+    ['total', 'totalReports'],
+    ['verified', 'verifiedReports', 'verifiedPercent'],
+    ['pending', 'pendingReports', 'pendingPercent'],
+    ['reported', 'reportedOnly', 'reportedPercent']
+  ]) {
+    const sum = filtered.reduce((acc, r) => acc + r[key], 0);
+    document.getElementById(amount).textContent = filtered.length ? sum : '—';
+    if (share) {
+      const total = filtered.reduce((acc, r) => acc + r.total, 0);
+      document.getElementById(share).textContent = total
+        ? Math.round(sum / total * 100) + '% of reports' : 'No demo data';
+    }
   }
-
-  return city;
-
 }
 
-function getProvinceName(province) {
+function updateCityOptions() {
+  const province = provinceFilter.value;
+  cityFilter.replaceChildren(new Option('All Cities / Regencies', 'all'));
+  const regions = province === 'all' ? Object.keys(areas) : [province];
+  for (const code of regions) {
+    const group = document.createElement('optgroup');
+    group.label = getProvinceName(code);
+    for (const [id, name] of Object.entries(areas[code].cities)) {
+      group.append(new Option(name, id));
+    }
+    cityFilter.append(group);
+  }
+}
 
-  if (areas[province]) {
-    return areas[province].name;
+function updateReportTable(filteredReports) {
+  const rows = document.getElementById("report-rows");
+  rows.replaceChildren();
+  rows.closest("details").hidden = false;
+
+  if (!filteredReports.length) {
+    const cell = rows.insertRow().insertCell();
+    cell.colSpan = 5;
+    cell.textContent = "No demonstration reports for this area.";
+    return;
   }
 
-  return province;
-
+  for (const report of filteredReports) {
+    const row = rows.insertRow();
+    const city = document.createElement("th");
+    city.scope = "row";
+    city.textContent = getCityName(report.province, report.city);
+    row.append(city);
+    for (const key of ["total", "verified", "pending", "reported"]) {
+      row.insertCell().textContent = report[key];
+    }
+  }
 }
 
 function createPopup(report) {
@@ -439,354 +257,348 @@ function createPopup(report) {
 
 }
 
-function getFilteredReports() {
+const provinces = [...new Set(reports.map(report => report.province))];
+const atlasLink = document.getElementById('province-link');
+let currentProvince = 0;
+let metric = 'total';
 
-  const province =
-    provinceFilter.value;
-
-  const city =
-    cityFilter.value;
-
-  return reports.filter(report => {
-
-    const provinceMatch =
-      province === "all" ||
-      report.province === province;
-
-    const cityMatch =
-      city === "all" ||
-      report.city === city;
-
-    return provinceMatch && cityMatch;
-
-  });
-
+function showProvince(index) {
+  currentProvince = (index + provinces.length) % provinces.length;
+  const province = provinces[currentProvince];
+  const total = reports.filter(r => r.province === province).reduce((sum, r) => sum + r.total, 0);
+  atlasLink.querySelector('span').textContent = getProvinceName(province);
+  atlasLink.querySelector('strong').textContent = total + ' demo reports →';
+  for (const item of document.querySelectorAll('.atlas-chart [data-area]')) {
+    item.classList.toggle('active', item.dataset.area === province);
+  }
 }
 
-function drawReports() {
+function setupAtlas() {
+  const pins = document.querySelector('.atlas-pins');
+  function svg(parent, tag, attrs) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    parent.append(element);
+    return element;
+  }
+  const land = document.querySelector('.atlas-land');
+  for (const [code, { geometry, center }] of Object.entries(national)) {
+    const project = ([lng, lat]) => [(18 + (lng - 95) * 13.4).toFixed(1), (142 - lat * 13.4).toFixed(1)];
+    const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+    const d = parts.map(([ring]) => 'M' + ring.map(project).join('L') + 'Z').join('');
+    svg(land, 'path', { d, 'data-area': code });
+    if (!provinces.includes(code)) continue;
+    const pin = svg(pins, 'g', { 'data-area': code, transform: 'translate(' + project([...center].reverse()) + ')' });
+    svg(pin, 'circle', { r: 15, class: 'outer-ring' });
+    svg(pin, 'circle', { r: 4.5 });
+  }
+  document.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => showProvince(currentProvince + Number(button.dataset.step)));
+  });
+  atlasLink.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    selectArea(provinces[currentProvince]);
+  });
+  showProvince(0);
+  atlasLink.closest('figcaption').hidden = false;
+}
 
-  const filteredReports =
-    getFilteredReports();
-
-  updateSummary(filteredReports);
-  updateReportTable(filteredReports);
-  if (!reportLayer) return;
-
-  reportLayer.clearLayers();
-  filteredReports.forEach(report => {
-
-    const color =
-      getDensityColor(report.total);
-
-    const circle =
-      L.circleMarker(
-        [report.lat, report.lng],
-        {
-          radius: getRadius(report.total),
-
-          fillColor: color,
-          color: "#ffffff",
-
-          weight: 2,
-
-          opacity: 1,
-          fillOpacity: 0.78
-        }
-      );
-
-    circle.bindPopup(
-      createPopup(report)
-    );
-
-    circle.addTo(reportLayer);
-    const marker = circle.getElement();
-    const city = getCityName(report.province, report.city);
-    marker.setAttribute("role", "button");
-    marker.setAttribute("tabindex", "0");
-    marker.setAttribute("aria-label", `${city}, ${report.total} reports`);
-    marker.setAttribute("aria-expanded", "false");
-    circle.on("popupopen", () => marker.setAttribute("aria-expanded", "true"));
-    circle.on("popupclose", () => marker.setAttribute("aria-expanded", "false"));
-    marker.addEventListener("focus", () => {
-      map.panInside(circle.getLatLng(), { padding: [40, 40], animate: false });
-    });
-    marker.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        L.DomEvent.stop(event);
-        circle.togglePopup();
-      } else if (event.key === "Escape") {
-        L.DomEvent.stop(event);
-        circle.closePopup();
-      }
-    });
-
+function renderVerification(filtered) {
+  const profile = document.querySelector('.status-profile');
+  const strip = profile.querySelector('.status-strip');
+  const cards = document.querySelectorAll('.vector-workflow-card');
+  const total = filtered.reduce((sum, item) => sum + item.total, 0);
+  const area = document.getElementById('selectedArea').textContent;
+  profile.hidden = false;
+  profile.querySelector('strong').textContent = area + (total ? ' · ' + total + ' demo reports' : ' · No demo data');
+  strip.replaceChildren();
+  strip.hidden = !total;
+  ['reported', 'pending', 'verified'].forEach((key, index) => {
+    const count = filtered.reduce((sum, item) => sum + item[key], 0);
+    const segment = document.createElement('span');
+    segment.style.flexGrow = count;
+    strip.append(segment);
+    let value = cards[index].querySelector('.status-count');
+    if (!value) {
+      value = document.createElement('strong');
+      value.className = 'status-count';
+      cards[index].querySelector('h3').after(value);
+    }
+    value.textContent = total ? count + ' reports' : '—';
   });
 }
 
-function updateReportTable(filteredReports) {
-  const rows = document.getElementById("report-rows");
-  rows.replaceChildren();
-  rows.closest("details").hidden = false;
+function setupExamples() {
+  for (const link of document.querySelectorAll('.sample-link')) {
+    const sample = reports.find(report => report.city === link.dataset.example);
+    if (!sample) continue;
+    const name = getCityName(sample.province, sample.city);
+    link.textContent = name + ' · ' + sample.total + ' reports';
+    link.setAttribute('aria-label', link.textContent + ', view on map');
+    link.hidden = false;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      selectArea(sample.province, sample.city);
+    });
+  }
+}
 
-  if (!filteredReports.length) {
-    const cell = rows.insertRow().insertCell();
-    cell.colSpan = 5;
-    cell.textContent = "No demonstration reports for this area.";
+function renderRanking(filtered) {
+  const list = document.getElementById('ranking-list');
+  const byShare = metric === 'verified';
+  const value = r => byShare ? 100 * r.verified / r.total : r.total;
+  const sorted = [...filtered].sort((a, b) => value(b) - value(a));
+  list.replaceChildren();
+  if (!sorted.length) {
+    list.textContent = 'Choose another area or reset the filters.';
     return;
   }
-
-  for (const report of filteredReports) {
-    const row = rows.insertRow();
-    const city = document.createElement("th");
-    city.scope = "row";
-    city.textContent = getCityName(report.province, report.city);
-    row.append(city);
-    for (const key of ["total", "verified", "pending", "reported"]) {
-      row.insertCell().textContent = report[key];
-    }
-  }
-}
-
-function updateSummary(filteredReports) {
-
-  const totals =
-    filteredReports.reduce(
-
-      (acc, report) => {
-
-        acc.total += report.total;
-        acc.verified += report.verified;
-        acc.pending += report.pending;
-        acc.reported += report.reported;
-
-        return acc;
-
-      },
-
-      {
-        total: 0,
-        verified: 0,
-        pending: 0,
-        reported: 0
-      }
-
-    );
-
-  document.getElementById("totalReports").textContent =
-    totals.total;
-
-  document.getElementById("verifiedReports").textContent =
-    totals.verified;
-
-  document.getElementById("pendingReports").textContent =
-    totals.pending;
-
-  document.getElementById("reportedOnly").textContent =
-    totals.reported;
-
-  document.getElementById("areaTotal").textContent =
-    totals.total;
-
-  document.getElementById("areaVerified").textContent =
-    totals.verified;
-
-  document.getElementById("areaPending").textContent =
-    totals.pending;
-
-  document.getElementById("areaReported").textContent =
-    totals.reported;
-
-  const percentage = value => {
-
-    if (totals.total === 0) {
-      return 0;
-    }
-
-    return Math.round(
-      value / totals.total * 100
-    );
-
-  };
-
-  document.getElementById(
-    "verifiedPercent"
-  ).textContent =
-    `${percentage(totals.verified)}% of reports`;
-
-  document.getElementById(
-    "pendingPercent"
-  ).textContent =
-    `${percentage(totals.pending)}% of reports`;
-
-  document.getElementById(
-    "reportedPercent"
-  ).textContent =
-    `${percentage(totals.reported)}% of reports`;
-
-}
-
-function updateCityOptions() {
-
-  const province =
-    provinceFilter.value;
-
-  cityFilter.innerHTML =
-    '<option value="all">All Cities / Regencies</option>';
-
-  if (
-    province !== "all" &&
-    areas[province] &&
-    areas[province].cities
-  ) {
-
-    Object.entries(
-      areas[province].cities
-    ).forEach(([key, city]) => {
-
-      const option =
-        document.createElement("option");
-
-      option.value = key;
-      option.textContent = city.name;
-
-      cityFilter.appendChild(option);
-
+  for (const report of sorted) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = getCityName(report.province, report.city);
+    const bar = document.createElement('meter');
+    bar.max = byShare ? 100 : Math.max(...reports.map(r => r.total));
+    bar.value = value(report);
+    bar.setAttribute('aria-hidden', 'true');
+    const amount = document.createElement('strong');
+    amount.textContent = byShare ? value(report).toFixed(1) + '%' : report.total;
+    button.append(name, bar, amount);
+    button.addEventListener('click', () => {
+      selectArea(report.province, report.city);
+      cityFilter.focus();
     });
-
+    list.append(button);
   }
-
 }
 
-function updateSelectedArea() {
+const statusBox = document.getElementById('boundary-status');
+const boundaries = map && L.featureGroup().addTo(map);
+const tiles = map && location.protocol !== 'file:' && L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { maxZoom: 19, noWrap: true, updateWhenIdle: true }
+);
+const loading = new Map();
 
-  const province =
-    provinceFilter.value;
-
-  const city =
-    cityFilter.value;
-
-  let label = "Indonesia";
-
-  if (
-    province !== "all" &&
-    city === "all"
-  ) {
-
-    label =
-      areas[province].name;
-
+function loadDistricts(code) {
+  if (!loading.has(code)) {
+    const request = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'assets/maps/' + code + '.js';
+      script.onload = () => districts[code] ? resolve() : reject();
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    loading.set(code, request.finally(() => loading.delete(code)));
   }
-
-  if (
-    province !== "all" &&
-    city !== "all"
-  ) {
-
-    label =
-      `${areas[province].cities[city].name}, ${areas[province].name}`;
-
-  }
-
-  document.getElementById(
-    "selectedArea"
-  ).textContent = label;
-
+  return loading.get(code);
 }
 
-function updateMapView() {
+const extent = document.querySelector('.extent-controls');
+const [mainland, provinceWide] = extent.querySelectorAll('button');
+let revision = 0;
+
+function changeExtent(full) {
+  mainland.setAttribute('aria-pressed', !full);
+  provinceWide.setAttribute('aria-pressed', full);
+  fitSelection();
+}
+
+mainland.addEventListener('click', () => changeExtent(false));
+provinceWide.addEventListener('click', () => changeExtent(true));
+
+function placeLabels() {
+  const occupied = [];
+  const labels = boundaries.getLayers().filter(layer => layer instanceof L.Tooltip);
+  for (const label of labels) {
+    const node = label.getElement();
+    const box = node.getBoundingClientRect();
+    const overlap = occupied.some(other => box.left < other.right + 4 && box.right + 4 > other.left &&
+      box.top < other.bottom + 4 && box.bottom + 4 > other.top);
+    node.style.visibility = overlap ? 'hidden' : '';
+    if (!overlap) occupied.push(box);
+  }
+}
+
+function fitSelection() {
+  if (!map || !boundaries.getLayers().length) return;
+  map.invalidateSize({ pan: false });
+  let bounds = boundaries.getBounds();
+  if (!extent.hidden && mainland.getAttribute('aria-pressed') === 'true') {
+    bounds = L.latLngBounds([]);
+    boundaries.eachLayer(layer => {
+      if (layer instanceof L.Polygon && layer.options.code !== '31.01') bounds.extend(layer.getBounds());
+    });
+  }
+  map.fitBounds(bounds, { padding: [18, 18], animate: false, maxZoom: 14 });
+  placeLabels();
+}
+
+function addArea(code, { center, geometry }, province) {
+  const overview = province === 'all';
+  const name = overview ? getProvinceName(code) : getCityName(province, code);
+  const matches = reports.filter(r => (overview ? r.province : r.city) === code);
+  const total = matches.reduce((sum, r) => sum + r.total, 0);
+  const label = name + (matches.length ? ', ' + total + ' reports' : ', no demo data');
+  const layer = L.GeoJSON.geometryToLayer(geometry, {
+    code, smoothFactor: 0.25, color: '#516673', weight: 1,
+    fillColor: matches.length ? getDensityColor(total) : '#c7cfd4',
+    fillOpacity: matches.length ? .86 : .74
+  }).addTo(boundaries);
+  const path = layer.getElement();
+  path.setAttribute('role', 'button');
+  path.setAttribute('tabindex', '0');
+  path.setAttribute('aria-label', label);
+  layer.bindTooltip(label, { sticky: true, offset: [8, -12] });
+  layer.on('mouseover', () => layer.setStyle({ weight: 2, color: '#541124' }));
+  layer.on('mouseout', () => layer.setStyle({ weight: 1, color: '#516673' }));
+
+  if (!overview) {
+    path.setAttribute('aria-expanded', 'false');
+    layer.bindPopup(matches.length ? createPopup(matches[0]) : label, { maxWidth: 230 });
+    layer.on('popupopen', () => path.setAttribute('aria-expanded', 'true'));
+    layer.on('popupclose', () => path.setAttribute('aria-expanded', 'false'));
+    if (matches.length || (province === '31' && code !== '31.01')) {
+      const text = document.createElement('span');
+      text.textContent = name.replace(/^Kota Jakarta /, 'Jakarta ');
+      if (matches.length) {
+        const amount = document.createElement('strong');
+        amount.textContent = total + ' reports';
+        text.append(amount);
+      }
+      L.tooltip({ permanent: true, className: 'area-count', direction: 'center', opacity: 1 })
+        .setContent(text).setLatLng(center).addTo(boundaries);
+    }
+  }
+
+  function activate() {
+    if (overview) {
+      selectArea(code);
+      cityFilter.focus({ preventScroll: true });
+    } else if (cityFilter.value !== code) {
+      selectArea(province, code);
+      const selected = boundaries.getLayers()[0];
+      selected.getElement().focus({ preventScroll: true });
+      selected.openPopup(center);
+    } else {
+      if (layer.isPopupOpen()) layer.closePopup();
+      else layer.openPopup(center);
+    }
+  }
+
+  if (overview) layer.on('click', activate);
+  else layer.on('click', () => {
+    if (cityFilter.value !== code) activate();
+  });
+  path.addEventListener('focus', () => {
+    map.panInside(center, { padding: [25, 25], animate: false });
+    layer.openTooltip(center);
+  });
+  path.addEventListener('blur', () => layer.closeTooltip());
+  path.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      L.DomEvent.stop(event);
+      activate();
+    } else if (event.key === 'Escape') {
+      L.DomEvent.stop(event);
+      layer.closePopup();
+      layer.closeTooltip();
+    }
+  });
+}
+
+async function renderBoundaries(province, city) {
   if (!map) return;
-
-  const province =
-    provinceFilter.value;
-
-  const city =
-    cityFilter.value;
-
-  if (province === "all") {
-
-    map.flyTo(
-      areas.indonesia.center,
-      areas.indonesia.zoom,
-      {
-        duration: 1.2
+  const requestId = ++revision;
+  extent.hidden = true;
+  map.stop();
+  map.closePopup();
+  boundaries.clearLayers();
+  if (tiles) tiles.remove();
+  statusBox.hidden = true;
+  if (province !== 'all' && !districts[province]) {
+    statusBox.hidden = false;
+    statusBox.textContent = 'Loading boundaries…';
+    try {
+      await loadDistricts(province);
+    } catch {
+      if (revision === requestId) {
+        statusBox.textContent = 'Boundaries unavailable. Select the province again to retry.';
       }
-    );
-
-    return;
-
-  }
-
-  if (
-    city !== "all" &&
-    areas[province].cities &&
-    areas[province].cities[city]
-  ) {
-
-    const selectedCity =
-      areas[province].cities[city];
-
-    map.flyTo(
-      selectedCity.center,
-      selectedCity.zoom,
-      {
-        duration: 1.2
-      }
-    );
-
-    return;
-
-  }
-
-  map.flyTo(
-    areas[province].center,
-    areas[province].zoom,
-    {
-      duration: 1.2
+      return;
     }
-  );
-
+    if (revision !== requestId) return;
+    statusBox.hidden = true;
+  }
+  const group = province === 'all' ? national : districts[province];
+  const codes = city === 'all' ? Object.keys(group) : [city];
+  extent.hidden = province !== '31' || city !== 'all';
+  const hasReports = code => reports.some(r => r.city === code);
+  codes.sort((a,b) => Number(hasReports(b)) - Number(hasReports(a)));
+  for (const code of codes) addArea(code, group[code], province);
+  changeExtent(false);
+  if (tiles && province !== 'all') tiles.addTo(map);
 }
 
-provinceFilter.addEventListener(
-  "change",
-  function () {
+function selectArea(province, city = 'all') {
+  provinceFilter.value = province;
+  updateCityOptions();
+  cityFilter.value = city;
+  document.getElementById('selectedArea').textContent =
+    city !== 'all' ? getCityName(province, city) + ', ' + getProvinceName(province)
+    : province !== 'all' ? getProvinceName(province) : 'Indonesia';
+  const filtered = getFilteredReports();
+  document.querySelector('.rank-heading p').textContent = !filtered.length ? 'No sample cities in this selection.'
+    : city === 'all' ? 'Select a city to focus the map.' : 'Demonstration reports';
+  updateSummary(filtered);
+  updateReportTable(filtered);
+  renderRanking(filtered);
+  renderVerification(filtered);
+  renderBoundaries(province, city);
+}
 
-    updateCityOptions();
+for (const code of Object.keys(areas).sort((a,b) => getProvinceName(a).localeCompare(getProvinceName(b)))) {
+  provinceFilter.append(new Option(getProvinceName(code), code));
+}
+if (map) {
+  map.on('zoomend', placeLabels);
+  new ResizeObserver(fitSelection).observe(document.getElementById('vectorMap'));
+}
+provinceFilter.addEventListener('change', () => selectArea(provinceFilter.value));
+cityFilter.addEventListener('change', () => {
+  const city = cityFilter.value;
+  selectArea(city === 'all' ? provinceFilter.value : city.slice(0, 2), city);
+});
+const periodFilter = document.getElementById('periodFilter');
+const periodNote = document.getElementById('period-note');
+const defaultNote = periodNote.textContent;
+periodFilter.addEventListener('change', () => {
+  periodNote.textContent = periodFilter.value === 'all' ? defaultNote
+    : periodFilter.selectedOptions[0].text + ' · Preview only. Undated sample reports are still shown for all periods.';
+});
+document.querySelector('.reset-view').addEventListener('click', () => {
+  periodFilter.value = 'all';
+  periodNote.textContent = defaultNote;
+  selectArea('all');
+});
+const metrics = document.querySelectorAll('[data-metric]');
+metrics.forEach(button => button.addEventListener('click', () => {
+  metric = button.dataset.metric;
+  metrics.forEach(item => item.setAttribute('aria-pressed', item === button));
+  renderRanking(getFilteredReports());
+}));
 
-    updateMapView();
-
-    updateSelectedArea();
-
-    drawReports();
-
-  }
-);
-
-cityFilter.addEventListener(
-  "change",
-  function () {
-
-    updateMapView();
-
-    updateSelectedArea();
-
-    drawReports();
-
-  }
-);
-
-// Period filtering requires timestamps, which demo reports lack.
-periodFilter.addEventListener(
-  "change",
-  function () {
-
-    drawReports();
-
-  }
-);
-
-updateCityOptions();
-
-updateSelectedArea();
-
-drawReports();
+if (Object.keys(areas).length) {
+  setupAtlas();
+  setupExamples();
+  selectArea('all');
+} else {
+  document.getElementById('vector-dashboard').querySelectorAll('button,select').forEach(el => el.disabled = true);
+  document.querySelector('.vector-map-container').hidden = true;
+  document.querySelector('.atlas-figure').hidden = true;
+  const message = document.getElementById('map-unavailable');
+  message.textContent = 'Location data unavailable. Reload to try again.';
+  message.hidden = false;
+  updateSummary(reports);
+}

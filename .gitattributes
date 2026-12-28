@@ -1,0 +1,2 @@
+assets/vendor/leaflet/*.css -text whitespace=cr-at-eol
+assets/vendor/leaflet/*.js -text
