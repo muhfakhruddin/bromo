@@ -74,7 +74,7 @@
     transition: transform 280ms var(--motion-ease);
   }
 
-  :is(.brand, .footer-brand):is(:hover, :focus-visible) .brand-mark {
+  .footer-brand:is(:hover, :focus-visible) .brand-mark {
     transform: rotate(-8deg) scale(1.05);
   }
 

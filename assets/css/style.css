@@ -79,15 +79,15 @@ body {
   gap: 30px;
 }
 
-/* BROMO Brand */
-
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  width: min(172px, 52vw);
+  min-width: 0;
+}
 
-  color: var(--bromo-black);
-  text-decoration: none;
+.brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .brand-mark {
