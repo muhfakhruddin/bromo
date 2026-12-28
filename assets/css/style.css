@@ -1,4 +1,77 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/ibm-plex-sans.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Newsreader;
+  src: url("../fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+main h1 {
+  margin: 0;
+  font-size: clamp(42px, 5.25vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  main h1 {
+    font-size: clamp(32px, 9.2vw, 56px);
+  }
+}
+
+.products-title {
+  margin: 15px 0 0;
+}
+
+main :is(.about-title, h2.products-title, .model-section-title, .approaches-title, .hero-subtitle) {
+  font-family: var(--serif);
+  font-weight: 470;
+  letter-spacing: -0.031em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+main .lead-person .model-section-title {
+  font-family: var(--sans);
+  font-weight: 650;
+}
+
+main :is(.product-title, .approach-card h3, .model-placeholder h3) {
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.024em;
+  line-height: 1.18;
+}
+
+main :is(.model-text, .product-detail-lead, .about-text, .products-intro) {
+  line-height: 1.64;
+}
+
+main .btn, .nav-links a {
+  font-weight: 600;
+}
+
+.vector-stat-value, .report-table {
+  font-variant-numeric: tabular-nums;
+}
+
 :root {
+  --sans: "IBM Plex Sans", Arial, sans-serif;
+  --serif: Newsreader, Georgia, serif;
   --bromo-red: #a61919;
   --bromo-dark-red: #7a0c0c;
   --bromo-white: #ffffff;
@@ -44,7 +117,7 @@ main:focus {
 
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--sans);
   background-color: var(--bromo-ivory);
   color: var(--bromo-black);
 }
@@ -149,7 +222,7 @@ body {
     border-radius: 100px;
     background: var(--bromo-white);
     color: var(--bromo-black);
-    font: 600 14px Arial, sans-serif;
+    font: 600 14px var(--sans);
     cursor: pointer;
   }
 
@@ -263,7 +336,7 @@ body {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -275,7 +348,7 @@ body {
   font-size: clamp(80px, 14vw, 160px);
   line-height: 0.82;
 
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: -0.065em;
 }
@@ -404,7 +477,7 @@ body {
 
 .section-label {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0.7;
@@ -457,17 +530,10 @@ body {
 
 .products-heading {
   display: grid;
-  grid-template-columns: 0.8fr 1.4fr;
-  gap: 90px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 5%;
+  align-items: end;
   margin-bottom: 60px;
-}
-
-.products-title {
-  margin: 15px 0 0;
-
-  font-size: clamp(38px, 5vw, 60px);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
 }
 
 .products-intro {
@@ -517,7 +583,7 @@ body {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: 0.15em;
 }
@@ -532,14 +598,6 @@ body {
 
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.products-title {
-  margin: 15px 0 0;
-
-  font-size: clamp(32px, 3.6vw, 48px);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
 }
 
 .product-description {
@@ -649,9 +707,8 @@ main > :is(.product-detail-hero, .products-section):first-child {
 
 .product-detail-grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-
-  gap: 90px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5%;
   align-items: end;
 }
 
@@ -661,17 +718,8 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.15em;
-}
-
-.product-detail-title {
-  margin: 0;
-
-  font-size: clamp(52px, 7vw, 90px);
-  line-height: 0.95;
-
-  letter-spacing: -0.055em;
 }
 
 .product-detail-lead {
@@ -731,7 +779,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
 }
 
 .approach-card h3 {
@@ -757,7 +805,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -787,10 +835,6 @@ main > :is(.product-detail-hero, .products-section):first-child {
 @media (max-width: 540px) {
   main {
     overflow-wrap: anywhere;
-  }
-
-  .product-detail-title {
-    font-size: clamp(36px, 11.25vw, 52px);
   }
 
   .model-placeholder {
@@ -837,7 +881,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.15em;
 }
 
@@ -888,7 +932,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
 }
 
 .workflow-item h3 {
@@ -921,7 +965,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: 0.14em;
 }
@@ -954,7 +998,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-gray);
 
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 650;
 
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1330,7 +1374,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -1506,7 +1550,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.15em;
 }
 
@@ -1553,7 +1597,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-black);
 
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 650;
 }
 
 .vector-legend-item {
@@ -1710,7 +1754,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.12em;
 }
 
@@ -1766,7 +1810,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   color: var(--bromo-red);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 650;
   letter-spacing: 0.10em;
   text-transform: uppercase;
 }

@@ -63,6 +63,11 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
   assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
   await checkBreadcrumb(page, base, file);
+  const faces = await page.evaluate(async () => {
+    const requested = ['700 48px "IBM Plex Sans"', '470 36px Newsreader'];
+    return Promise.all(requested.map(async font => (await document.fonts.load(font)).length));
+  });
+  assert.deepEqual(faces, [1, 1], file + ': local fonts');
   assert.equal(await page.evaluate(() => window.gsap?.version), '3.15.1', file + ': local GSAP');
   await page.keyboard.press('Tab');
   assert(await page.locator('.skip-link').evaluate(a => a === document.activeElement));

@@ -15,11 +15,6 @@
   gap: 4%;
 }
 
-.about-intro .product-detail-title {
-  font-size: clamp(48px, 5.5vw, 74px);
-  line-height: 1.04;
-}
-
 .about-intro .product-detail-lead {
   margin: 24px 0 0;
   font-size: clamp(18px, 1.5vw, 20px);
@@ -223,10 +218,6 @@
 }
 
 @media (max-width: 620px) {
-  .about-intro .product-detail-title {
-    font-size: clamp(40px, 12vw, 58px);
-  }
-
   .about-page .model-label {
     letter-spacing: 0.12em;
   }
