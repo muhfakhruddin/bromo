@@ -303,6 +303,46 @@ function setupAtlas() {
   atlasLink.closest('figcaption').hidden = false;
 }
 
+function renderVerification(filtered) {
+  const profile = document.querySelector('.status-profile');
+  const strip = profile.querySelector('.status-strip');
+  const cards = document.querySelectorAll('.vector-workflow-card');
+  const total = filtered.reduce((sum, item) => sum + item.total, 0);
+  const area = document.getElementById('selectedArea').textContent;
+  profile.hidden = false;
+  profile.querySelector('strong').textContent = area + (total ? ' · ' + total + ' demo reports' : ' · No demo data');
+  strip.replaceChildren();
+  strip.hidden = !total;
+  ['reported', 'pending', 'verified'].forEach((key, index) => {
+    const count = filtered.reduce((sum, item) => sum + item[key], 0);
+    const segment = document.createElement('span');
+    segment.style.flexGrow = count;
+    strip.append(segment);
+    let value = cards[index].querySelector('.status-count');
+    if (!value) {
+      value = document.createElement('strong');
+      value.className = 'status-count';
+      cards[index].querySelector('h3').after(value);
+    }
+    value.textContent = total ? count + ' reports' : '—';
+  });
+}
+
+function setupExamples() {
+  for (const link of document.querySelectorAll('.sample-link')) {
+    const sample = reports.find(report => report.city === link.dataset.example);
+    if (!sample) continue;
+    const name = getCityName(sample.province, sample.city);
+    link.textContent = name + ' · ' + sample.total + ' reports';
+    link.setAttribute('aria-label', link.textContent + ', view on map');
+    link.hidden = false;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      selectArea(sample.province, sample.city);
+    });
+  }
+}
+
 function renderRanking(filtered) {
   const list = document.getElementById('ranking-list');
   const byShare = metric === 'verified';
@@ -514,6 +554,7 @@ function selectArea(province, city = 'all') {
   updateSummary(filtered);
   updateReportTable(filtered);
   renderRanking(filtered);
+  renderVerification(filtered);
   renderBoundaries(province, city);
 }
 
@@ -550,6 +591,7 @@ metrics.forEach(button => button.addEventListener('click', () => {
 
 if (Object.keys(areas).length) {
   setupAtlas();
+  setupExamples();
   selectArea('all');
 } else {
   document.getElementById('vector-dashboard').querySelectorAll('button,select').forEach(el => el.disabled = true);

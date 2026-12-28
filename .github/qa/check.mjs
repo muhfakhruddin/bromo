@@ -343,6 +343,17 @@ async function checkMap(page, base) {
     ['totalReports', 'verifiedReports', 'pendingReports', 'reportedOnly']
       .map(id => Number(document.getElementById(id).textContent.trim())));
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'National demo summary');
+  const counts = page.locator('.status-count');
+  assert.deepEqual(await counts.allTextContents(), ['99 reports', '159 reports', '291 reports']);
+  const examples = page.locator('.sample-link');
+  assert.equal(await examples.count(), 3);
+  for (const [i, total] of [28, 67, 100].entries()) {
+    await examples.nth(i).click();
+    assert.equal((await totals())[0], total);
+    assert.equal(await page.locator('#cityFilter').inputValue(), await examples.nth(i).getAttribute('data-example'));
+  }
+  assert.deepEqual(await counts.allTextContents(), ['13 reports', '25 reports', '62 reports']);
+  await page.locator('.reset-view').click();
   const period = page.getByRole('combobox', { name: /Observation Period/ });
   assert.deepEqual(await period.locator('option').allTextContents(),
     ['All Time', 'Last 30 Days', 'Last 3 Months', 'Last 12 Months']);
