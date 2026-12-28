@@ -172,14 +172,18 @@ main :is(.products-title, .about-title, .model-section-title) {
   margin: 12px 0 16px;
   letter-spacing: -0.035em;
 }
-.product-card canvas {
+.product-art {
+  overflow: hidden;
   margin-inline: -32px;
   width: calc(100% + 64px);
-  height: 160px;
-  object-fit: cover;
+}
+.product-art img {
+  display: block;
+  width: 100%;
+  height: auto;
   transition: transform 0.65s;
 }
-.product-card:is(:hover, :focus-visible) canvas {
+.product-card:is(:hover, :focus-visible) .product-art img {
   transform: scale(1.04);
 }
 .model-section-soft {
@@ -298,7 +302,7 @@ main :is(.products-title, .about-title, .model-section-title) {
 }
 @media (min-width: 801px) {
   @supports (grid-template-rows: subgrid) {
-    .product-card:has(canvas) {
+    .product-card:has(.product-art) {
       display: grid;
       grid-template-rows: subgrid;
       grid-row: span 5;
@@ -306,20 +310,20 @@ main :is(.products-title, .about-title, .model-section-title) {
     .products-grid {
       row-gap: 0;
     }
-    .product-card canvas {
+    .product-art {
       margin: 0;
       width: 100%;
     }
     .product-card {
       padding-inline: 0;
     }
-    .product-card > :not(canvas) {
+    .product-card > :not(.product-art) {
       margin-inline: 30px;
     }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .product-card canvas,
+  .product-art img,
   .btn-primary:after {
     transition: none;
     transform: none !important;
