@@ -46,6 +46,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
   const hrefs = await nav.evaluateAll(list => list.map(a => a.href));
   assert.deepEqual(hrefs, destinations.map(d => base + d), file + ': global menu destinations');
   assert.equal(await page.locator('a.brand').evaluate(a => a.href), base + 'index.html', file + ': logo');
+  const logo = page.locator('a.brand img');
+  assert(await logo.evaluate(img => img.naturalWidth > 0 && img.alt.includes('BROMO')), file + ': missing logo');
+  assert.equal(await page.locator('link[rel="icon"]').evaluate(el => el.href),
+    base + 'assets/images/fav.ico', file + ': favicon');
   const data = await page.evaluate(() => ({
     ids: [...document.querySelectorAll('[id]')].map(e => e.id),
     refs: [...document.querySelectorAll('a[href],link[href],script[src],img[src]')]
@@ -82,6 +86,14 @@ async function checkPage(page, base, file, links, ids, warnings) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
+    assert(await logo.evaluate(img => {
+      const box = img.getBoundingClientRect();
+      const header = img.closest('header').getBoundingClientRect();
+      const menu = document.querySelector(innerWidth > 800 ? '.nav-links' : '.nav-toggle');
+      return box.width > 0 && box.top >= header.top && box.bottom <= header.bottom &&
+        box.right + 8 <= menu.getBoundingClientRect().left &&
+        Math.abs(box.width * img.naturalHeight / img.naturalWidth - box.height) < 1;
+    }), file + ': logo size or menu overlap at ' + width);
     if (file === 'index.html' && width <= 390) {
       assert(await page.locator('.hero-title').evaluate(el => {
         const text = document.createRange();
