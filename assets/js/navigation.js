@@ -94,6 +94,10 @@
     window.addEventListener('load', hide, { once: true });
   }
   window.addEventListener('click', event => {
+    if (panel?.contains(event.target)) {
+      hide();
+      return;
+    }
     const link = event.target.closest('a[href]');
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
         event.shiftKey || event.altKey || link.hasAttribute('download') ||
@@ -105,5 +109,7 @@
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', hide);
   window.addEventListener('keydown', hide);
-  window.addEventListener('pointerdown', hide);
+  window.addEventListener('pointerdown', () => {
+    if (!panel?.isConnected) hide();
+  });
 })();

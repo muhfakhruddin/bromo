@@ -2308,7 +2308,6 @@ main > :is(.product-detail-hero, .products-section):first-child {
   background: #fbf9f5;
   color: #59151e;
   text-align: center;
-  pointer-events: none;
 }
 .loading-view svg { display: block; width: min(350px, 84vw, 78vh); margin: auto; }
 .loading-view strong { display: block; font-size: 22px; letter-spacing: .16em; margin: 12px 0; }
