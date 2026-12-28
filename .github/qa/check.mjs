@@ -360,6 +360,11 @@ async function checkMap(page, base) {
   await marker.waitFor({ state: 'attached' });
   assert.equal(await polygons.count(), 6);
   assert.equal(await page.locator('#provinceFilter').inputValue(), '31');
+  const width = async () => marker.evaluate(el => el.getBoundingClientRect().width);
+  const closeUp = await width();
+  await page.getByRole('button', { name: 'Include Kepulauan Seribu' }).click();
+  assert(await width() < closeUp);
+  await page.getByRole('button', { name: 'Mainland' }).click();
   await marker.press('Enter');
   assert(await page.locator('.leaflet-popup-content').isVisible());
   assert.equal(await page.locator('#cityFilter').inputValue(), '31.75');
@@ -394,6 +399,21 @@ async function checkMap(page, base) {
   assert.equal(await rows.count(), 9);
   assert.equal(await polygons.count(), 38);
   assert.deepEqual(await totals(), [549, 291, 159, 99], 'Reset demo summary');
+  const codes = await page.locator('#provinceFilter option').evaluateAll(options =>
+    options.map(o => o.value).filter(v => v !== 'all'));
+  const seen = new Set();
+  for (const code of codes) {
+    await page.locator('#provinceFilter').selectOption(code);
+    await page.locator('#boundary-status').waitFor({ state: 'hidden' });
+    const cities = await page.locator('#cityFilter optgroup option').evaluateAll(list => list.map(o => o.value));
+    assert.equal(await polygons.count(), cities.length, 'Missing boundaries for ' + code);
+    for (const city of cities) {
+      assert(city.startsWith(code + '.') && !seen.has(city), 'Invalid area ' + city);
+      seen.add(city);
+    }
+  }
+  assert.equal(seen.size, 514);
+  await page.locator('.reset-view').click();
 }
 
 async function run() {

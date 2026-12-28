@@ -123,8 +123,7 @@
         <div class="atlas-chart">
           <svg viewBox="0 0 660 302" aria-hidden="true">
             <g class="atlas-land"></g>
-            <text x="192" y="36" class="sea">SOUTH CHINA SEA</text>
-            <text x="108" y="218" class="sea">INDIAN OCEAN</text>
+            <text x="97" y="253" class="sea">INDIAN OCEAN</text>
             <text x="558" y="56" class="sea">PACIFIC OCEAN</text>
             <path d="M633 57V21l-5 11 5-3 5 3-5-11" stroke="currentColor"/>
             <text x="633" y="16">N</text>
@@ -314,6 +313,10 @@
         class="vector-live-map"
       ></div>
 
+      <div class="extent-controls" hidden>
+        <button type="button" aria-pressed="true">Mainland</button>
+        <button type="button" aria-pressed="false">Include Kepulauan Seribu</button>
+      </div>
       <div id="boundary-status" role="status" hidden></div>
       <div class="atlas-key" aria-label="Report counts">
           <span>Under 50</span><span>50–79</span><span>80 or more</span><span>No demo data</span>
@@ -325,7 +328,7 @@
         <div class="rank-heading">
           <div class="section-label">Selected area</div>
           <h3 id="rank-title"><span id="selectedArea">Indonesia</span></h3>
-          <p>Choose a city to focus the map.</p>
+          <p>Select a city to focus the map.</p>
         </div>
         <div class="rank-controls" role="group" aria-label="Compare by">
           <button type="button" data-metric="total" aria-pressed="true">Reports</button>

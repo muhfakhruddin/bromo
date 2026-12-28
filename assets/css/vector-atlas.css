@@ -191,3 +191,26 @@
   .atlas .vector-live-map { min-height: 340px; }
   .atlas .vector-summary-grid { grid-template-columns: 1fr; }
 }
+
+.extent-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  background: white;
+  border-bottom: 1px solid #ddd4ce;
+}
+.extent-controls button {
+  font: 600 14px var(--sans);
+  padding: 8px;
+  border: none;
+  background: white;
+  color: #661722;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.extent-controls [aria-pressed="true"] { background: #661722; color: white; }
+.atlas .leaflet-tooltip.area-count { pointer-events: none; }
+.atlas .area-count b { padding-left: 4px; color: #831522; }
+.atlas .leaflet-control-scale-line { color: #253943; border-color: #253943; }
+.atlas .leaflet-tooltip:not(.area-count) { max-width: 230px; white-space: normal; }
