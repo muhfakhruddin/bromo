@@ -302,12 +302,12 @@ async function checkPublicationFilters(page, base) {
   assert(await page.locator('#P01').evaluate(el => el.getBoundingClientRect().top < innerHeight && !el.hidden));
 }
 
-const leafletUrl = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
+const leafletUrl = 'assets/vendor/leaflet/leaflet.';
 const cors = { 'access-control-allow-origin': '*' };
 
 async function checkMapFallback(page, base) {
   for (const ext of ['css', 'js']) {
-    const url = leafletUrl + ext;
+    const url = base + leafletUrl + ext;
     for (const failure of ['modified', 'offline']) {
       await page.route(url, route => {
         if (failure === 'offline') return route.abort();
@@ -446,12 +446,10 @@ async function run() {
     page.on('response', r => {
       if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
     });
-    // No requests to third parties during CI. Use the exact Leaflet release locally.
+    // Keep map tile requests offline in CI.
     await page.route('**/*', route => {
       const url = route.request().url();
       if (url.startsWith(base)) return route.continue();
-      const leaflet = url.match(/^https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:css|js))$/);
-      if (leaflet) return route.fulfill({ headers: cors, path: require.resolve('leaflet/dist/' + leaflet[1]) });
       if (!/^https:\/\/tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
       return route.abort();
     });
