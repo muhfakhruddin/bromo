@@ -137,7 +137,8 @@
   const surface = terrain.getContext('2d');
   surface.scale(2, 2);
   let frame, routePixels, visibleTrail, lastYaw, lastPitch;
-  function drawTerrain() {
+  let moving = false;
+  function drawTerrain(g) {
     const ca = cos(state.yaw),
       sa = sin(state.yaw),
       ct = cos(state.pitch),
@@ -145,7 +146,6 @@
     // Rotate the terrain around its vertical axis before projecting the elevation.
     const project = ([x, y, z]) => [cx + ca * x - sa * y, cy + (sa * x + ca * y) * st - z * ct];
     const plane = (t, r) => project([r * cos(t), r * sin(t), 0]);
-    const g = surface;
     g.save();
     g.clearRect(0, 0, 720, 576);
     g.drawImage(sky, 0, 0, 720, 576);
@@ -172,10 +172,20 @@
       const a = (tau * i) / 144;
       ink(g, [plane(a, 312), plane(a, i % 6 ? 316 : 324)], i % 6 ? '#cfbdb2' : '#935b50', 0.8);
     }
-    let previous;
+    const step = moving ? 3 : 1;
+    const projectRing = (ring) => {
+      g.beginPath();
+      for (let i = 0; i <= cols; i += step) {
+        const [x, y, z] = ring[i];
+        g.lineTo(cx + ca * x - sa * y, cy + (sa * x + ca * y) * st - z * ct);
+      }
+    };
+    const near = [];
+    for (let i = 0; !moving && i < cols; i += 2) {
+      if (sin((tau * i) / cols + state.yaw) >= 0) near.push(i);
+    }
     for (let k = 0; k <= rows; k++) {
       const h = k / rows;
-      const pts = layers[k].map(project);
       const span = 262 - 196 * h;
       const grad = g.createLinearGradient(cx - span, 0, cx + span, 0);
       const opacity = 0.4 + 0.58 * pow(h, 0.58);
@@ -187,21 +197,31 @@
         [1, '62,11,29'],
       ])
         grad.addColorStop(pos, 'rgba(' + rgb + ',' + opacity + ')');
-      ink(g, pts, grad, k % 5 === 0 ? 1.42 : 0.84, paper);
-      if (previous) {
+      projectRing(layers[k]);
+      g.fillStyle = paper;
+      g.fill();
+      g.lineWidth = k % 5 === 0 ? 1.42 : 0.84;
+      g.strokeStyle = grad;
+      g.stroke();
+      if (k && !moving) {
         g.beginPath();
-        for (let i = 0; i < cols; i += 2) {
-          if (sin((tau * i) / cols + state.yaw) < 0) continue;
-          g.moveTo(...previous[i]);
-          g.lineTo(...pts[i]);
+        for (const i of near) {
+          g.moveTo(...project(layers[k - 1][i]));
+          g.lineTo(...project(layers[k][i]));
         }
         g.lineWidth = 0.55;
         g.strokeStyle = 'rgba(110,19,26,.15)';
         g.stroke();
       }
-      previous = pts;
     }
-    for (const ringPoints of crater) ink(g, ringPoints.map(project), '#681425', 0.85, '#f8eee7');
+    for (const ringPoints of crater) {
+      projectRing(ringPoints);
+      g.fillStyle = '#f8eee7';
+      g.fill();
+      g.strokeStyle = '#681425';
+      g.lineWidth = 0.85;
+      g.stroke();
+    }
     const xy = trail.map(project);
     const visible = trail.map(([x, y]) => sa * x + ca * y > 0);
     routePixels = xy;
@@ -229,13 +249,25 @@
 
   function render() {
     frame = 0;
-    if (state.yaw !== lastYaw || state.pitch !== lastPitch) {
-      drawTerrain();
-      lastYaw = state.yaw;
-      lastPitch = state.pitch;
+    const scale = moving ? 1 : 2;
+    if (summit.width !== 720 * scale) {
+      summit.width = 720 * scale;
+      summit.height = 576 * scale;
+      c.scale(scale, scale);
     }
-    c.clearRect(0, 0, 720, 576);
-    c.drawImage(terrain, 0, 0, 720, 576);
+    // Draw directly while rotating. Cache the full view for marker-only updates.
+    if (moving) {
+      lastYaw = undefined;
+      drawTerrain(c);
+    } else {
+      if (state.yaw !== lastYaw || state.pitch !== lastPitch) {
+        drawTerrain(surface);
+        lastYaw = state.yaw;
+        lastPitch = state.pitch;
+      }
+      c.clearRect(0, 0, 720, 576);
+      c.drawImage(terrain, 0, 0, 720, 576);
+    }
     const index = round(state.n);
     if (visibleTrail[index]) {
       const [x, y] = routePixels[index];
@@ -247,21 +279,27 @@
     if (!frame) frame = requestAnimationFrame(render);
   }
   let drag = null;
+  function settle() {
+    moving = false;
+    refresh();
+  }
   const clampPitch = (p) => min(0.585, max(0.245, p));
   function adjust(yaw, pitch = state.pitch) {
     if (window.gsap) gsap.killTweensOf(state);
-    if (window.gsap && !reduce.matches)
+    if (window.gsap && !reduce.matches) {
+      moving = true;
       gsap.to(state, {
         yaw,
         pitch: clampPitch(pitch),
         duration: 0.45,
         ease: 'power2.out',
         onUpdate: refresh,
+        onComplete: settle,
       });
-    else {
+    } else {
       state.yaw = yaw;
       state.pitch = clampPitch(pitch);
-      refresh();
+      settle();
     }
   }
   function command(action) {
@@ -278,7 +316,7 @@
   summit.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     window.gsap?.killTweensOf(state);
-    drag = { x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch, id: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch, id: e.pointerId, width: summit.clientWidth };
     summit.setPointerCapture(e.pointerId);
     summit.classList.add('dragging');
   });
@@ -304,7 +342,8 @@
       return;
     }
     if (!drag || drag.id !== e.pointerId) return;
-    const factor = 1 / summit.clientWidth;
+    moving = true;
+    const factor = 1 / drag.width;
     state.yaw = drag.yaw - (e.clientX - drag.x) * factor * tau;
     if (e.pointerType !== 'touch')
       state.pitch = clampPitch(drag.pitch + (e.clientY - drag.y) * factor * 0.95);
@@ -314,6 +353,7 @@
     if (drag?.id === e.pointerId) {
       drag = null;
       summit.classList.remove('dragging');
+      settle();
     }
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
@@ -336,7 +376,7 @@
     .forEach((b) => b.addEventListener('click', () => command(b.dataset.turn)));
   reduce.addEventListener('change', () => {
     window.gsap?.killTweensOf(state);
-    refresh();
+    settle();
   });
   render();
   panel.hidden = false;
