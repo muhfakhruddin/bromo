@@ -17,6 +17,7 @@ function initializeMap() {
 
   const map = L.map("vectorMap", {
     zoomControl: true,
+    scrollWheelZoom: false,
     minZoom: 4,
     maxZoom: 18
   });
