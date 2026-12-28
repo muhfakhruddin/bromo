@@ -120,6 +120,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
     s.href?.endsWith('/assets/css/style.css') && s.cssRules.length > 0)), file + ': missing stylesheet');
 
   const copyright = page.locator('footer .footer-copyright');
+  const backgrounds = await page.evaluate(() =>
+    ['main > section:last-of-type', 'footer'].map(selector =>
+      getComputedStyle(document.querySelector(selector)).backgroundColor));
+  assert.notEqual(backgrounds[0], backgrounds[1], file + ': footer needs a distinct background');
   const year = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', year: 'numeric' }).format();
   const years = Number(year) > 2026 ? '2026–' + year : '2026';
   assert.equal(await copyright.innerText(), '© ' + years + ' BROMO. All rights reserved.', file + ': copyright');
