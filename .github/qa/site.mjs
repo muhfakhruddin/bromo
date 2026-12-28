@@ -18,7 +18,7 @@ const types = {
 export async function prepareSite() {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' });
   const files = new Set(tracked.split('\0').filter(f =>
-    /^[^/.][^/]*\.html$/.test(f) || /^(products|assets)\//.test(f)
+    /^[^/.][^/]*\.html$/.test(f) || /^(products|assets)\//.test(f) || f === 'status-worker.js'
   ));
   const dir = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'bromo-qa-'));
   for (const file of files) {
@@ -37,6 +37,11 @@ export async function prepareSite() {
     const path = req.url.split('?')[0];
     const file = path.slice('/bromo/'.length) + (path.endsWith('/') ? 'index.html' : '');
     if (!path.startsWith('/bromo/') || !files.has(file)) {
+      if (path.startsWith('/bromo/') && file.endsWith('.html') && files.has('404.html')) {
+        res.writeHead(404, { 'Content-Type': types['.html'] });
+        res.end(readFileSync(join(dir, '404.html')));
+        return;
+      }
       res.writeHead(404).end('Not found');
       return;
     }
