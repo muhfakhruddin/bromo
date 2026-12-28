@@ -266,3 +266,53 @@
     height: 30px;
   }
 }
+
+/* Research lead portrait */
+.lead-profile {
+  grid-template-columns: 42fr 58fr;
+  gap: 5%;
+}
+
+.lead-person {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 25px);
+  margin-top: 32px;
+}
+
+.lead-person img {
+  width: min(35%, 166px);
+  height: auto;
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid #ebe5e2;
+}
+
+.lead-person .model-section-title {
+  margin: 0 0 14px;
+  font-size: clamp(29px, 2.95vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 1040px) {
+  .lead-profile {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .lead-person img {
+    max-width: 144px;
+  }
+}
+
+@media (max-width: 550px) {
+  .lead-person {
+    margin-top: 22px;
+  }
+
+  .lead-person .model-section-title {
+    font-size: clamp(23px, 7vw, 30px);
+    margin-bottom: 4px;
+  }
+}
