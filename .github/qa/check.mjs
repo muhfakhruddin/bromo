@@ -212,6 +212,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
   for (const rule of ["default-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
+  assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
+  assert(policy.split('; ').includes('connect-src https://cloudflareinsights.com'));
+  assert.equal(await page.locator('script[data-cf-beacon]').count(), 0, file + ': analytics on localhost');
   assert(!policy.includes('unsafe-'), file + ': unsafe CSP');
   assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'),
     'strict-origin-when-cross-origin');
@@ -496,6 +499,47 @@ async function checkMap(page, base) {
   await page.locator('.reset-view').click();
 }
 
+async function checkAnalytics(browser, base) {
+  const site = 'https://muhfakhruddin.github.io/bromo/';
+  const beacon = 'https://static.cloudflareinsights.com/beacon.min.js';
+  const endpoint = 'https://cloudflareinsights.com/cdn-cgi/rum';
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  page.setDefaultTimeout(8000);
+  let scripts = 0, posts = 0;
+  try {
+    await page.route('**/*', async route => {
+      const url = route.request().url();
+      if (url.startsWith(site)) {
+        const response = await route.fetch({ url: base + url.slice(site.length) });
+        return route.fulfill({ response });
+      }
+      if (url === beacon) {
+        scripts++;
+        if (scripts > 1) return route.abort();
+        return route.fulfill({ contentType: 'text/javascript', body: `navigator.sendBeacon('${endpoint}', 'test')` });
+      }
+      if (url === endpoint && route.request().method() === 'POST') {
+        posts++;
+        return route.fulfill({ status: 204 });
+      }
+      return route.abort();
+    });
+    await page.goto(site + 'about.html');
+    await page.waitForLoadState('networkidle');
+    assert.equal(scripts, 1);
+    assert.equal(posts, 1);
+    const config = await page.locator('script[data-cf-beacon]').getAttribute('data-cf-beacon');
+    assert.match(JSON.parse(config).token, /^[0-9a-f]{32}$/);
+    await page.goto(site + 'products/dengue/temporal.html');
+    assert.equal(scripts, 2);
+    assert(await page.locator('main h1').isVisible(), 'Blocked analytics must not hide content');
+    await page.locator('nav a').first().click();
+    await page.waitForURL(site + 'index.html');
+  } finally {
+    await page.context().close();
+  }
+}
+
 async function run() {
   const { base, files, server, dir } = await prepareSite();
   let browser, page, keep = false;
@@ -523,6 +567,9 @@ async function run() {
       return route.abort();
     });
     log('Chrome ' + browser.version() + ' | site files: ' + files.size);
+    stage = 'analytics';
+    await checkAnalytics(browser, base);
+    log('PASS analytics origin, CSP and blocked script fallback');
     stage = 'recovery pages';
     const recovery = await browser.newPage();
     try {
