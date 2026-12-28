@@ -55,14 +55,29 @@ async function checkPage(page, base, file, links, ids, warnings) {
   }
 
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
   for (const width of [1440, 801, 800, 390]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       file + ': horizontal overflow at ' + width);
     if (width > 800) {
+      assert(await toggle.isHidden(), file + ': unexpected desktop toggle');
       assert(await nav.first().isVisible(), file + ': missing desktop menu');
-    } else if (!(await nav.first().isVisible())) {
-      warnings.add('NAV-02: menu hidden on small screens');
+    } else {
+      assert(await nav.first().isHidden(), file + ': mobile menu should start closed');
+      await toggle.press('Enter');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      for (const link of await nav.all()) assert(await link.isVisible(), file + ': hidden mobile link');
+      await page.keyboard.press('Tab');
+      // The menu must stay open after pending breakpoint events have fired.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+      assert(await nav.first().evaluate(a => a === document.activeElement), file + ': menu focus');
+      await page.keyboard.press('Escape');
+      assert(await toggle.evaluate(b => b === document.activeElement), file + ': focus after Escape');
+      assert(await nav.first().isHidden(), file + ': Escape did not close menu');
+      await toggle.click();
+      await page.mouse.click(2, 2);
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     }
     if (width !== 1440 && width !== 390) continue;
     const issues = await page.evaluate(async () => {
@@ -153,6 +168,16 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'mobile navigation';
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [index, dest] of destinations.entries()) {
+      await page.goto(base + 'products/dengue/');
+      await page.locator('.nav-toggle').click();
+      await page.locator('nav.nav-links a').nth(index).click();
+      await page.waitForURL(base + dest);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    log('PASS mobile navigation and keyboard controls');
     stage = 'Vector-Web and browser errors';
     await checkMap(page, base);
     assert.deepEqual(errors, [], 'Page and network errors: ' + errors.join(', '));
