@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -131,6 +131,37 @@ async function checkPublications(page, base) {
   }
 }
 
+const leafletUrl = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.';
+const cors = { 'access-control-allow-origin': '*' };
+
+async function checkMapFallback(page, base) {
+  for (const ext of ['css', 'js']) {
+    const url = leafletUrl + ext;
+    for (const failure of ['modified', 'offline']) {
+      await page.route(url, route => {
+        if (failure === 'offline') return route.abort();
+        const asset = readFileSync(require.resolve('leaflet/dist/leaflet.' + ext), 'utf8');
+        return route.fulfill({
+          headers: cors, contentType: ext === 'css' ? 'text/css' : 'text/javascript',
+          body: asset + '\n/* modified */'
+        });
+      });
+      try {
+        await page.goto(base + 'vector-web.html');
+        assert(await page.locator('#map-unavailable').isVisible(), ext + ': ' + failure);
+        assert(await page.locator('#vectorMap').isHidden());
+        assert(await page.locator('#report-rows').isVisible());
+        assert.equal(await page.locator('#report-rows tr').count(), 9);
+        await page.locator('#provinceFilter').selectOption('dki');
+        assert.equal(await page.locator('#report-rows tr').count(), 2);
+        assert.equal(await page.locator('#totalReports').innerText(), '172');
+      } finally {
+        await page.unroute(url);
+      }
+    }
+  }
+}
+
 async function checkMap(page, base) {
   await page.goto(base + 'vector-web.html');
   const fields = page.locator('.vector-form-preview :is(select,input,textarea)');
@@ -197,7 +228,7 @@ async function run() {
       const url = route.request().url();
       if (url.startsWith(base)) return route.continue();
       const leaflet = url.match(/^https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/(leaflet\.(?:css|js))$/);
-      if (leaflet) return route.fulfill({ path: require.resolve('leaflet/dist/' + leaflet[1]) });
+      if (leaflet) return route.fulfill({ headers: cors, path: require.resolve('leaflet/dist/' + leaflet[1]) });
       if (!/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(url)) errors.push('Unexpected resource ' + url);
       return route.abort();
     });
@@ -245,6 +276,9 @@ async function run() {
     await page.setViewportSize({ width: 1440, height: 900 });
     stage = 'Vector-Web and browser errors';
     await checkMap(page, base);
+    stage = 'Leaflet integrity and offline handling';
+    await checkMapFallback(page, base);
+    log('PASS Leaflet integrity and map fallback');
     assert.deepEqual(errors, [], 'Page and network errors: ' + errors.join(', '));
     log('PASS Vector-Web demo, filters and reset');
     for (const message of warnings) log('KNOWN / REVIEW: ' + message);
