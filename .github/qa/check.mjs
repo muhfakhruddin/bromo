@@ -353,6 +353,7 @@ async function run() {
       const missing = await recovery.goto(base + 'products/missing/page.html');
       assert.equal(missing.status(), 404);
       assert.equal(await recovery.locator('h1').innerText(), 'Page not found');
+      assert.equal(await recovery.locator('html').evaluate(el => getComputedStyle(el).overscrollBehavior), 'none');
       assert(await recovery.locator('img').evaluate(image => image.naturalWidth > 0));
       await recovery.getByRole('link', { name: 'Back to home' }).click();
       assert.equal(recovery.url(), base);
@@ -360,6 +361,7 @@ async function run() {
       await recovery.context().setOffline(true);
       await recovery.goto(base + 'about.html');
       assert.equal(await recovery.locator('h1').innerText(), 'You’re offline');
+      assert.equal(await recovery.locator('html').evaluate(el => getComputedStyle(el).overscrollBehavior), 'none');
       await recovery.context().setOffline(false);
       await recovery.getByRole('link', { name: 'Try again' }).click();
       await recovery.locator('h1.about-title, h1').first().waitFor();

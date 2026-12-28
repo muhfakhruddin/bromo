@@ -9,6 +9,7 @@
   font-display: swap;
 }
 * { box-sizing: border-box; }
+html { overscroll-behavior: none; }
 body { margin: 0; background: #fbf9f5; color: #21191a; font: 18px/1.6 Plex, Arial, sans-serif; }
 main { margin: auto; width: min(1150px, 88%); }
 a { color: #851820; text-underline-offset: 4px; }
