@@ -11,6 +11,11 @@ permissions:
 jobs:
   qa:
     name: BROMO QA
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages_source: ${{ steps.source.outputs.mode }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -30,6 +35,20 @@ jobs:
         run: |
           npm test
           grep -q '^site=.' "$GITHUB_OUTPUT"
+      - name: Identify the active Pages publisher
+        id: source
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          case "$mode" in
+            legacy) echo 'Pages publishes from the configured branch independently of QA.' >> "$GITHUB_STEP_SUMMARY" ;;
+            workflow) echo 'Pages publishes the verified artifact.' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "::error::Unknown Pages publishing mode"; exit 1 ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Save diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -40,18 +59,64 @@ jobs:
           retention-days: 7
       - name: Package only the tested website
         if: >-
-          success() && steps.test.outcome == 'success' &&
+          success() && steps.test.outcome == 'success' && steps.source.outputs.mode == 'workflow' &&
           github.ref == 'refs/heads/main' &&
           (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ steps.test.outputs.site }}
 
+  notify:
+    name: Assign QA follow-up
+    needs: qa
+    if: >-
+      failure() && needs.qa.result == 'failure' &&
+      github.event_name == 'push' && github.actor == 'muhfakhruddin' &&
+      github.repository == 'muhfakhruddin/bromo'
+    permissions:
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    concurrency:
+      group: qa-issue-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - name: Create one public follow-up per failed push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, subprocess
+          repo = os.environ['GITHUB_REPOSITORY']
+          run = int(os.environ['GITHUB_RUN_ID'])
+          url = f"https://github.com/{repo}/actions/runs/{run}"
+          marker = f"<!-- bromo-qa-run-{run} -->"
+          api = f"repos/{repo}/issues"
+          # Include closed issues and previous attempts of the same run.
+          pages = json.loads(subprocess.check_output([
+              'gh', 'api', '--paginate', '--slurp',
+              api + '?state=all&creator=github-actions%5Bbot%5D&per_page=100'
+          ]))
+          issue = next((i for page in pages for i in page if marker in (i.get('body') or '')), None)
+          if issue is None:
+              payload = {
+                  'title': f'Website QA follow-up for run {run}',
+                  'body': f'Please review [QA run {run}]({url}) and track necessary corrections.\n\n{marker}',
+                  'assignees': ['azharhf']
+              }
+              issue = json.loads(subprocess.check_output(
+                  ['gh', 'api', '--method', 'POST', api, '--input', '-'],
+                  input=json.dumps(payload).encode()
+              ))
+          print('QA follow-up:', issue['number'])
+          if not any(a['login'] == 'azharhf' for a in issue['assignees']):
+              raise SystemExit('Follow-up exists but is not assigned to azharhf')
+
   deploy:
     name: Publish verified main
     needs: qa
     if: >-
-      success() && needs.qa.result == 'success' &&
+      success() && needs.qa.result == 'success' && needs.qa.outputs.pages_source == 'workflow' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:

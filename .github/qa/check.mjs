@@ -110,6 +110,7 @@ async function checkMap(page, base) {
 async function run() {
   const { base, files, server, dir } = await prepareSite();
   let browser, page, keep = false;
+  let stage = 'site preparation';
   try {
     for (const name of required) assert(files.has(name), 'Missing page: ' + name);
     const html = [...files].filter(f => f.endsWith('.html'));
@@ -132,16 +133,19 @@ async function run() {
     });
     log('Chrome ' + browser.version() + ' | site files: ' + files.size);
     for (const file of html) {
+      stage = 'page checks for ' + file;
       await checkPage(page, base, file, links, ids, warnings);
       log('PASS ' + file);
     }
     for (const { file, target, hash } of links) {
+      stage = 'internal links in ' + file;
       assert(files.has(target), file + ': missing ' + target);
       if (hash) assert(ids.get(target)?.has(hash), file + ': missing ' + target + '#' + hash);
     }
     log('PASS ' + links.length + ' local references | ' + html.length * menu.length + ' navigation targets');
     for (const file of required.filter(f => f.startsWith('products/'))) {
       for (const [index, dest] of destinations.entries()) {
+        stage = 'navigation from ' + file + ' to ' + dest;
         await page.goto(base + file.replace(/\/index\.html$/, '/'));
         await page.locator('nav.nav-links a').nth(index).click();
         await page.waitForURL(base + dest);
@@ -149,6 +153,7 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'Vector-Web and browser errors';
     await checkMap(page, base);
     assert.deepEqual(errors, [], 'Page and network errors: ' + errors.join(', '));
     log('PASS Vector-Web demo, filters and reset');
@@ -161,8 +166,14 @@ async function run() {
   } catch (error) {
     const artifacts = join(import.meta.dirname, 'artifacts');
     mkdirSync(artifacts, { recursive: true });
-    log('FAIL ' + error.message);
+    // A public runner should not copy page data or screenshots into diagnostics.
+    const publicRun = process.env.GITHUB_ACTIONS === 'true';
+    log('FAIL ' + (publicRun ? stage + '. Reproduce locally for details.' : error.message));
     writeFileSync(join(artifacts, 'failure.txt'), report.join('\n'));
+    if (publicRun) {
+      process.exitCode = 1;
+      return;
+    }
     if (page) await page.screenshot({ path: join(artifacts, 'failure.png') }).catch(() => {});
     throw error;
   } finally {

@@ -1,6 +1,6 @@
 # BROMO website QA
 
-Pemeriksaan ini menjaga jalur publikasi situs statis BROMO. Pengujian berjalan di Chrome pada salinan berkas yang disiapkan untuk rilis. Tidak perlu layanan AI, API key pribadi, atau akun pengunjung.
+Pemeriksaan otomatis BROMO berjalan terpisah dari publikasi bawaan GitHub Pages. Pengujian berjalan di Chrome pada salinan berkas yang disiapkan untuk rilis. Tidak perlu layanan AI, API key pribadi, atau akun pengunjung.
 
 ## Pembagian tugas
 
@@ -8,24 +8,17 @@ Pemeriksaan ini menjaga jalur publikasi situs statis BROMO. Pengujian berjalan d
 | --- | --- |
 | Pengelola website (Hilal) | Batasi perubahan, periksa diff, uji fitur yang berubah, tinjau hasil QA dan putuskan merge sesuai mandat. Verifikasi situs publik setelah rilis. |
 | GitHub Actions, job BROMO QA | Jalankan pemeriksaan otomatis pada push dan pull request. Tampilkan ringkasan dan, bila tersedia, simpan bukti kegagalan selama tujuh hari. |
-| GitHub Actions, job Publish verified main | Terbitkan paket yang telah lulus dari main. Job ini memiliki izin Pages terpisah dari pengujian. |
+| GitHub Pages | Selama sumber publikasi berupa branch main, Pages membangun situs secara independen dari QA. |
 | Penanggung jawab riset (Pak Fakhruddin) | Konfirmasi substansi ilmiah, perubahan data, metode, hasil dan identitas riset. Persetujuan dapat didokumentasikan di luar GitHub. |
 
-## Aktivasi pertama
+## Publikasi dan tindak lanjut
 
-1. Pastikan branch yang akan diuji berisi workflow ini dan perbaikan NAV-01. Branch lama yang belum memuat workflow tidak menjalankannya saat push. Jangan kirim langsung ke main.
-2. Setelah pengiriman diizinkan, jalankan QA di branch dan PR. Periksa tab Actions serta Files changed. Pastikan pemeriksaan bernama **BROMO QA** sukses sebelum integrasi. Pertahankan riwayat commit NAV-01 dan QA terpisah bila digabung dalam PR awal.
-3. Minta admin mengatur aturan main. Wajibkan PR dan status **BROMO QA** dari GitHub Actions, versi cabang terkini sebelum merge, serta larangan force push dan penghapusan. Batasi bypass. Persetujuan manusia wajib dapat dibiarkan nonaktif jika pengelola tunggal diberi mandat merge. Jangan mewajibkan job deploy sebagai syarat PR.
-4. Sebelum merge pertama, pemilik atau maintainer yang berwenang perlu memilih Settings → Pages → Build and deployment → Source → **GitHub Actions**. Pertahankan environment github-pages hanya untuk main. Jangan mengaktifkan workflow publikasi kedua. Selama sumber masih Deploy from a branch, publikasi bawaan bekerja sendiri dan dapat menerbitkan perubahan meskipun QA gagal.
-5. Setelah aturan dan sumber dikonfirmasi, merge PR yang lolos. Periksa kedua job, SHA deployment dan situs publik. Uji beranda, perjalanan produk sampai Host–Vector, menu global, peta dan publikasi. Catat URL, commit dan hasil uji. Periksa ulang setelah cache diperbarui jika versi lama masih terlihat.
-
-## Perilaku workflow
-
-- Push biasa dan PR yang memuat workflow menjalankan tes. Push pada branch pengembangan dan PR tidak menerbitkan situs. Hindari instruksi skip CI. Pertahankan pemeriksaan wajib agar PR yang tidak memiliki hasil sukses tidak digabung.
-- Pada push ke main, QA dijalankan ulang. Jika gagal, dibatalkan atau tidak dapat menghasilkan paket, workflow tidak menjalankan deploy. Tidak ada langkah untuk menghapus situs lama.
-- **Run workflow** pada main juga dapat menerbitkan situs setelah QA lulus. Gunakan hanya untuk rilis ulang yang disetujui. Untuk menguji tanpa publikasi, gunakan branch kerja.
-- Deploy diproses bergiliran. Sebelum mengirim paket, job memeriksa mode publikasi dan SHA main saat itu. Eksekusi yang sudah tertinggal ditolak. Jangan menerbitkan commit lama dengan menjalankan ulang workflow lama.
-- Aturan ini tidak menjamin ketersediaan layanan GitHub, CDN atau tile peta. Jika terjadi gangguan setelah deploy, cek status Pages dan SHA yang benar-benar aktif. Hentikan rilis berikutnya. Jika regresi berasal dari kode, buat PR revert terbatas dari main terbaru, uji kembali dan verifikasi rilis pemulihan. Hindari force push dan penghapusan situs. Belum ada rollback otomatis setelah rilis.
+- Mode saat ini adalah **Deploy from a branch** dari akar main. Setiap push biasa yang memuat workflow memicu pengujian versi terakhir pada push tersebut. PR juga diuji. Pada main, Pages dapat menerbitkan perubahan meski QA gagal. Hasil gagal tetap terlihat di Actions. Kegagalan build Pages sendiri tetap dapat menghalangi penerbitan.
+- Untuk pekerjaan pengelola, gunakan branch terpisah, tinjau diff dan tunggu hasil QA PR yang sukses sebelum merge. Setelah merge, periksa SHA deployment Pages serta uji URL publik yang terdampak. Jangan mengandalkan tanda centang QA sebagai bukti deployment.
+- Jika job BROMO QA gagal pada push oleh akun muhfakhruddin, workflow membuat satu Issue publik per ID run untuk azharhf. Tidak ada Issue otomatis untuk peringatan saja, pembatalan, PR atau push akun lain. Pemeriksaan menggunakan akun pemicu awal, bukan nama penulis commit. Pengulangan run mencari penanda yang sama termasuk pada Issue tertutup.
+- Issue berisi nomor dan tautan run. Jangan tambahkan data privat ke Issue, Git, log maupun gambar. Hasil tes GitHub merangkum tahap yang gagal. Jalankan ulang secara lokal untuk melihat detail. Periksa job Assign QA follow-up jika penugasan gagal.
+- Jika terjadi regresi, dokumentasikan commit dan halaman terdampak. Gunakan PR perbaikan terbatas atau revert yang ditinjau, lalu periksa ulang deployment. Tidak ada rollback otomatis.
+- Bila kelak sumber Pages diubah oleh administrator menjadi GitHub Actions, alur berubah. Dalam mode itu, push atau Run workflow pada main hanya menerbitkan paket setelah QA sukses dan SHA main terbaru dikonfirmasi. Push branch kerja dan PR tidak melakukan deployment. Jangan mengaktifkan dua alur publikasi sekaligus.
 
 ## Pengujian lokal
 
