@@ -197,6 +197,9 @@ main :is(.products-title, .about-title, .model-section-title) {
 .model-placeholder-label {
   margin-bottom: 14px;
 }
+#publications .btn {
+  margin-top: 24px;
+}
 .model-placeholder h3 {
   font-size: 23px;
   letter-spacing: -0.025em;
