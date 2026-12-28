@@ -153,8 +153,24 @@ async function checkPage(page, base, file, links, ids, warnings) {
   const toggle = page.getByRole('button', { name: 'Menu', exact: true, includeHidden: true });
   for (const width of [1440, 1024, 901, 801, 800, 768, 540, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    assert(await page.evaluate(() => document.scrollingElement.scrollWidth <= document.scrollingElement.clientWidth),
       file + ': horizontal overflow at ' + width);
+    if (width === 1440 || width === 390) {
+      const edges = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const root = document.scrollingElement;
+        const style = getComputedStyle(root);
+        const header = document.querySelector('.site-header');
+        const footer = document.querySelector('.site-footer');
+        window.scrollTo(root.scrollWidth, root.scrollHeight);
+        const atBottom = scrollX === 0 && Math.abs(header.getBoundingClientRect().top) <= 1 &&
+          Math.abs(footer.getBoundingClientRect().bottom - root.clientHeight) <= 1;
+        window.scrollTo(0, 0);
+        return atBottom && scrollY === 0 && style.overscrollBehaviorX === 'none' &&
+          style.overscrollBehaviorY === 'none';
+      });
+      assert(edges, file + ': unexpected scroll boundaries at ' + width);
+    }
     if (width === 320) {
       const fits = await page.evaluate(() => {
         const sizes = [...document.querySelectorAll('main h1, main h2, main h3, main p')]

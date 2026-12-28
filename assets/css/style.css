@@ -86,6 +86,7 @@ main .btn, .nav-links a {
 
 html {
   scroll-padding-top: 88px;
+  overscroll-behavior: none;
 }
 
 .skip-link {
@@ -255,6 +256,7 @@ body {
     max-height: calc(100vh - 77px);
     max-height: calc(100dvh - 77px);
     overflow-y: auto;
+    overscroll-behavior-y: none;
     background: var(--bromo-white);
     box-shadow: 0 12px 24px rgba(23, 20, 20, 0.10);
   }
@@ -2074,6 +2076,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
 
 .report-table {
   overflow-x: auto;
+  overscroll-behavior-x: none;
   border: 1px solid #e5dfdc;
   border-radius: 12px;
   background: white;
