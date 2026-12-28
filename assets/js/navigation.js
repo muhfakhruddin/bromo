@@ -98,10 +98,6 @@
     delay = setTimeout(show, 500);
   }
 
-  if (document.readyState !== 'complete') {
-    waitForPage();
-    window.addEventListener('load', hide, { once: true });
-  }
   window.addEventListener('click', event => {
     if (panel?.contains(event.target)) {
       hide();
