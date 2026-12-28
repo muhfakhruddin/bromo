@@ -30,6 +30,7 @@
 
 .library-cover .section-label, .paper-group .section-label {
   display: flex;
+  opacity: 1;
   gap: 14px;
   align-items: center;
   color: var(--bromo-red);
