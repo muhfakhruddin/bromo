@@ -368,6 +368,9 @@ async function checkMap(page, base) {
   await marker.waitFor({ state: 'attached' });
   assert.equal(await polygons.count(), 6);
   assert.equal(await page.locator('#provinceFilter').inputValue(), '31');
+  const south = page.locator('.area-count').filter({ hasText: 'Jakarta Selatan' });
+  assert.equal(await south.locator('strong').innerText(), '72 reports');
+  assert(await south.isVisible());
   const width = async () => marker.evaluate(el => el.getBoundingClientRect().width);
   assert.equal(await period.inputValue(), '365');
   const closeUp = await width();

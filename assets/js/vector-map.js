@@ -410,7 +410,7 @@ function addArea(code, { center, geometry }, province) {
   path.setAttribute('role', 'button');
   path.setAttribute('tabindex', '0');
   path.setAttribute('aria-label', label);
-  layer.bindTooltip(label, { sticky: true });
+  layer.bindTooltip(label, { sticky: true, offset: [8, -12] });
   layer.on('mouseover', () => layer.setStyle({ weight: 2, color: '#541124' }));
   layer.on('mouseout', () => layer.setStyle({ weight: 1, color: '#516673' }));
 
@@ -419,11 +419,14 @@ function addArea(code, { center, geometry }, province) {
     layer.bindPopup(matches.length ? createPopup(matches[0]) : label, { maxWidth: 230 });
     layer.on('popupopen', () => path.setAttribute('aria-expanded', 'true'));
     layer.on('popupclose', () => path.setAttribute('aria-expanded', 'false'));
-    const localLabel = province === '31' && code !== '31.01' ? name.replace('Kota Jakarta ', '') : '';
-    if (matches.length || localLabel) {
+    if (matches.length || (province === '31' && code !== '31.01')) {
       const text = document.createElement('span');
-      text.textContent = localLabel;
-      if (matches.length) text.appendChild(document.createElement('b')).textContent = total;
+      text.textContent = name.replace(/^Kota Jakarta /, 'Jakarta ');
+      if (matches.length) {
+        const amount = document.createElement('strong');
+        amount.textContent = total + ' reports';
+        text.append(amount);
+      }
       L.tooltip({ permanent: true, className: 'area-count', direction: 'center', opacity: 1 })
         .setContent(text).setLatLng(center).addTo(boundaries);
     }
