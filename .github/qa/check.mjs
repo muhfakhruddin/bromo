@@ -35,6 +35,24 @@ async function checkScrollReplay(page, base) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+async function checkBreadcrumb(page, base, file) {
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+  if (file === 'index.html') {
+    assert.equal(await trail.count(), 0);
+    return;
+  }
+  const parents = ['index.html'];
+  if (file.startsWith('products/')) parents.push('products.html');
+  if (file.startsWith('products/dengue/') && !file.endsWith('/index.html')) {
+    parents.push('products/dengue/index.html');
+  }
+  if (file.endsWith('/host-vector.html')) parents.push('products/dengue/temporal.html');
+  const urls = await trail.getByRole('link').evaluateAll(list => list.map(a => a.href));
+  assert.deepEqual(urls, parents.map(path => base + path), file + ': breadcrumb destinations');
+  assert(await trail.locator('li:last-child[aria-current="page"]').isVisible(), file + ': current page');
+  assert.equal(await trail.locator('[aria-current] a').count(), 0);
+}
+
 async function checkPage(page, base, file, links, ids, warnings) {
   // Exercise the same directory URLs used on GitHub Pages.
   const url = base + file.replace(/\/index\.html$/, '/');
@@ -44,6 +62,7 @@ async function checkPage(page, base, file, links, ids, warnings) {
   assert.equal(await page.locator('h1').count(), 1, file + ': expected one H1');
   assert(await page.locator('h1').isVisible(), file + ': invisible H1');
   assert.equal(await page.getByRole('main').count(), 1, file + ': main landmark');
+  await checkBreadcrumb(page, base, file);
   assert.equal(await page.evaluate(() => window.gsap?.version), '3.15.1', file + ': local GSAP');
   await page.keyboard.press('Tab');
   assert(await page.locator('.skip-link').evaluate(a => a === document.activeElement));

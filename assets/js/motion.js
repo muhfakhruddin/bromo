@@ -57,7 +57,7 @@
 
     if (element.matches('h1')) {
       const hero = element.closest('section');
-      const titles = hero.querySelectorAll('.hero-eyebrow, .product-breadcrumb, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
+      const titles = hero.querySelectorAll('.hero-eyebrow, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
       enter(element, [...titles]);
       return;
     }
