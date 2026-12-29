@@ -536,6 +536,8 @@ async function checkAnalytics(browser, base) {
     await page.locator('nav a').first().click();
     await page.waitForURL(site + 'index.html');
   } finally {
+    await page.goto('about:blank');
+    await page.unrouteAll({ behavior: 'wait' });
     await page.context().close();
   }
 }
