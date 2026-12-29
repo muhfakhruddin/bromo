@@ -717,7 +717,7 @@ main > :is(.product-detail-hero, .products-section):first-child {
   }
 
   .breadcrumb li + li::before {
-    margin-inline: 9px;
+    margin-inline: 5px;
   }
 
   .approaches-grid {
