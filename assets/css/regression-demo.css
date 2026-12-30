@@ -88,8 +88,9 @@
 #regression-status { color: var(--accent); }
 .analysis-panel { border-top-color: #116663; font-variant-numeric: tabular-nums; }
 .figure-head .climate-label { color: #116663; }
-#chart-title { margin: 12px 0 6px; scroll-margin-top: 50px; }
-#chart-title:focus { outline: none; }
+#chart-title { margin: 12px 0 6px; }
+#chart-title:focus, #forecast-title:focus { outline: none; }
+#forecast-title, #chart-title { scroll-margin-top: 120px; }
 #views { margin-top: 18px; max-width: 380px; }
 #scatter-label:not([hidden]) { display: block; margin: 12px 0; font-size: 14px; }
 #scatter-variable { max-width: 100%; padding: 6px; border: 1px solid #9b8b83; background: white; }
@@ -111,7 +112,36 @@
 #horizon-help, .demo-metrics { margin-top: 10px; }
 #projections { padding: clamp(18px,2.5vw,36px); font-variant-numeric: tabular-nums; }
 #projections h2 { margin: 12px 0 6px; }
-#forecast-period { color: var(--muted); margin-bottom: 18px; }
+#forecast-period { color: var(--muted); }
+#see-projections:not([hidden]) { display: block; width: fit-content; color: #204b89; font-weight: 600; padding: 10px 0; }
+#projections { border-top: 2px solid #214985; scroll-margin-top: 100px; }
+#projections .climate-label { color: #214985; }
+.forecast-toolbar, .forecast-toolbar div, .forecast-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center;
+}
+.forecast-toolbar { justify-content: space-between; margin-bottom: 18px; }
+.forecast-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 30%); gap: 24px; }
+.forecast-legend { font-size: 14px; }
+.forecast-legend span::before {
+  content: ""; display: inline-block; vertical-align: middle; width: 20px; margin-right: 6px; border-top: 2px solid #242126;
+}
+.forecast-legend span:nth-child(2)::before { border-color: var(--accent); }
+.forecast-legend span:nth-child(3)::before { border-top: 2px dashed #214985; }
+.forecast-legend span:nth-child(4)::before { border-top: 10px solid #c7daf6; }
+#forecast-plot { display: block; width: 100%; height: 268px; cursor: crosshair; }
+.forecast-layout label { font-size: 14px; }
+#forecast-step { width: 100%; accent-color: #214985; height: 28px; margin: 0; }
+.forecast-detail { background: #f1f5fb; padding: clamp(16px,2vw,28px); color: #19365f; }
+#step-estimate { font: 500 48px/1.4 var(--serif); }
+#step-equation { text-wrap: pretty; border-top: 1px solid #c7d6ed; padding-top: 16px; margin: 16px 0; font: 470 20px/1.4 var(--serif); }
+#step-info { font-size: 14px; }
+#forecast-guide { margin: 16px 0 24px; }
+#projections tr.is-current { background: #edf4ff; color: #153e79; }
+#projections td button { font-weight: 600; color: #204b89; padding: 5px 0; background: none; border: none; text-decoration: underline; text-underline-offset: 4px; }
+@media(max-width:900px) {
+  .forecast-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .forecast-toolbar { gap: 2px; }
+}
 #projections, #statistics { margin-top: 24px; background: white; border: 1px solid var(--line); }
 #statistics h2 { margin-top: 12px; }
 #equation { color: var(--accent); margin: 18px 0; font: 470 clamp(20px,2vw,26px)/1.35 var(--serif); }
