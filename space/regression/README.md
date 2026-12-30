@@ -8,7 +8,7 @@ app_file: app.py
 
 # Dengue & Climate Regression
 
-Fit weekly case counts to one or more same-week climate predictors. This public
+Fit weekly case counts to one or more weekly climate predictors. This public
 demo accepts synthetic data only. Do not submit private or unpublished records.
 
 Use a comma-separated UTF-8 file, up to 128 KiB and 1,000 consecutive ISO weeks.
@@ -33,7 +33,13 @@ metrics. The `csv` field holds the weekly download. The original two-column
 The fit includes an intercept and needs at least two more weeks than predictors.
 Perfect fits omit inferential statistics. Classical inference assumes independent
 normal errors with constant variance. Counts may yield negative fitted values.
-No lag, seasonal adjustment, forecast or causal interpretation is provided.
+The website accepts optional lags in predictor order, for example
+`?predictors=temperature,rainfall&lags=0,2`. Each integer from 0 to 12
+counts weeks back from t. The fit skips the first max(lags) rows. The
+scatter plot and weekly CSV use aligned values. Shifted CSV columns carry
+a suffix such as rainfall_lag_2w. Unselected columns retain the original
+values at t. Omitting lags preserves the same-week fit used by Gradio.
+There is no seasonal adjustment, forecast or causal interpretation.
 
 ## Development
 

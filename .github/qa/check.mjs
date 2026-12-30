@@ -564,6 +564,8 @@ async function checkRegression(browser, base) {
     });
     await page.waitForFunction(() => document.querySelector('input[value=sunshine]').disabled);
     assert(!await sunshine.isChecked());
+    assert(await page.locator('#lag-sunshine').isDisabled());
+    assert.equal(await page.locator('#lag-rainfall option').count(), 13);
     if (!live) {
       await page.locator('[value=temperature]').uncheck();
       await page.locator('[value=rainfall]').uncheck();
@@ -598,6 +600,9 @@ async function checkRegression(browser, base) {
     assert.equal(stats.length, live ? 6 : 3);
     assert.equal(stats.at(-1).split(',')[0], 'sunshine');
     assert(Math.abs(Number(stats.at(-1).split(',')[1]) - (live ? -.0678090128 : .8)) < 1e-8);
+    assert.match(await page.locator('#equation').innerText(), /sunshine\(t\)/);
+    await page.locator('#lag-sunshine').selectOption('2');
+    assert(await page.locator('#statistics').isHidden());
     await sunshine.uncheck();
     assert(await page.locator('#regression-results').isHidden());
   } finally {

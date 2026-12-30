@@ -74,8 +74,25 @@ def parse_weekly(payload, selected):
     return weeks, values, missing, header, selected
 
 
-def fit_weekly(payload, selected, solver=np.linalg.pinv):
+def climate_lags(raw, selected):
+    if raw is None:
+        return dict.fromkeys(selected, 0)
+    parts = raw.split(",")
+    if len(parts) != len(selected) or any(not re.fullmatch(r"[0-9]|1[0-2]", v) for v in parts):
+        raise ValueError("Choose one lag from 0 to 12 weeks per selected predictor.")
+    return dict(zip(selected, map(int, parts)))
+
+
+def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None):
     weeks, rows, missing, header, selected = parse_weekly(payload, selected)
+    lags = climate_lags(lags, selected)
+    start = max(lags.values())
+    minimum = start + len(selected) + 2
+    if len(rows) < minimum:
+        raise ValueError(f"Provide at least {minimum} weeks or reduce the longest lag.")
+    weeks = weeks[start:]
+    rows = [[rows[i - lags.get(key, 0)][j] for j, key in enumerate(header[1:-1])] + [rows[i][-1]]
+            for i in range(start, len(rows))]
     n = len(rows)
     x = np.array([[row[VARIABLES.index(key)] for key in selected] for row in rows])
     y = np.array([row[-1] for row in rows])
@@ -105,11 +122,12 @@ def fit_weekly(payload, selected, solver=np.linalg.pinv):
                    rmse=float(np.sqrt(sse / n)), mae=float(np.abs(residual).mean()))
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow([*header, "fitted_cases", "residual"])
+    columns = [f"{key}_lag_{lags[key]}w" if lags.get(key) else key for key in header]
+    writer.writerow([*columns, "fitted_cases", "residual"])
     series = []
     for week, row, fitted, delta in zip(weeks, rows, fit, residual):
         row[-1] = int(row[-1])
         writer.writerow([week, *row, fitted, delta])
         series.append(dict(zip(header, [week, *row]), fitted=float(fitted), residual=float(delta)))
     return dict(rows=n, missing=missing, predictors=selected, terms=terms, metrics=metrics,
-                series=series, csv=output.getvalue())
+                series=series, lags=lags, csv=output.getvalue())

@@ -29,6 +29,13 @@ jobs:
       - name: Install locked QA dependencies
         working-directory: .github/qa
         run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Verify weekly regression
+        run: |
+          python3 -m venv "$RUNNER_TEMP/climate-qa"
+          source "$RUNNER_TEMP/climate-qa/bin/activate"
+          grep -E '^(numpy|scipy)==' space/regression/requirements.txt > "$RUNNER_TEMP/climate.txt"
+          python -m pip install --only-binary=:all: -r "$RUNNER_TEMP/climate.txt"
+          python -B .github/qa/test_climate.py
       - name: Test the release candidate in Chrome
         id: test
         working-directory: .github/qa

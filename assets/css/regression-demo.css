@@ -74,8 +74,12 @@
 #file-help summary { padding-block: 10px; min-height: 44px; }
 #file-help code { display: block; padding: 8px; background: #f6f3ef; font-size: 12px; }
 #file-help p { margin: 8px 0; }
+.predictor-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; margin-block: 8px; }
+.predictor-row select { border: 1px solid #b4a9a4; padding: 7px 4px; font-size: 14px; background: white; border-radius: 4px; }
+.predictor-row select:disabled { opacity: .55; cursor: default; }
+.predictor-row label { font-size: 15px; }
 #predictors label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
-#predictors input { width: 17px; height: 17px; margin: 0; }
+#predictors input { flex-shrink: 0; width: 17px; height: 17px; margin: 0; }
 #predictors span { margin-left: auto; font-size: 14px; color: var(--muted); }
 #sunshine-help { color: var(--muted); font-size: 14px; margin-left: 27px; }
 #regression-form .btn { width: 100%; margin: 12px 0; justify-content: space-between; font-weight: 600; border-radius: 4px; }
