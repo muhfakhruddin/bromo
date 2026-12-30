@@ -21,6 +21,25 @@
   const upload = () => form.elements.source.value === 'upload';
   const number = x => x == null ? '—' : Number(x.toPrecision(4)).toString();
 
+  const lagControls = new Map();
+  for (const box of form.querySelectorAll('#predictors input')) {
+    const select = document.createElement('select');
+    select.id = 'lag-' + box.value;
+    select.setAttribute('aria-label', names[box.value] + ' lag in weeks');
+    for (let i = 0; i <= 12; i++) select.add(new Option(i + (i === 1 ? ' week' : ' weeks'), i));
+    const row = document.createElement('div');
+    row.className = 'predictor-row';
+    box.parentElement.before(row);
+    row.append(box.parentElement, select);
+    lagControls.set(box, select);
+  }
+
+  function syncLags() {
+    for (const [box, select] of lagControls) select.disabled = !box.checked || box.disabled;
+  }
+
+  const lagLabel = key => result?.lags?.[key] ? '(t − ' + result.lags[key] + ')' : '(t)';
+
   function svg(parent, tag, attrs, text) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
@@ -46,7 +65,7 @@
     marker.setAttribute('cx', points[index][0]);
     marker.setAttribute('cy', points[index][1]);
     const detail = [row.week, row.cases + ' cases'];
-    if (view === 'scatter') detail.push(names[variable.value] + ' ' + row[variable.value]);
+    if (view === 'scatter') detail.push(names[variable.value] + ' ' + lagLabel(variable.value) + ' · ' + row[variable.value]);
     if (result) detail.push('Fitted ' + number(row.fitted), 'Residual ' + number(row.residual));
     $('point-info').textContent = detail.join('  ·  ');
     slider.setAttribute('aria-valuetext', detail.join(', '));
@@ -113,7 +132,7 @@
   function showResults(data) {
     result = data;
     series = data.series;
-    variable.replaceChildren(...data.predictors.map(key => new Option(names[key], key)));
+    variable.replaceChildren(...data.predictors.map(key => new Option(names[key] + ' ' + lagLabel(key), key)));
     $('summary').textContent = summary() + ' · ' + data.missing + ' missing values';
     $('views').hidden = $('statistics').hidden = $('regression-results').hidden = false;
     $('plot-help').textContent = 'Move across the chart or use the slider to inspect each week.';
@@ -129,12 +148,12 @@
     }
     const table = document.querySelector('#statistics tbody');
     table.replaceChildren();
-    let equation = 'Fitted cases = ';
+    let equation = 'Fitted cases(t) = ';
     for (const {term, estimate, se, p, lower, upper} of data.terms) {
       equation += term === 'intercept' ? number(estimate) :
-        (estimate < 0 ? ' − ' : ' + ') + number(Math.abs(estimate)) + ' × ' + term;
+        (estimate < 0 ? ' − ' : ' + ') + number(Math.abs(estimate)) + ' × ' + term + lagLabel(term);
       const tr = table.insertRow();
-      for (const value of [names[term], number(estimate), number(se), p !== null && p < .001 ? '< 0.001' : number(p),
+      for (const value of [term === 'intercept' ? names[term] : names[term] + ' ' + lagLabel(term), number(estimate), number(se), p !== null && p < .001 ? '< 0.001' : number(p),
         lower == null ? '—' : number(lower) + ' to ' + number(upper)]) {
         const cell = tr.insertCell();
         cell.dataset.heading = table.closest('table').tHead.rows[0].cells[cell.cellIndex].textContent;
@@ -157,6 +176,7 @@
     const legacy = upload() && legacyFile;
     sunshine.disabled = legacy;
     sunshine.checked = !legacy && includeSunshine;
+    syncLags();
     $('sunshine-help').textContent = legacy ? 'Unavailable in this five-column CSV.' : sunshineHelp;
     const count = selected().length;
     const pending = upload() ? !file.files.length : !sample;
@@ -206,8 +226,8 @@
   $('download-results').onclick = () => download('weekly-results.csv', result.csv);
   $('download-model').onclick = () => {
     const keys = Object.keys(metrics);
-    const rows = [['term','estimate','standard_error','p_value','lower_95','upper_95','weeks',...keys],
-      ...result.terms.map(t => [t.term,t.estimate,t.se,t.p,t.lower,t.upper,result.rows,...keys.map(k => result.metrics[k])])];
+    const rows = [['term','estimate','standard_error','p_value','lower_95','upper_95','weeks',...keys,'lag_weeks'],
+      ...result.terms.map(t => [t.term,t.estimate,t.se,t.p,t.lower,t.upper,result.rows,...keys.map(k => result.metrics[k]),result.lags?.[t.term] ?? (t.term === 'intercept' ? '' : 0)])];
     download('model-summary.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
   };
   form.addEventListener('change', async event => {
@@ -237,6 +257,9 @@
     }
     const url = new URL('/api/v1/climate', api);
     url.searchParams.set('predictors', selected().join(','));
+    const predictors = selected();
+    const lags = predictors.map(key => Number($('lag-' + key).value));
+    if (lags.some(Boolean)) url.searchParams.set('lags', lags.join(','));
     for (const el of form.elements) el.disabled = true;
     status.textContent = 'Fitting the model…';
     try {
@@ -248,6 +271,10 @@
         return;
       }
       if (data.rows !== data.series.length || !data.csv || !data.terms || !data.metrics) throw Error();
+      if (predictors.some((key, i) => (data.lags?.[key] ?? 0) !== lags[i])) {
+        status.textContent = 'The server did not apply these lags. Try again later.';
+        return;
+      }
       showResults(data);
       status.textContent = 'Regression complete.';
     } catch {
@@ -255,6 +282,7 @@
     } finally {
       for (const el of form.elements) el.disabled = false;
       sunshine.disabled = upload() && legacyFile;
+      syncLags();
     }
   };
   reset();
