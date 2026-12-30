@@ -197,10 +197,10 @@
 #lag-choice { color: white; background: #116663; border: none; padding: 10px 14px; font-size: 14px; border-radius: 4px; }
 #lag-choice:disabled { background: #585654; cursor: default; }
 .lag-table { overflow: auto; margin: 12px 0 6px; }
-#lag-heat { width: 100%; font-size: 12px; border-spacing: 3px; }
+#lag-heat { width: 100%; font-size: 12px; border-spacing: 2px; }
 #lag-heat th { white-space: nowrap; font-weight: 550; padding: 4px; }
 #lag-heat th:first-child { text-align: left; position: sticky; left: 0; background: white; }
-#lag-heat button { font-size: 12px; padding: 9px 3px; width: 100%; min-width: 44px; color: #211c1c; border: 0; background: #f7f5f2; }
+#lag-heat button { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12px; padding: 9px 3px; width: 100%; min-width: 44px; color: #211c1c; border: 0; background: #f7f5f2; }
 #lag-heat .tone-positive-1 { background: #cae4dd; }
 #lag-heat .tone-positive-2 { background: #80bdb1; }
 #lag-heat .tone-positive-3 { background: #28796f; color: white; }

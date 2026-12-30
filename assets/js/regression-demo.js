@@ -179,11 +179,20 @@
     }
     const point = plot.children[lag-1];
     if (refocus) point.focus({preventScroll:true});
+    revealPoint();
+  }
+
+  function revealPoint() {
+    const plot = $('lag-bars');
+    const point = plot.children[activeLag-1];
+    if (!point || !plot.clientWidth) return;
     const offset = point.getBoundingClientRect().left - plot.getBoundingClientRect().left;
     if (offset < 0 || offset + point.offsetWidth > plot.clientWidth) {
       plot.scrollLeft += offset - (plot.clientWidth - point.offsetWidth) / 2;
     }
   }
+
+  new ResizeObserver(revealPoint).observe($('lag-bars'));
 
   $('lag-choice').onclick = () => {
     form.querySelector('input[value="' + activeKey + '"]').checked = true;

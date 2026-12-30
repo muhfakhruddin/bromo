@@ -532,6 +532,11 @@ async function checkProjections(page, sample, endpoint, download) {
     name:'climate.csv', mimeType:'text/csv', buffer:Buffer.from(sample)
   });
   await page.waitForFunction(() => document.querySelectorAll('#lag-heat button').length === 64);
+  assert(await page.locator('#lag-heat button').evaluateAll(buttons => buttons.every(btn => {
+    const range = document.createRange();
+    range.selectNodeContents(btn);
+    return range.getClientRects().length === 1 && btn.scrollWidth <= btn.clientWidth;
+  })), 'Each correlation must fit on one line');
   const matrix = (await download('#lag-export')).trim().split('\n');
   assert.equal(matrix.length, 65);
   assert(matrix.slice(1).every(line => Number(line.split(',')[1]) > 0));
