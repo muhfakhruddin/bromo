@@ -107,7 +107,12 @@
 .demo-metrics dt { font-size: 14px; color: var(--muted); }
 .demo-metrics dd { font-size: clamp(21px,2vw,30px); font-weight: 600; }
 #regression-results { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
-#statistics { margin-top: 24px; background: white; border: 1px solid var(--line); }
+#horizon { width: 100%; padding: 9px; color: #302b28; background: white; border: 1px solid #b4a9a4; border-radius: 4px; }
+#horizon-help, .demo-metrics { margin-top: 10px; }
+#projections { padding: clamp(18px,2.5vw,36px); font-variant-numeric: tabular-nums; }
+#projections h2 { margin: 12px 0 6px; }
+#forecast-period { color: var(--muted); margin-bottom: 18px; }
+#projections, #statistics { margin-top: 24px; background: white; border: 1px solid var(--line); }
 #statistics h2 { margin-top: 12px; }
 #equation { color: var(--accent); margin: 18px 0; font: 470 clamp(20px,2vw,26px)/1.35 var(--serif); }
 .coefficients { overflow: auto; margin-bottom: 16px; }

@@ -112,10 +112,11 @@ async def run_regression(request: Request):
 
 
 @app.post("/api/v1/climate")
-async def run_climate(request: Request, predictors: str | None = None, lags: str | None = None):
+async def run_climate(request: Request, predictors: str | None = None,
+                      lags: str | None = None, horizon: int = 0):
     try:
         selected = predictors.split(",") if predictors is not None else None
-        return fit_weekly(await read_csv(request), selected, lags=lags)
+        return fit_weekly(await read_csv(request), selected, lags=lags, horizon=horizon)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 

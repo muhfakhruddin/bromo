@@ -45,5 +45,40 @@ class WeeklyRegression(unittest.TestCase):
         self.assertEqual(fit_weekly(SAMPLE, ["humidity"], lags="12")["rows"], 92)
 
 
+class DirectForecast(unittest.TestCase):
+    def test_horizon_alignment(self):
+        output = fit_weekly(SAMPLE, ["rainfall", "humidity"], lags="3,0", horizon=12)
+        self.assertEqual(len(output["forecast"]), 12)
+        self.assertEqual(fit_weekly(SAMPLE, None)["forecast"], [])
+        for h, row in enumerate(output["forecast"], 1):
+            self.assertEqual(row["week"], f"2026-W{h:02d}")
+            self.assertEqual(row["rows"], 101 - h)
+            x = np.array([[1, float(DATA[i-3]["rainfall"]), float(DATA[i]["humidity"])]
+                          for i in range(3, 104-h)])
+            y = np.array([int(d["cases"]) for d in DATA[3+h:]])
+            coef = np.linalg.lstsq(x, y, rcond=None)[0]
+            new = np.array([1, float(DATA[-4]["rainfall"]), float(DATA[-1]["humidity"])])
+            np.testing.assert_allclose(list(row["coefficients"].values()), coef)
+            self.assertAlmostEqual(row["estimate"], new @ coef)
+            self.assertLess(row["lower"], row["estimate"])
+            self.assertGreater(row["upper"], row["estimate"])
+
+    def test_calendar_and_perfect_fit(self):
+        payload = ("week,temperature,rainfall,humidity,cases\n" +
+                   "".join(f"2020-W{week},{week},,,{week * 2}\n" for week in range(46, 53)))
+        rows = fit_weekly(payload.encode(), ["temperature"], horizon=2)["forecast"]
+        self.assertEqual([r["week"] for r in rows], ["2020-W53", "2021-W01"])
+        self.assertAlmostEqual(rows[1]["estimate"], 108)
+        self.assertIsNone(rows[1]["lower"])
+        self.assertIsNone(rows[1]["upper"])
+
+    def test_horizon_limits(self):
+        for h in [-1, 13, 1.5, True]:
+            with self.assertRaises(ValueError):
+                fit_weekly(SAMPLE, None, horizon=h)
+        with self.assertRaisesRegex(ValueError, "13 weeks"):
+            fit_weekly(b"\n".join(SAMPLE.splitlines()[:13]), None, lags="3,1,0,2", horizon=4)
+
+
 if __name__ == "__main__":
     unittest.main()
