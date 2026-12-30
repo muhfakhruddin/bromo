@@ -15,12 +15,13 @@
   <link rel="icon" type="image/x-icon" href="../assets/images/fav.ico">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
-  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=5">
+  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=6">
   <script defer src="../assets/js/navigation.js"></script>
   <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../assets/js/motion.js"></script>
   <script defer src="../assets/js/footer.js"></script>
-  <script defer src="../assets/js/regression-demo.js?v=5"></script>
+  <script defer src="../assets/js/climate-lags.js?v=1"></script>
+  <script defer src="../assets/js/regression-demo.js?v=6"></script>
 </head>
 <body>
 
@@ -78,7 +79,7 @@
       <div>
         <p class="climate-label">Temporal modeling</p>
         <h1 class="model-section-title">Dengue &amp; Climate<br>Regression</h1>
-        <p>Explore how weekly dengue counts vary with temperature, rainfall, humidity and sunshine. Compare historical estimates and explore projections up to 12 weeks ahead.</p>
+        <p>Explore how weekly dengue counts vary with temperature, rainfall, humidity and sunshine. Review time lags before fitting a model and projecting up to 12 weeks ahead.</p>
       </div>
       <svg id="weather-art" viewBox="0 0 480 226" aria-hidden="true" fill="none">
         <defs>
@@ -105,7 +106,7 @@
     <div class="demo-grid">
       <form id="regression-form" data-api="https://azharhf-bromo-regression.hf.space">
         <h2>Model setup</h2>
-        <p class="demo-note"><strong>Synthetic data only.</strong> Running the model sends your CSV to the public BROMO Space on Hugging Face.</p>
+        <p class="demo-note"><strong>Synthetic data only.</strong> Lag analysis runs in your browser. Running the model sends your CSV to the public BROMO Space on Hugging Face.</p>
         <fieldset>
           <legend>Weekly dataset</legend>
           <div class="source-options">
@@ -119,32 +120,60 @@
           <a href="../assets/data/climate-sample.csv?v=2" id="download-sample" download="climate-sample.csv">Download sample CSV ↓</a>
           <details id="file-help">
             <summary>CSV format and limits</summary>
-            <p>UTF-8, up to 128 KiB and 1,000 consecutive ISO weeks in ascending order. After the longest lag, keep at least two more weeks than predictors.</p>
+            <p>UTF-8, up to 128 KiB and 1,000 consecutive ISO weeks in ascending order. After the longest lag, keep at least two more weeks than predictors. Use a plain CSV with decimal points.</p>
             <code>week,temperature,rainfall,humidity,sunshine,cases<br>2024-W01,27.4,85.2,82,5.6,12</code>
             <p>Use weekly averages for temperature and humidity, total rainfall and whole case counts. For sunshine, divide the week's total sunshine hours by seven. Only unused predictors may be blank.</p>
           </details>
-        </fieldset>
-        <fieldset id="predictors">
-          <legend>Climate predictors</legend>
-          <p class="demo-note">Lag time in weeks. A lag of 2 pairs climate from two weeks earlier with cases at week t.</p>
-          <label><input type="checkbox" value="temperature" checked> Temperature <span>°C</span></label>
-          <label><input type="checkbox" value="rainfall" checked> Rainfall <span>mm</span></label>
-          <label><input type="checkbox" value="humidity" checked> Relative humidity <span>%</span></label>
-          <label><input type="checkbox" value="sunshine" checked> Sunshine <span>h/day</span></label>
-          <p id="sunshine-help">Mean daily sunshine duration for the week.</p>
         </fieldset>
         <fieldset id="projection-settings">
           <legend>Forecast horizon</legend>
           <select id="horizon" aria-label="Forecast horizon" aria-describedby="horizon-help">
             <option value="0">Historical fit only</option>
           </select>
-          <p class="demo-note" id="horizon-help">Lags count back from the last observed week. Each future week uses a separate regression.</p>
+          <p class="demo-note" id="horizon-help">Choose a horizon before reviewing climate lags.</p>
+        </fieldset>
+        <fieldset id="predictors">
+          <legend>Climate predictors</legend>
+          <p class="demo-note">Lags count back from each case week. Review the suggested values or choose your own. Only complete, varying predictors are available.</p>
+          <label><input type="checkbox" value="temperature" checked> Temperature <span>°C</span></label>
+          <label><input type="checkbox" value="rainfall" checked> Rainfall <span>mm</span></label>
+          <label><input type="checkbox" value="humidity" checked> Relative humidity <span>%</span></label>
+          <label><input type="checkbox" value="sunshine" checked> Sunshine <span>h/day</span></label>
+          <p id="sunshine-help">Mean daily sunshine duration for the week.</p>
         </fieldset>
         <p id="model-type"></p>
         <button type="submit" class="btn btn-primary" disabled>Run regression <span aria-hidden="true">→</span></button>
         <p role="status" id="regression-status"></p>
       </form>
       <section class="analysis-panel" aria-labelledby="chart-title">
+        <fieldset id="lag-study" hidden>
+          <legend class="climate-label">Lag time analysis</legend>
+          <div class="lag-tools">
+            <label>Calibration through <select id="calibration-end"></select></label>
+            <label>Max lag <select id="max-lag"><option value="12">12 weeks</option><option value="16" selected>16 weeks</option></select></label>
+            <button class="download" id="lag-export" type="button">TLCC CSV ↓</button>
+          </div>
+          <p class="demo-note" id="pair-count"></p>
+          <div id="lag-tabs" class="chart-controls" role="group" aria-label="Inspect a climate variable"></div>
+          <div class="lag-tools"><h2 id="lag-title"></h2><button class="download" type="button" id="lag-peak"></button></div>
+          <div class="lag-graph">
+            <div aria-hidden="true"><span>+1</span><span>0</span><span>−1</span></div>
+            <div id="lag-bars" role="group" aria-label="Spearman correlation by lag in weeks"></div>
+          </div>
+          <p class="demo-note lag-caption">Lag in weeks · Select a point or use the arrow keys.</p>
+          <div class="lag-tools lag-readout">
+            <div aria-live="polite"><strong id="lag-detail"></strong><p id="week-pair"></p></div>
+            <button type="button" id="lag-choice"></button>
+          </div>
+          <div class="lag-table" tabindex="0" role="region" aria-label="Compare all lags">
+            <table id="lag-heat" aria-label="Spearman correlations"></table>
+          </div>
+          <p class="demo-note">Maroon indicates negative association, teal positive. Faded points need climate data beyond the last observation for this horizon.</p>
+          <details><summary>How are lags selected?</summary>
+            <p>Time-lagged cross-correlation (TLCC) compares the ranks of climate measurements with the ranks of later case counts. All lags use the same target weeks. Equal values share average ranks. A dash indicates no variation.</p>
+            <p>The suggested lag has the largest absolute Spearman correlation among eligible weeks. Ties favor shorter lags. Screening defaults to the first 70% of the series, with at least 20 weeks when available. Short records may yield unstable correlations. The cutoff applies to screening only. The regression uses the full history. Shared trends or seasonality may inflate correlations.</p>
+          </details>
+        </fieldset>
         <div class="figure-head">
           <p class="climate-label" id="data-type">Synthetic sample</p>
           <h2 id="chart-title" tabindex="-1">Weekly dengue cases</h2>
@@ -183,7 +212,7 @@
       </section>
     </div>
     <section id="projections" aria-labelledby="forecast-title" hidden>
-      <p class="climate-label">Direct forecasts</p>
+      <p class="climate-label">Weekly forecasts</p>
       <h2 id="forecast-title" tabindex="-1">Weekly projections</h2>
       <div class="forecast-toolbar">
         <p id="forecast-period"></p>

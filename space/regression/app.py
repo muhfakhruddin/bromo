@@ -121,6 +121,16 @@ async def run_climate(request: Request, predictors: str | None = None,
         raise HTTPException(422, str(error)) from error
 
 
+@app.post("/api/v2/climate")
+async def target_climate(request: Request, lags: str, predictors: str | None = None, horizon: int = 0):
+    try:
+        selected = predictors.split(",") if predictors is not None else None
+        result = fit_weekly(await read_csv(request), selected, lags=lags, horizon=horizon, target_week=True)
+        return {**result, "lag_reference": "target_week"}
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
 solve = np.linalg.pinv
 if os.getenv("SPACE_ID"):
     @spaces.GPU(duration=15)
@@ -132,9 +142,10 @@ if os.getenv("SPACE_ID"):
         return np.asarray(solve_gpu(design.tolist()))
 
 
-def preview(text, selected):
+def preview(text, selected, lag=1):
     try:
-        result = fit_weekly(text.encode("utf-8"), selected, solve)
+        lags = ",".join(str(int(lag)) for _ in selected)
+        result = fit_weekly(text.encode("utf-8"), selected, solve, lags=lags, target_week=True)
     except ValueError as error:
         raise gr.Error(str(error)) from error
     scores = result["metrics"]
@@ -143,7 +154,7 @@ def preview(text, selected):
     terms = [[v if isinstance(v, str) or v is None else round(v, 6) for v in term.values()]
              for term in result["terms"]]
     rows = list(csv.reader(io.StringIO(result["csv"])))
-    if "sunshine" not in rows[0]:
+    if len(rows[0]) == len(HEADER) + 1:
         for row in rows[1:]:
             row.insert(HEADER.index("sunshine"), "")
     return overview, terms, rows[1:]
@@ -162,6 +173,7 @@ with gr.Blocks(analytics_enabled=False, title="BROMO · Dengue & Climate") as la
     )
     sample = gr.Textbox(label="Weekly CSV", lines=6, max_lines=9, value=sample_path.read_text())
     predictors = gr.CheckboxGroup(list(VARIABLES), value=list(VARIABLES), label="Climate predictors")
+    lag = gr.Dropdown(choices=list(range(1, 17)), value=1, label="Weeks before each case week for selected predictors")
     submit = gr.Button("Run regression", variant="primary")
     overview = gr.Markdown()
     terms = gr.Dataframe(headers=["Term", "Estimate", "SE", "p", "Lower 95%", "Upper 95%"],
@@ -169,8 +181,8 @@ with gr.Blocks(analytics_enabled=False, title="BROMO · Dengue & Climate") as la
     gr.Markdown("Classical intervals and p-values assume independent errors with constant variance. "
                 "Seasonality and serial correlation are not modeled. Unavailable statistics are blank.")
     results = gr.Dataframe(headers=[*HEADER, "fitted_cases", "residual"], interactive=False,
-                           label="Weekly results", buttons=["download"])
-    submit.click(preview, [sample, predictors], [overview, terms, results], api_name="climate")
+                           label="Case weeks with lagged inputs for selected predictors", buttons=["download"])
+    submit.click(preview, [sample, predictors, lag], [overview, terms, results], api_name="climate")
 
 
 app = gr.mount_gradio_app(app, landing, path="/", enable_monitoring=False, ssr_mode=False)
