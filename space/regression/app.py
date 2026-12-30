@@ -2,19 +2,20 @@ import csv
 import io
 import math
 import os
+from pathlib import Path
 from statistics import fmean
 
 if os.getenv("SPACE_ID"):
     import spaces
     import torch
 
+import numpy as np
 import gradio as gr
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-MAX_BYTES = 128 * 1024
-MAX_ROWS = 1000
+from climate import HEADER, MAX_BYTES, MAX_ROWS, VARIABLES, fit_weekly
 PUBLIC_SITE = "https://muhfakhruddin.github.io"
 
 
@@ -75,7 +76,7 @@ def fit_csv(payload: bytes, solve=coefficients):
     return {"rows": len(points), "slope": slope, "intercept": intercept, "csv": output.getvalue()}
 
 
-app = FastAPI(title="BROMO Regression Demo", version="1.0.0", docs_url=None, redoc_url=None)
+app = FastAPI(title="BROMO Climate Regression", version="1.0.0", docs_url=None, redoc_url=None)
 origins = [PUBLIC_SITE]
 if os.environ.get("BROMO_LOCAL_PREVIEW") == "1":
     origins.append("http://127.0.0.1:8371")
@@ -85,11 +86,10 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": "simple-linear-regression"}
+    return {"status": "ok", "model": "weekly-climate-regression"}
 
 
-@app.post("/api/v1/regression")
-async def run_regression(request: Request):
+async def read_csv(request: Request):
     origin = request.headers.get("origin")
     if origin is not None and origin not in origins:
         raise HTTPException(403, "This origin is not allowed.")
@@ -100,46 +100,71 @@ async def run_regression(request: Request):
         if len(payload) + len(chunk) > MAX_BYTES:
             raise HTTPException(413, "The file exceeds 128 KiB.")
         payload.extend(chunk)
+    return bytes(payload)
+
+
+@app.post("/api/v1/regression")
+async def run_regression(request: Request):
     try:
-        return fit_csv(bytes(payload))
+        return fit_csv(await read_csv(request))
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 
 
-preview_solver = coefficients
-if os.getenv("SPACE_ID"):
-    @spaces.GPU(duration=10)
-    def gpu_coefficients(points):
-        x, y = torch.tensor(points, dtype=torch.float64, device="cuda").T
-        mx, my = x.mean(), y.mean()
-        centered = x - mx
-        variance = centered.dot(centered)
-        if not variance.item():
-            raise ValueError("The x column needs distinct values with a measurable spread.")
-        return mx.item(), my.item(), (centered.dot(y - my) / variance).item()
-
-    preview_solver = gpu_coefficients
-
-
-def preview(text):
-    data = text.encode("utf-8")
-    if len(data) > MAX_BYTES:
-        raise gr.Error("The file exceeds 128 KiB.")
+@app.post("/api/v1/climate")
+async def run_climate(request: Request, predictors: str = ",".join(VARIABLES)):
     try:
-        return fit_csv(data, preview_solver)
+        return fit_weekly(await read_csv(request), predictors.split(","))
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+solve = np.linalg.pinv
+if os.getenv("SPACE_ID"):
+    @spaces.GPU(duration=15)
+    def solve_gpu(matrix):
+        design = torch.tensor(matrix, dtype=torch.float64, device="cuda")
+        return torch.linalg.pinv(design).cpu().tolist()
+
+    def solve(design):
+        return np.asarray(solve_gpu(design.tolist()))
+
+
+def preview(text, selected):
+    try:
+        result = fit_weekly(text.encode("utf-8"), selected, solve)
     except ValueError as error:
         raise gr.Error(str(error)) from error
+    scores = result["metrics"]
+    overview = (f"**{result['rows']} weeks** · R² {scores['r2']:.3f} · "
+                f"Adjusted R² {scores['adjusted']:.3f} · RMSE {scores['rmse']:.2f} · MAE {scores['mae']:.2f}")
+    terms = [[v if isinstance(v, str) or v is None else round(v, 6) for v in term.values()]
+             for term in result["terms"]]
+    return overview, terms, list(csv.reader(io.StringIO(result["csv"])))[1:]
 
 
-with gr.Blocks(analytics_enabled=False) as landing:
+sample_path = Path(__file__).with_name("climate-sample.csv")
+if not sample_path.exists():
+    sample_path = Path(__file__).resolve().parents[2] / "assets/data/climate-sample.csv"
+
+with gr.Blocks(analytics_enabled=False, title="BROMO · Dengue & Climate") as landing:
     gr.Markdown(
-        "# BROMO Regression Demo\n"
-        "Fit a straight line to synthetic data only. Do not enter personal or unpublished data. "
-        "Use 3 to 1,000 rows with numeric x and y values."
+        "# Dengue & Climate Regression\n"
+        "Explore weekly associations with temperature (°C), rainfall (mm) and humidity (%). "
+        "**Synthetic data only.** This exercise fits historical values and does not forecast cases."
     )
-    sample = gr.Textbox(label="CSV", lines=6, value="x,y\n1,3\n2,5\n3,7\n4,9")
+    sample = gr.Textbox(label="Weekly CSV", lines=6, max_lines=9, value=sample_path.read_text())
+    predictors = gr.CheckboxGroup(list(VARIABLES), value=list(VARIABLES), label="Climate predictors")
     submit = gr.Button("Run regression", variant="primary")
-    submit.click(preview, sample, gr.JSON(label="Regression results"), api_name="regression")
+    overview = gr.Markdown()
+    terms = gr.Dataframe(headers=["Term", "Estimate", "SE", "p", "Lower 95%", "Upper 95%"],
+                         interactive=False, label="Ordinary least squares")
+    gr.Markdown("Classical intervals and p-values assume independent errors with constant variance. "
+                "Seasonality and serial correlation are not modeled. Unavailable statistics are blank.")
+    results = gr.Dataframe(headers=[*HEADER, "fitted_cases", "residual"], interactive=False,
+                           label="Weekly results", buttons=["download"])
+    submit.click(preview, [sample, predictors], [overview, terms, results], api_name="climate")
+
 
 app = gr.mount_gradio_app(app, landing, path="/", enable_monitoring=False, ssr_mode=False)
 

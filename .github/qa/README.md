@@ -20,8 +20,8 @@ links separately.
 The regression check uses an offline response by default. To test the live
 BROMO Space, set `BROMO_TEST_SPACE=1` for the test process. Chrome loads the
 local candidate under the GitHub Pages origin and sends only the fixed
-four-row synthetic CSV to the Space. The check compares the downloaded
-file with the expected fitted values and residuals.
+104-week synthetic CSV to the Space. The check covers chart controls,
+coefficient estimates and both weekly and summary CSV downloads.
 
 ## Releases
 

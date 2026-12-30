@@ -1,37 +1,47 @@
 ---
-title: BROMO Regression Demo
+title: BROMO Climate Regression
 sdk: gradio
 sdk_version: 6.23.1
 python_version: "3.12"
 app_file: app.py
 ---
 
-# BROMO Regression Demo
+# Dengue & Climate Regression
 
-Supply synthetic UTF-8 CSV with the columns `x,y` and 3 to 1,000 rows
-(128 KiB maximum). The demo fits a straight line and returns coefficients,
-fitted values and residuals. Do not submit personal or unpublished data.
+Fit weekly case counts to one or more same-week climate predictors. This public
+demo accepts synthetic data only. Do not submit private or unpublished records.
 
-| Request | Response |
-| --- | --- |
-| `GET /health` | JSON service status |
-| `POST /api/v1/regression` with `Content-Type: text/csv` | JSON with `rows`, `slope`, `intercept` and `csv` |
+Use a comma-separated UTF-8 file, up to 128 KiB and 1,000 consecutive ISO weeks.
+The header is `week,temperature,rainfall,humidity,cases`. Use weekly mean
+temperature (°C), total rainfall (mm), mean relative humidity (%) and integer case
+counts. Only unselected climate columns may be blank. Use decimal points.
+The sample covers 2024-W01 through 2025-W52 and contains no surveillance data.
 
-The [BROMO Space](https://huggingface.co/spaces/azharhf/bromo-regression)
-serves FastAPI and Gradio together. The website posts CSV to FastAPI over
-HTTPS and uses CPU for small inputs. The Gradio form on the Space runs the
-same least-squares fit with PyTorch on [ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
-Local previews use CPU for both paths.
+## Interface
 
-For a local test, install the requirements into a virtual environment. In
-PowerShell, set `$env:BROMO_BIND = '127.0.0.1'` and
-`$env:BROMO_LOCAL_PREVIEW = '1'`, then run `python app.py`. In a separate
-terminal at the BROMO repository root, run
-`python -m http.server 8371 --bind 127.0.0.1`. Open
-[Regression Demo](http://127.0.0.1:8371/products/regression-demo.html).
-The sample yields a slope of 2 and an intercept of 1.
+The Gradio form runs the least-squares fit on ZeroGPU. The website uses the CPU
+endpoint `POST /api/v1/climate?predictors=temperature,rainfall,humidity` with
+`Content-Type: text/csv`. Select a subset by changing the comma-separated list.
+The JSON response includes the weekly series, fitted values, residuals, coefficients,
+classical standard errors, two-sided p-values, 95% confidence intervals and fit
+metrics. The `csv` field holds the weekly download. The original two-column
+`POST /api/v1/regression` and `GET /health` remain available.
 
-To update the Space, deploy only this directory at its root. Check
-`https://azharhf-bromo-regression.hf.space/health` and verify the downloaded
-CSV using the GitHub Pages origin. The API rejects browser uploads from
-unlisted origins. It is public and does not authenticate callers.
+The fit includes an intercept and needs at least two more weeks than predictors.
+Perfect fits omit inferential statistics. Classical inference assumes independent
+normal errors with constant variance. Counts may yield negative fitted values.
+No lag, seasonal adjustment, forecast or causal interpretation is provided.
+
+## Development
+
+Install requirements in a Python 3.12 virtual environment. From the BROMO root,
+serve the website with `python -m http.server 8371 --bind 127.0.0.1`. In another
+PowerShell session set `$env:BROMO_BIND='127.0.0.1'` and
+`$env:BROMO_LOCAL_PREVIEW='1'`, then run `python space/regression/app.py`.
+Open [the local demo](http://127.0.0.1:8371/products/regression-demo.html).
+Local execution uses CPU.
+
+Deploy app.py, climate.py, requirements.txt, README.md and
+`assets/data/climate-sample.csv` at the root of the Gradio Space.
+Check the live endpoint with the optional browser test in the website QA guide.
+The public API checks browser origins but does not authenticate callers.
