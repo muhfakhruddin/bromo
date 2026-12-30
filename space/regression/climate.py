@@ -74,6 +74,13 @@ def parse_weekly(payload, selected):
     return weeks, values, missing, header, selected
 
 
+def target_lags(raw, selected):
+    parts = raw.split(",") if raw else []
+    if len(parts) != len(selected) or any(not re.fullmatch(r"[1-9]|1[0-6]", v) for v in parts):
+        raise ValueError("Choose one lag from 1 to 16 weeks per selected predictor.")
+    return dict(zip(selected, map(int, parts)))
+
+
 def climate_lags(raw, selected):
     if raw is None:
         return dict.fromkeys(selected, 0)
@@ -83,13 +90,16 @@ def climate_lags(raw, selected):
     return dict(zip(selected, map(int, parts)))
 
 
-def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None, horizon=0):
+def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None, horizon=0, target_week=False):
     weeks, rows, missing, header, selected = parse_weekly(payload, selected)
-    lags = climate_lags(lags, selected)
+    lags = target_lags(lags, selected) if target_week else climate_lags(lags, selected)
+    source_weeks, source_rows = weeks, rows
     start = max(lags.values())
     if type(horizon) is not int or not 0 <= horizon <= 12:
         raise ValueError("Choose a forecast horizon from 0 to 12 weeks.")
-    minimum = start + len(selected) + 2 + horizon
+    if target_week and horizon > min(lags.values()):
+        raise ValueError("The horizon exceeds the shortest lag and would require future climate values.")
+    minimum = start + len(selected) + 2 + (0 if target_week else horizon)
     if len(rows) < minimum:
         raise ValueError(f"Provide at least {minimum} weeks or reduce the lag or horizon.")
     weeks = weeks[start:]
@@ -100,13 +110,18 @@ def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None, horizon=0
     y = np.array([row[-1] for row in rows])
     design = np.column_stack((np.ones(n), x))
     beta, inverse, fit, residual = least_squares(design, y, solver)
-    forecast = direct_forecast(weeks[-1], design, y, selected, horizon)
+
     df = n - len(beta)
     sse = residual @ residual
     r2 = 1 - sse / np.sum((y - y.mean()) ** 2)
     se = np.sqrt(np.sum(inverse ** 2, axis=1) * sse / df)
     critical = t.ppf(.975, df)
     exact = np.linalg.norm(residual) <= 1e-12 * np.linalg.norm(y)
+    if target_week:
+        forecast = project_targets(source_weeks, source_rows, lags, horizon, beta, inverse,
+                                   None if exact else critical * np.sqrt(sse / df))
+    else:
+        forecast = direct_forecast(weeks[-1], design, y, selected, horizon)
     terms = []
     for name, estimate, error in zip(("intercept", *selected), beta, se):
         valid = not exact and error > 0
@@ -138,6 +153,29 @@ def least_squares(design, target, solver):
     beta = inverse @ target
     fitted = design @ beta
     return beta, inverse, fitted, target - fitted
+
+
+def project_targets(weeks, rows, lags, horizon, beta, inverse, scale):
+    origin = date.fromisocalendar(int(weeks[-1][:4]), int(weeks[-1][6:]), 1)
+    forecasts = []
+    for h in range(1, horizon + 1):
+        try:
+            year, week, _ = (origin + timedelta(weeks=h)).isocalendar()
+        except OverflowError:
+            raise ValueError("Forecast weeks exceed the supported calendar.") from None
+        # The lag is relative to the target week, even across an ISO year boundary.
+        source = {k: len(rows) - 1 + h - lag for k, lag in lags.items()}
+        x = np.array([1, *[rows[i][VARIABLES.index(k)] for k, i in source.items()]])
+        estimate = float(x @ beta)
+        lower = upper = None
+        if scale is not None:
+            margin = float(scale * np.sqrt(1 + np.sum((x @ inverse) ** 2)))
+            lower, upper = estimate - margin, estimate + margin
+        forecasts.append(dict(week=f"{year:04d}-W{week:02d}", horizon=h, rows=inverse.shape[1],
+                              estimate=estimate, lower=lower, upper=upper,
+                              source_weeks={k: weeks[i] for k, i in source.items()},
+                              coefficients=dict(zip(("intercept", *lags), beta.tolist()))))
+    return forecasts
 
 
 def direct_forecast(origin, design, y, selected, horizon):

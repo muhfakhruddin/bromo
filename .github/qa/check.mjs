@@ -508,41 +508,64 @@ async function checkMap(page, base) {
   await page.locator('.reset-view').click();
 }
 
-async function checkProjections(page, sample, endpoint, download) {
+function climateFixture(input, lags, horizon, selected = 'None') {
   const python = process.env.GITHUB_ACTIONS === 'true'
     ? join(process.env.RUNNER_TEMP, 'climate-qa/bin/python') : 'python';
-  const body = execFileSync(python, ['-B', '-c',
-    "import sys,json,climate; print(json.dumps(climate.fit_weekly(sys.stdin.buffer.read(), None, lags='1,3,0,2', horizon=8)))"],
-    {cwd: join(import.meta.dirname, '../../space/regression'), input: sample, encoding:'utf8'});
+  const code = "import sys,json,climate; fit=climate.fit_weekly(sys.stdin.buffer.read(), " +
+    selected + ", lags='" + lags + "', horizon=" + horizon +
+    ", target_week=True); print(json.dumps(dict(fit, lag_reference='target_week')))";
+  return execFileSync(python, ['-B','-c',code],
+    {cwd:join(import.meta.dirname, '../../space/regression'), input, encoding:'utf8'});
+}
+
+async function checkProjections(page, sample, endpoint, download) {
+  const body = climateFixture(sample, '8,9,10,16', 8);
   const result = JSON.parse(body);
   await page.route(endpoint + '**', route => {
     const request = route.request();
     const params = new URL(request.url()).searchParams;
-    if (params.get('lags') !== '1,3,0,2' || params.get('horizon') !== '8' ||
+    if (params.get('lags') !== '8,9,10,16' || params.get('horizon') !== '8' ||
         params.get('predictors') !== result.predictors.join(',') || request.postData() !== sample) return route.abort();
     return route.fulfill({json:result, headers:{'Access-Control-Allow-Origin':new URL(page.url()).origin}});
   });
+  await page.locator('#dataset-file').setInputFiles({
+    name:'climate.csv', mimeType:'text/csv', buffer:Buffer.from(sample)
+  });
+  await page.waitForFunction(() => document.querySelectorAll('#lag-heat button').length === 64);
+  assert(await page.locator('#lag-heat button').evaluateAll(buttons => buttons.every(btn => {
+    const range = document.createRange();
+    range.selectNodeContents(btn);
+    return range.getClientRects().length === 1 && btn.scrollWidth <= btn.clientWidth;
+  })), 'Each correlation must fit on one line');
+  const matrix = (await download('#lag-export')).trim().split('\n');
+  assert.equal(matrix.length, 65);
+  assert(matrix.slice(1).every(line => Number(line.split(',')[1]) > 0));
+  assert.equal(await page.locator('#lag-temperature').inputValue(), '15');
+  await page.locator('#horizon').selectOption('8');
+  assert(await page.locator('#lag-temperature option[value="7"]').isDisabled());
+  await page.locator('#lag-bars button').first().click();
+  assert(await page.locator('#lag-choice').isDisabled());
+  await page.locator('#lag-heat button[data-key=rainfall][data-lag="9"]').click();
+  await page.locator('#lag-choice').click();
+  assert.equal(await page.locator('#lag-rainfall').inputValue(), '9');
   for (const key of result.predictors) {
     await page.locator('input[value=' + key + ']').check();
     await page.locator('#lag-' + key).selectOption(String(result.lags[key]));
   }
-  await page.locator('#dataset-file').setInputFiles({
-    name:'climate.csv', mimeType:'text/csv', buffer:Buffer.from(sample)
-  });
-  await page.locator('#horizon').selectOption('8');
   await page.locator('#regression-form button[type=submit]').click();
   await page.locator('#projections').waitFor({timeout:8000});
   assert.equal(await page.locator('#projections tbody tr').count(), 8);
   await page.locator('#forecast-step').press('End');
   assert.match(await page.locator('#step-week').innerText(), /2026-W08/);
   await page.locator('#projections tbody button').nth(2).click();
-  assert.match(await page.locator('#step-equation').innerText(), /rainfall\(t − 3\)/);
+  assert.match(await page.locator('#step-equation').innerText(), /rainfall\(t − 9\)/);
   assert.equal(await page.locator('#forecast-step').inputValue(), '3');
   const csv = (await download('#download-forecast')).trim().split('\n');
   assert.equal(csv.length, 9);
   for (const [i, line] of csv.slice(1).entries()) {
     const row = line.split(','), f = result.forecast[i];
     assert.equal(row[1], f.week);
+    assert.equal(row[10], f.source_weeks.temperature);
     assert.deepEqual(row.slice(2, 7).map(Number), [i + 1, f.estimate, f.lower, f.upper, f.rows]);
   }
   const pending = page.waitForEvent('download');
@@ -559,7 +582,7 @@ async function checkProjections(page, sample, endpoint, download) {
 
 async function checkRegression(browser, base) {
   const site = 'https://muhfakhruddin.github.io/bromo/';
-  const endpoint = regressionOrigin + '/api/v1/climate';
+  const endpoint = regressionOrigin + '/api/v2/climate';
   const live = process.env.BROMO_TEST_SPACE === '1';
   const page = await browser.newPage({ serviceWorkers: 'block', acceptDownloads: true });
   const sample = readFileSync(join(import.meta.dirname, '../../assets/data/climate-sample.csv'), 'utf8').replaceAll('\r', '');
@@ -569,6 +592,8 @@ async function checkRegression(browser, base) {
     '2024-W04,,,,4,6', '2024-W05,,,,5,5'
   ];
   const input = live ? sample : fixture.join('\n');
+  const lags = live ? '15,7,7,7' : '1';
+  const fit = JSON.parse(climateFixture(input, lags, 0, live ? 'None' : "['sunshine']"));
   const download = async id => {
     const pending = page.waitForEvent('download');
     await page.locator(id).click();
@@ -584,23 +609,11 @@ async function checkRegression(browser, base) {
         return route.fulfill({ response });
       }
       const expected = live ? 'temperature,rainfall,humidity,sunshine' : 'sunshine';
-      if (url !== endpoint + '?predictors=' + encodeURIComponent(expected) ||
+      if (url !== endpoint + '?predictors=' + encodeURIComponent(expected) + '&lags=' + encodeURIComponent(lags) ||
           request.method() !== 'POST' || request.headers()['content-type'] !== 'text/csv' ||
           request.postData().replaceAll('\r', '') !== input) return route.abort();
       if (live) return route.continue();
-      const series = fixture.slice(1).map(line => {
-        const [week,,,, sunshine, cases] = line.split(',');
-        const fitted = Number(sunshine) * .8 + 1.6;
-        return {week, sunshine:Number(sunshine), cases:Number(cases), fitted, residual:Number(cases) - fitted};
-      });
-      const csv = fixture.map((line, i) => line + ',' + (i === 0 ? 'fitted_cases,residual' :
-        [series[i - 1].fitted, series[i - 1].residual].join(','))).join('\n');
-      return route.fulfill({
-        headers: { 'Access-Control-Allow-Origin': new URL(site).origin },
-        json: { rows:5, missing:15, predictors:['sunshine'], series, csv,
-          metrics:{ r2:.64, adjusted:.52, rmse:Math.sqrt(.72), mae:.8 },
-          terms:[{term:'intercept', estimate:1.6}, {term:'sunshine', estimate:.8}] }
-      });
+      return route.fulfill({headers:{'Access-Control-Allow-Origin':new URL(site).origin}, json:fit});
     });
     await page.goto(site + 'products/dengue/temporal.html');
     await page.locator('a[href="../regression-demo.html"]').click();
@@ -610,26 +623,23 @@ async function checkRegression(browser, base) {
     await page.locator('[value=upload]').check();
     const sunshine = page.locator('input[value=sunshine]');
     await page.locator('#dataset-file').setInputFiles({
-      name: 'legacy.csv', mimeType: 'text/csv', buffer: Buffer.from('week,temperature,rainfall,humidity,cases\n')
+      name: 'legacy.csv', mimeType: 'text/csv', buffer: Buffer.from(
+        sample.trim().split('\n').map(line => line.split(',').filter((_, i) => i !== 4).join(',')).join('\n'))
     });
-    await page.waitForFunction(() => document.querySelector('input[value=sunshine]').disabled);
+    await page.waitForFunction(() => document.querySelectorAll('#lag-heat button').length === 48);
+    assert(await sunshine.isDisabled());
     assert(!await sunshine.isChecked());
     assert(await page.locator('#lag-sunshine').isDisabled());
-    assert.equal(await page.locator('#lag-rainfall option').count(), 13);
-    if (!live) {
-      await page.locator('[value=temperature]').uncheck();
-      await page.locator('[value=rainfall]').uncheck();
-      await page.locator('[value=humidity]').uncheck();
-    }
     await page.locator('#dataset-file').setInputFiles({
       name: 'sample.csv', mimeType: 'text/csv', buffer: Buffer.from(input)
     });
+    await page.waitForFunction(() => !document.querySelector('input[value=sunshine]').disabled);
     const response = page.waitForResponse(r => r.url().startsWith(endpoint));
     await page.locator('#regression-form button[type="submit"]').click();
     assert.equal((await response).status(), 200);
     await page.locator('#regression-results').waitFor();
-    const rows = live ? 104 : 5;
-    assert.equal(await page.locator('.demo-metrics dd').first().textContent(), live ? '0.623' : '0.640');
+    const rows = live ? 89 : 4;
+    assert.equal(await page.locator('.demo-metrics dd').first().textContent(), fit.metrics.r2.toFixed(3));
     assert.equal(await page.locator('#chart polyline').count(), 2);
     await page.locator('[data-view=scatter]').click();
     await page.locator('#scatter-variable').selectOption('sunshine');
@@ -640,7 +650,7 @@ async function checkRegression(browser, base) {
     assert.match(await page.locator('#point-info').innerText(), live ? /2025-W52/ : /2024-W05/);
     const csv = (await download('#download-results')).trim().split('\n');
     assert.equal(csv.length, rows + 1);
-    assert.equal(csv[0], 'week,temperature,rainfall,humidity,sunshine,cases,fitted_cases,residual');
+    assert.equal(csv[0], fit.csv.split('\r\n')[0]);
     for (const line of csv.slice(1)) {
       const [,,,, sunshineHours, actual, fitted, residual] = line.split(',').map(Number);
       assert(sunshineHours >= 0 && sunshineHours <= 24);
@@ -649,9 +659,10 @@ async function checkRegression(browser, base) {
     const stats = (await download('#download-model')).trim().split('\n');
     assert.equal(stats.length, live ? 6 : 3);
     assert.equal(stats.at(-1).split(',')[0], 'sunshine');
-    assert(Math.abs(Number(stats.at(-1).split(',')[1]) - (live ? -.0678090128 : .8)) < 1e-8);
-    assert.match(await page.locator('#equation').innerText(), /sunshine\(t\)/);
-    await page.locator('#lag-sunshine').selectOption('2');
+    assert(Math.abs(Number(stats.at(-1).split(',')[1]) - fit.terms.at(-1).estimate) < 1e-8);
+    assert.match(await page.locator('#equation').innerText(), /sunshine\(t − (1|7)\)/);
+    await page.locator('#lag-sunshine').selectOption(live ? '2' : '1');
+    await page.locator('#lag-sunshine').dispatchEvent('change');
     assert(await page.locator('#statistics').isHidden());
     await sunshine.uncheck();
     assert(await page.locator('#regression-results').isHidden());

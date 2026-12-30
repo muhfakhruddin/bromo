@@ -22,39 +22,39 @@ The sample covers 2024-W01 through 2025-W52 and contains no surveillance data.
 
 ## Interface
 
-The Gradio form runs the least-squares fit on ZeroGPU. The website uses the CPU
-endpoint `POST /api/v1/climate?predictors=temperature,rainfall,humidity,sunshine` with
-`Content-Type: text/csv`. Select a subset by changing the comma-separated list.
-The JSON response includes the weekly series, fitted values, residuals, coefficients,
-classical standard errors, two-sided p-values, 95% confidence intervals and fit
-metrics. The `csv` field holds the weekly download. The original two-column
-`POST /api/v1/regression` and `GET /health` remain available.
+The Gradio preview fits a shared lag for the selected predictors on ZeroGPU.
+The [website](https://muhfakhruddin.github.io/bromo/products/regression-demo.html)
+screens individual lags in the browser and sends the CSV to the CPU endpoint
+only when the model is run.
 
-The fit includes an intercept and needs at least two more weeks than predictors.
-Perfect fits omit inferential statistics. Classical inference assumes independent
-normal errors with constant variance. Counts may yield negative fitted values.
-The website accepts optional lags in predictor order, for example
-`?predictors=temperature,rainfall&lags=0,2`. Each integer from 0 to 12
-counts weeks back from t. The fit skips the first max(lags) rows. The
-scatter plot and weekly CSV use aligned values. Shifted CSV columns carry
-a suffix such as rainfall_lag_2w. Unselected columns retain the original
-values at t. Omitting lags preserves the same-week fit used by Gradio.
-## Direct weekly projections
+For example, send a CSV with `Content-Type: text/csv` to
+`POST /api/v2/climate?predictors=temperature,rainfall&lags=6,4&horizon=4`.
+Specify one lag per predictor in the same order, from 1 to 16 weeks.
+Omit the horizon for a historical fit only.
 
-Append `&horizon=4` to request weeks 1 through 4. The default is zero
-(historical fit only). The maximum horizon is 12. Each step h fits a
-separate least-squares regression of cases at t+h on climate at t−lag.
-For N weeks and longest lag L, the training set has N−L−h pairs. It must
-contain at least two more pairs than predictors. Each projection uses
-climate at the final observed week minus each selected lag. No future
-climate observations or predicted counts enter the inputs.
+## Lag analysis and projections
 
-Each forecast item contains the target ISO week, horizon, training row count,
-estimate, coefficients and pointwise 95% prediction limits (null for exact
-fits). The classical intervals assume independent Gaussian errors of constant
-variance. The demo does not adjust for seasonality or serial dependence.
-Historical fit scores are in-sample. Forecast accuracy has not been evaluated.
-The Gradio preview remains a same-week fit.
+For case week t and lag k, the matching climate week is t−k. The website
+compares Spearman correlations on common target weeks within the chosen
+calibration period. Equal observations share average ranks. The highest
+eligible absolute correlation is suggested, with ties going to the shorter
+lag. This exploratory screen does not measure forecast accuracy.
+
+The regression uses the full history after dropping the first max(lags)
+weeks and needs at least two more pairs than predictors. It includes an
+intercept. Weekly CSV columns such as rainfall_lag_4w contain aligned inputs.
+Unselected columns retain their values at t.
+
+For h weeks after the last observation T, the fitted model uses climate
+at T+h−k for each predictor. The horizon cannot exceed the shortest lag
+or 12 weeks. Each projection includes source weeks, target week, coefficients,
+training pair count, estimate and pointwise 95% prediction limits.
+Classical inference assumes independent Gaussian errors of constant variance.
+Exact fits omit inferential statistics. Estimates and limits can be negative.
+Seasonality and serial dependence are not modeled. Fit scores are in-sample.
+
+Older clients can still use `/api/v1/climate` with its original forecast-origin
+convention. The two-column endpoint and health check are unchanged.
 
 ## Development
 

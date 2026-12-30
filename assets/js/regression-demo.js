@@ -10,9 +10,8 @@
   const variable = $('scatter-variable');
   const names = { temperature: 'Temperature (°C)', rainfall: 'Rainfall (mm)', humidity: 'Humidity (%)',
     sunshine: 'Sunshine (h/day)', intercept: 'Intercept' };
-  const sunshine = form.querySelector('input[value="sunshine"]');
   const sunshineHelp = $('sunshine-help').textContent;
-  let legacyFile = false, includeSunshine = sunshine.checked, readingHeader = false;
+  let uploaded, fileError = '', readingHeader = false;
   const metrics = { r2: 'R²', adjusted: 'Adjusted R²', rmse: 'RMSE', mae: 'MAE' };
   const labels = { trend: 'Weekly dengue cases', scatter: 'Climate and cases', residual: 'Weekly residuals' };
   const red = '#a61919', teal = '#116663';
@@ -29,7 +28,7 @@
     const select = document.createElement('select');
     select.id = 'lag-' + box.value;
     select.setAttribute('aria-label', names[box.value] + ' lag in weeks');
-    for (let i = 0; i <= 12; i++) select.add(new Option(i + (i === 1 ? ' week' : ' weeks'), i));
+
     const row = document.createElement('div');
     row.className = 'predictor-row';
     box.parentElement.before(row);
@@ -41,7 +40,178 @@
     for (const [box, select] of lagControls) select.disabled = !box.checked || box.disabled;
   }
 
-  const lagLabel = key => result?.lags?.[key] ? '(t − ' + result.lags[key] + ')' : '(t)';
+  const lagLabel = key => '(t − ' + result.lags[key] + ')';
+
+  const {labels: climateNames} = climateLags;
+  const cutoff = $('calibration-end'), maximum = $('max-lag');
+  let dataset, analysis, activeKey, activeLag;
+  const minLag = () => Math.max(1, Number(horizon.value));
+  const duration = n => n + (n === 1 ? ' week' : ' weeks');
+  const signed = r => r == null ? '—' : (r > 0 ? '+' : '') + r.toFixed(3).replace('-', '−');
+
+  function setDataset(data) {
+    dataset = data;
+    analysis = null;
+    $('lag-study').hidden = !data;
+    cutoff.replaceChildren();
+    horizon.value = '0';
+    $('horizon-help').textContent = 'Choose a horizon before reviewing climate lags.';
+    maximum.value = '16';
+    for (const [box, select] of lagControls) {
+      box.disabled = !data?.keys.includes(box.value);
+      box.checked = !box.disabled;
+      select.replaceChildren();
+    }
+    if (!data) return;
+    $('sunshine-help').textContent = data.keys.includes('sunshine') ? sunshineHelp : 'Sunshine unavailable in this CSV.';
+    for (let i = 4; i <= data.rows.length; i++) cutoff.add(new Option(data.rows[i-1].week, i));
+    const length = data.rows.length;
+    cutoff.value = Math.min(length, Math.max(20, Math.floor(length * .7)));
+    activeKey = data.keys.includes('rainfall') ? 'rainfall' : data.keys[0];
+    updateAnalysis();
+  }
+
+  function updateAnalysis() {
+    if (!dataset) return;
+    const end = Number(cutoff.value);
+    const limit = Math.min(Number(maximum.value), end - 3);
+    for (const option of horizon.options) option.disabled = Number(option.value) > limit;
+    if (Number(horizon.value) > limit) horizon.value = '0';
+    const first = minLag();
+    analysis = climateLags.analyze(dataset, limit, end, first);
+    const {peaks, scores} = analysis;
+    for (const [box, select] of lagControls) {
+      const key = box.value;
+      select.replaceChildren();
+      if (!scores[key]) continue;
+      for (const {lag, rho} of scores[key]) {
+        const option = new Option(duration(lag), lag);
+        option.disabled = lag < first || rho === null;
+        select.add(option);
+      }
+      box.disabled = !peaks[key];
+      if (!peaks[key]) box.checked = false;
+      select.value = peaks[key]?.lag ?? '';
+    }
+    $('horizon-help').textContent = 'Eligible lags ' + first + '–' + limit +
+      ' weeks. Changing the horizon or calibration resets lag choices to the highest eligible |ρ|.';
+    $('pair-count').textContent = (end - limit) + ' matched weeks · ' +
+      dataset.rows[limit].week + ' – ' + dataset.rows[end-1].week;
+    $('lag-tabs').replaceChildren();
+    $('lag-heat').replaceChildren();
+    const header = $('lag-heat').createTHead().insertRow();
+    for (const title of ['Weeks', ...scores[activeKey].map(d => d.lag)]) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = title;
+      header.append(th);
+    }
+    const body = $('lag-heat').createTBody();
+    for (const key of dataset.keys) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.textContent = climateNames[key];
+      tab.dataset.key = key;
+      tab.onclick = () => inspectLag(key, Number($('lag-' + key).value) || first);
+      $('lag-tabs').append(tab);
+      const row = body.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = climateNames[key];
+      row.append(title);
+      for (const {lag, rho} of scores[key]) {
+        const cell = row.insertCell();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tone-' + (rho < 0 ? 'negative' : 'positive') + '-' + Math.round(Math.abs(rho) * 4);
+        btn.textContent = signed(rho);
+        btn.dataset.key = key;
+        btn.dataset.lag = lag;
+        btn.setAttribute('aria-label', climateNames[key] + ', lag ' + lag + ', rho ' + signed(rho));
+        btn.onclick = () => inspectLag(key, lag);
+        cell.append(btn);
+      }
+    }
+    inspectLag(activeKey, peaks[activeKey]?.lag ?? first);
+  }
+
+  function inspectLag(key, lag) {
+    activeKey = key;
+    activeLag = lag;
+    const {scores, peaks, end} = analysis;
+    const peak = peaks[key], rho = scores[key][lag-1].rho;
+    const label = climateNames[key];
+    $('lag-title').textContent = label + ' and cases';
+    $('lag-peak').textContent = peak ? 'Highest eligible |ρ| · ' + duration(peak.lag) : 'No eligible lag';
+    $('lag-peak').disabled = !peak;
+    $('lag-peak').onclick = () => inspectLag(key, peak.lag);
+    $('lag-detail').textContent = 'Lag ' + lag + '   ·   ρ = ' + signed(rho);
+    $('week-pair').textContent = label + ' ' + dataset.rows[end-1-lag].week + ' → cases ' + dataset.rows[end-1].week;
+    $('lag-choice').textContent = rho === null ? 'No variation' : lag < minLag() ? 'Needs future climate' : 'Use ' + duration(lag);
+    $('lag-choice').disabled = rho === null || lag < minLag();
+    for (const b of document.querySelectorAll('#lag-tabs button, #lag-heat button')) {
+      b.setAttribute('aria-pressed', b.dataset.key === key && (!b.dataset.lag || Number(b.dataset.lag) === lag));
+    }
+    const plot = $('lag-bars');
+    const refocus = plot.contains(document.activeElement);
+    plot.replaceChildren();
+    for (const {lag: k, rho: r} of scores[key]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = label + ' · lag ' + k + ' · ρ ' + signed(r);
+      b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-pressed', k === lag);
+      if (k < minLag()) b.className = 'past-limit';
+      const bar = svg(b, 'svg', {viewBox:'0 0 20 210', preserveAspectRatio:'none', 'aria-hidden':true});
+      const color = r < 0 ? red : teal;
+      if (r != null) {
+        svg(bar, 'line', {x1:10, x2:10, y1:105, y2:105-r*95, stroke:color, 'stroke-width':2, 'vector-effect':'non-scaling-stroke'});
+        svg(bar, 'circle', {cx:10, cy:105-r*95, r:3, fill:color});
+      }
+      b.append(String(k));
+      b.onclick = () => inspectLag(key, k);
+      b.onkeydown = e => {
+        if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        inspectLag(key, Math.min(analysis.limit, Math.max(1, k + (e.key === 'ArrowRight' ? 1 : -1))));
+      };
+      plot.append(b);
+    }
+    const point = plot.children[lag-1];
+    if (refocus) point.focus({preventScroll:true});
+    revealPoint();
+  }
+
+  function revealPoint() {
+    const plot = $('lag-bars');
+    const point = plot.children[activeLag-1];
+    if (!point || !plot.clientWidth) return;
+    const offset = point.getBoundingClientRect().left - plot.getBoundingClientRect().left;
+    if (offset < 0 || offset + point.offsetWidth > plot.clientWidth) {
+      plot.scrollLeft += offset - (plot.clientWidth - point.offsetWidth) / 2;
+    }
+  }
+
+  new ResizeObserver(revealPoint).observe($('lag-bars'));
+
+  $('lag-choice').onclick = () => {
+    form.querySelector('input[value="' + activeKey + '"]').checked = true;
+    $('lag-' + activeKey).value = activeLag;
+    reset();
+    $('lag-choice').textContent = 'Applied · ' + duration(activeLag);
+  };
+  $('lag-export').onclick = () => {
+    const {scores, peaks, limit, end} = analysis;
+    const rows = [['variable','lag_weeks','spearman_rho','n_pairs','first_target','last_target','horizon','eligible','candidate','selected']];
+    for (const key of dataset.keys) {
+      for (const {lag, rho} of scores[key]) {
+        rows.push([key,lag,rho,end-limit,dataset.rows[limit].week,dataset.rows[end-1].week,horizon.value,
+          lag >= minLag() && rho !== null,peaks[key]?.lag === lag,selected().includes(key) && Number($('lag-' + key).value) === lag]);
+      }
+    }
+    download('climate-lags.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
+  };
+  for (const control of [maximum, cutoff]) control.onchange = () => { updateAnalysis(); reset(); };
 
   function svg(parent, tag, attrs, text) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -246,9 +416,10 @@
     step.setAttribute('aria-valuetext', [$('step-week').textContent, number(row.estimate) + ' cases',
       $('step-interval').textContent].join(', '));
     const beta = row.coefficients;
-    $('step-equation').textContent = 'Projected cases(t + ' + h + ') = ' + number(beta.intercept) +
+    $('step-equation').textContent = 'Projected cases(t) = ' + number(beta.intercept) +
       result.predictors.map(k => (beta[k] < 0 ? ' − ' : ' + ') + number(Math.abs(beta[k])) + ' × ' + k + lagLabel(k)).join('');
-    $('step-info').textContent = 't = ' + series.at(-1).week + ' · ' + row.rows + ' training pairs';
+    $('step-info').textContent = 't = ' + row.week + ' · ' + row.rows + ' training pairs. Climate weeks: ' +
+      result.predictors.map(key => climateNames[key] + ' ' + row.source_weeks[key]).join(' · ');
     for (const tr of document.querySelectorAll('#projections tbody tr')) {
       const active = tr.rowIndex === h;
       tr.classList.toggle('is-current', active);
@@ -272,10 +443,10 @@
   $('download-forecast').onclick = () => {
     const keys = result.predictors;
     const rows = [['origin_week','target_week','horizon_weeks','projected_cases','lower_95','upper_95',
-      'training_pairs','intercept', ...keys.flatMap(k => [k + '_lag_weeks', k + '_coefficient'])]];
+      'training_pairs','intercept', ...keys.flatMap(k => [k + '_lag_weeks', k + '_coefficient', k + '_source_week'])]];
     for (const f of result.forecast) {
       rows.push([series.at(-1).week, f.week, f.horizon, f.estimate, f.lower, f.upper, f.rows,
-        f.coefficients.intercept, ...keys.flatMap(k => [result.lags[k], f.coefficients[k]])]);
+        f.coefficients.intercept, ...keys.flatMap(k => [result.lags[k], f.coefficients[k], f.source_weeks[k]])]);
     }
     download('weekly-forecast.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
   };
@@ -360,23 +531,21 @@
     $('see-projections').hidden = $('projections').hidden = true;
     $('export-status').textContent = '';
     view = 'trend';
-    const legacy = upload() && legacyFile;
-    sunshine.disabled = legacy;
-    sunshine.checked = !legacy && includeSunshine;
     syncLags();
-    $('sunshine-help').textContent = legacy ? 'Unavailable in this five-column CSV.' : sunshineHelp;
     const count = selected().length;
-    const pending = upload() ? !file.files.length : !sample;
+    const pending = !dataset;
     $('upload-area').hidden = !upload();
     $('data-type').textContent = upload() ? 'Uploaded dataset' : 'Synthetic sample';
     $('views').hidden = $('statistics').hidden = $('regression-results').hidden = true;
     series = upload() ? [] : sample?.series ?? [];
     $('summary').textContent = series.length ? summary() : upload() ? 'Run the model to view your weekly series.' : 'Loading sample…';
     $('plot-help').textContent = series.length ? 'Move across the chart or use the slider to inspect a week. Run the model to compare observed and fitted values.' : '';
-    status.textContent = !count ? 'Select a climate predictor.' : pending && upload() ? 'Choose a CSV to continue.' : '';
+    status.textContent = pending ? (upload() ? fileError || 'Choose a CSV to continue.' : '') :
+      !count ? 'Select an available predictor with varying ranks.' : '';
     $('model-type').textContent = count ? (count === 1 ? 'Simple' : 'Multiple') + ' linear regression' : '';
     slider.value = 0;
     run.disabled = pending || !count || readingHeader;
+    horizon.disabled = pending;
     draw();
   }
 
@@ -414,42 +583,54 @@
   $('download-model').onclick = () => {
     const keys = Object.keys(metrics);
     const rows = [['term','estimate','standard_error','p_value','lower_95','upper_95','weeks',...keys,'lag_weeks'],
-      ...result.terms.map(t => [t.term,t.estimate,t.se,t.p,t.lower,t.upper,result.rows,...keys.map(k => result.metrics[k]),result.lags?.[t.term] ?? (t.term === 'intercept' ? '' : 0)])];
+      ...result.terms.map(t => [t.term,t.estimate,t.se,t.p,t.lower,t.upper,result.rows,...keys.map(k => result.metrics[k]),result.lags[t.term] ?? ''])];
     download('model-summary.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
   };
   form.addEventListener('change', async event => {
-    if (event.target === sunshine) includeSunshine = sunshine.checked;
+    if (event.target.name === 'source') setDataset(upload() ? uploaded : sample?.parsed);
+    if (event.target === horizon) updateAnalysis();
+    if (event.target.id.startsWith('lag-')) inspectLag(event.target.id.slice(4), Number(event.target.value));
     if (event.target === file) {
       const current = file.files[0];
-      legacyFile = false;
+      uploaded = null;
+      fileError = '';
+      setDataset(null);
       readingHeader = !!current;
       reset();
       if (!current) return;
-      const text = await current.slice(0, 512).text().catch(() => '');
-      if (file.files[0] !== current) return;
-      const header = text.split(/\r?\n/, 1)[0].split(',').map(column => column.trim().toLowerCase());
-      legacyFile = header.join(',') === 'week,temperature,rainfall,humidity,cases';
+      try {
+        if (!current.size || current.size > 131072) throw Error('Choose a nonempty CSV no larger than 128 KiB.');
+        const text = await current.text();
+        if (file.files[0] !== current) return;
+        uploaded = climateLags.parse(text);
+      } catch (error) {
+        if (file.files[0] !== current) return;
+        fileError = error.message;
+      }
       readingHeader = false;
+      if (upload()) setDataset(uploaded);
     }
     reset();
   });
   form.onsubmit = async event => {
     event.preventDefault();
-    if (run.disabled) return;
+    if (run.disabled || !dataset) return;
     reset();
     const body = upload() ? file.files[0] : sample.blob;
     if (!body.size || body.size > 131072) {
       status.textContent = 'Choose a nonempty CSV no larger than 128 KiB.';
       return;
     }
-    const url = new URL('/api/v1/climate', api);
+    const url = new URL('/api/v2/climate', api);
     const predictors = selected();
     url.searchParams.set('predictors', predictors.join(','));
     const lags = predictors.map(key => Number($('lag-' + key).value));
     const steps = Number(horizon.value);
     if (steps) url.searchParams.set('horizon', steps);
-    if (lags.some(Boolean)) url.searchParams.set('lags', lags.join(','));
-    for (const el of form.elements) el.disabled = true;
+    url.searchParams.set('lags', lags.join(','));
+    const enabled = [...form.elements].filter(el => !el.disabled);
+    $('lag-study').disabled = true;
+    for (const el of enabled) el.disabled = true;
     status.textContent = 'Fitting the model…';
     try {
       const response = await fetch(url, {method:'POST', headers:{'Content-Type':'text/csv'}, body,
@@ -459,13 +640,13 @@
         status.textContent = typeof data.detail === 'string' ? data.detail : 'Check the CSV and try again.';
         return;
       }
-      if (data.rows !== data.series.length || !data.csv || !data.terms || !data.metrics) throw Error();
+      if (data.lag_reference !== 'target_week' || data.rows !== data.series.length || !data.csv || !data.terms || !data.metrics) throw Error();
       if (predictors.some((key, i) => (data.lags?.[key] ?? 0) !== lags[i])) {
         status.textContent = 'The server did not apply these lags. Try again later.';
         return;
       }
       if ((data.forecast?.length ?? 0) !== steps || data.forecast?.some((row, i) =>
-          row.horizon !== i + 1 || !Number.isFinite(row.estimate) || !row.coefficients)) {
+          row.horizon !== i + 1 || !Number.isFinite(row.estimate) || !row.coefficients || !row.source_weeks)) {
         status.textContent = 'The server did not return the requested forecast. Try again later.';
         return;
       }
@@ -474,8 +655,8 @@
     } catch {
       status.textContent = 'The demo server is unavailable. Please try again.';
     } finally {
-      for (const el of form.elements) el.disabled = false;
-      sunshine.disabled = upload() && legacyFile;
+      for (const el of enabled) el.disabled = false;
+      $('lag-study').disabled = false;
       syncLags();
     }
   };
@@ -483,12 +664,12 @@
   fetch($('download-sample').href).then(async response => {
     if (!response.ok) throw Error();
     const blob = await response.blob();
-    const rows = (await blob.text()).trim().split(/\r?\n/).slice(1);
-    sample = {blob, series:rows.map(row => {
-      const cells = row.split(',');
-      return {week:cells[0], cases:Number(cells.at(-1))};
-    })};
-    if (!upload()) reset();
+    const parsed = climateLags.parse(await blob.text());
+    sample = {blob, parsed, series:parsed.rows};
+    if (!upload()) {
+      setDataset(parsed);
+      reset();
+    }
   }).catch(() => {
     if (!upload()) $('summary').textContent = 'Sample unavailable. Upload a synthetic CSV instead.';
   });

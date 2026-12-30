@@ -45,6 +45,32 @@ class WeeklyRegression(unittest.TestCase):
         self.assertEqual(fit_weekly(SAMPLE, ["humidity"], lags="12")["rows"], 92)
 
 
+class TargetForecast(unittest.TestCase):
+    def test_target_dates_and_inputs(self):
+        fit = fit_weekly(SAMPLE, ["rainfall", "temperature"], lags="3,16", horizon=3, target_week=True)
+        self.assertEqual(fit["rows"], 88)
+        x = np.array([[1, float(DATA[i-3]["rainfall"]), float(DATA[i-16]["temperature"])]
+                      for i in range(16, len(DATA))])
+        y = np.array([int(r["cases"]) for r in DATA[16:]])
+        beta = np.linalg.lstsq(x, y, rcond=None)[0]
+        for h, row in enumerate(fit["forecast"], 1):
+            self.assertEqual(row["week"], f"2026-W0{h}")
+            self.assertEqual(row["source_weeks"], {"rainfall": DATA[h-4]["week"],
+                                                   "temperature": DATA[h-17]["week"]})
+            new = np.array([1, float(DATA[h-4]["rainfall"]), float(DATA[h-17]["temperature"])])
+            self.assertAlmostEqual(row["estimate"], new @ beta)
+            self.assertEqual(row["rows"], 88)
+            self.assertLess(row["lower"], row["estimate"])
+            self.assertGreater(row["upper"], row["estimate"])
+
+    def test_no_future_climate(self):
+        for raw in [None, "0", "17", "1,2", "-1"]:
+            with self.assertRaises(ValueError):
+                fit_weekly(SAMPLE, ["humidity"], lags=raw, target_week=True)
+        with self.assertRaisesRegex(ValueError, "future climate"):
+            fit_weekly(SAMPLE, ["rainfall", "humidity"], lags="8,3", horizon=4, target_week=True)
+
+
 class DirectForecast(unittest.TestCase):
     def test_horizon_alignment(self):
         output = fit_weekly(SAMPLE, ["rainfall", "humidity"], lags="3,0", horizon=12)
