@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -507,6 +508,55 @@ async function checkMap(page, base) {
   await page.locator('.reset-view').click();
 }
 
+async function checkProjections(page, sample, endpoint, download) {
+  const python = process.env.GITHUB_ACTIONS === 'true'
+    ? join(process.env.RUNNER_TEMP, 'climate-qa/bin/python') : 'python';
+  const body = execFileSync(python, ['-B', '-c',
+    "import sys,json,climate; print(json.dumps(climate.fit_weekly(sys.stdin.buffer.read(), None, lags='1,3,0,2', horizon=8)))"],
+    {cwd: join(import.meta.dirname, '../../space/regression'), input: sample, encoding:'utf8'});
+  const result = JSON.parse(body);
+  await page.route(endpoint + '**', route => {
+    const request = route.request();
+    const params = new URL(request.url()).searchParams;
+    if (params.get('lags') !== '1,3,0,2' || params.get('horizon') !== '8' ||
+        params.get('predictors') !== result.predictors.join(',') || request.postData() !== sample) return route.abort();
+    return route.fulfill({json:result, headers:{'Access-Control-Allow-Origin':new URL(page.url()).origin}});
+  });
+  for (const key of result.predictors) {
+    await page.locator('input[value=' + key + ']').check();
+    await page.locator('#lag-' + key).selectOption(String(result.lags[key]));
+  }
+  await page.locator('#dataset-file').setInputFiles({
+    name:'climate.csv', mimeType:'text/csv', buffer:Buffer.from(sample)
+  });
+  await page.locator('#horizon').selectOption('8');
+  await page.locator('#regression-form button[type=submit]').click();
+  await page.locator('#projections').waitFor({timeout:8000});
+  assert.equal(await page.locator('#projections tbody tr').count(), 8);
+  await page.locator('#forecast-step').press('End');
+  assert.match(await page.locator('#step-week').innerText(), /2026-W08/);
+  await page.locator('#projections tbody button').nth(2).click();
+  assert.match(await page.locator('#step-equation').innerText(), /rainfall\(t − 3\)/);
+  assert.equal(await page.locator('#forecast-step').inputValue(), '3');
+  const csv = (await download('#download-forecast')).trim().split('\n');
+  assert.equal(csv.length, 9);
+  for (const [i, line] of csv.slice(1).entries()) {
+    const row = line.split(','), f = result.forecast[i];
+    assert.equal(row[1], f.week);
+    assert.deepEqual(row.slice(2, 7).map(Number), [i + 1, f.estimate, f.lower, f.upper, f.rows]);
+  }
+  const pending = page.waitForEvent('download');
+  await page.locator('#download-chart').click();
+  const png = readFileSync(await (await pending).path());
+  assert.equal(png.readUInt32BE(16), 2160);
+  assert.equal(png.readUInt32BE(20), 1040);
+  await page.setViewportSize({width:320, height:720});
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#horizon').selectOption('0');
+  assert(await page.locator('#projections').isHidden());
+  assert(await page.locator('#see-projections').isHidden());
+}
+
 async function checkRegression(browser, base) {
   const site = 'https://muhfakhruddin.github.io/bromo/';
   const endpoint = regressionOrigin + '/api/v1/climate';
@@ -605,6 +655,7 @@ async function checkRegression(browser, base) {
     assert(await page.locator('#statistics').isHidden());
     await sunshine.uncheck();
     assert(await page.locator('#regression-results').isHidden());
+    if (!live) await checkProjections(page, sample, endpoint, download);
   } finally {
     await page.context().close();
   }

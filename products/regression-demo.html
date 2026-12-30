@@ -15,12 +15,12 @@
   <link rel="icon" type="image/x-icon" href="../assets/images/fav.ico">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
-  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=4">
+  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=5">
   <script defer src="../assets/js/navigation.js"></script>
   <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../assets/js/motion.js"></script>
   <script defer src="../assets/js/footer.js"></script>
-  <script defer src="../assets/js/regression-demo.js?v=4"></script>
+  <script defer src="../assets/js/regression-demo.js?v=5"></script>
 </head>
 <body>
 
@@ -177,14 +177,40 @@
         <div id="regression-results" hidden>
           <p class="climate-label">Historical fit</p>
           <dl class="demo-metrics"></dl>
+          <a id="see-projections" href="#projections" hidden>View weekly projections ↓</a>
           <button type="button" class="download" id="download-results">Download weekly results ↓</button>
         </div>
       </section>
     </div>
     <section id="projections" aria-labelledby="forecast-title" hidden>
       <p class="climate-label">Direct forecasts</p>
-      <h2 id="forecast-title">Weekly projections</h2>
-      <p id="forecast-period"></p>
+      <h2 id="forecast-title" tabindex="-1">Weekly projections</h2>
+      <div class="forecast-toolbar">
+        <p id="forecast-period"></p>
+        <div>
+          <button type="button" class="download" id="download-forecast">Forecast CSV ↓</button>
+          <button type="button" class="download" id="download-chart">Chart PNG ↓</button>
+        </div>
+      </div>
+      <div class="forecast-layout">
+        <figure>
+          <figcaption class="forecast-legend">
+            <span>Observed</span><span>Fitted</span><span>Projected</span><span>95% prediction interval</span>
+          </figcaption>
+          <canvas id="forecast-plot" role="img" aria-label="Recent weekly cases and projections. Values are listed in the table below."></canvas>
+          <label for="forecast-step">Inspect a forecast week</label>
+          <input id="forecast-step" type="range" min="1" max="12" value="1">
+        </figure>
+        <div class="forecast-detail">
+          <p class="climate-label" id="step-week"></p>
+          <p><strong id="step-estimate"></strong> cases</p>
+          <p id="step-interval"></p>
+          <p id="step-equation"></p>
+          <p id="step-info"></p>
+        </div>
+      </div>
+      <p class="demo-note" id="forecast-guide"></p>
+      <p role="status" id="export-status"></p>
       <div class="coefficients">
         <table>
           <thead><tr><th>Target week</th><th>Weeks ahead</th><th>Projected cases</th><th>95% prediction interval</th></tr></thead>

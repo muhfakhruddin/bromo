@@ -141,8 +141,155 @@
     });
   }
 
+  const projection = $('forecast-plot');
+  const step = $('forecast-step');
+  const blue = '#214985';
+  let forecastX = [];
+
+  function paintProjection(canvas, exporting = false) {
+    const future = result?.forecast;
+    if (!future?.length) return;
+    const history = series.slice(-16);
+    const rows = history.concat(future);
+    const cut = history.length - 1;
+    const w = exporting ? 1080 : canvas.clientWidth;
+    if (!w) return;
+    const h = exporting ? 520 : 268;
+    const scale = exporting ? 2 : Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    const ink = '#242126', muted = '#5a5556', band = '#c7daf6';
+    const left = w < 400 ? 44 : 64, right = w - 12;
+    const top = exporting ? 110 : 24, bottom = h - (exporting ? 68 : 32);
+    const values = rows.flatMap(d => [d.cases, d.fitted, d.estimate, d.lower, d.upper]).filter(Number.isFinite);
+    const floor = Math.min(0, ...values), peak = Math.max(0, ...values);
+    const low = floor < 0 ? floor - (peak - floor) * .04 : 0;
+    const high = peak + (peak - floor) * .06;
+    const x = i => left + (right - left) * i / (rows.length - 1);
+    const y = v => bottom - (v - low) * (bottom - top) / (high - low || 1);
+    const text = (label, px, py, color = muted, align = 'left', size = exporting ? 15 : 11) => {
+      ctx.fillStyle = color;
+      ctx.font = size + 'px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = align;
+      ctx.fillText(label, px, py);
+    };
+    function stroke(points, color, width = 1, dash = []) {
+      ctx.beginPath();
+      points.forEach(([a, b]) => ctx.lineTo(a, b));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    if (exporting) {
+      text('BROMO   /   Weekly dengue projections', left, 36, ink, 'left', 26);
+      text('Synthetic data  ·  Origin ' + history.at(-1).week + '  ·  Cases per week', left, 62);
+      const keys = [['Observed', ink], ['Fitted', red], ['Projected', blue], ['95% prediction interval', band]];
+      keys.forEach(([label, color], i) => {
+        const start = left + i * 155;
+        stroke([[start, 85], [start + 24, 85]], color, i === 3 ? 10 : 2, i === 2 ? [5, 3] : []);
+        text(label, start + 32, 90);
+      });
+      text('Climate lags (weeks)   ' + result.predictors.map(k => k + ' ' + result.lags[k]).join('   ·   '), left, h - 12);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const v = low + (high - low) * i / 4;
+      stroke([[left, y(v)], [right, y(v)]], '#e2dcd6');
+      text(Math.abs(v) >= 10000 ? v.toExponential(0) : String(+v.toFixed(1)), left - 6, y(v) + 4, muted, 'right');
+    }
+    const ticks = Math.min(rows.length - 1, Math.max(1, Math.floor((right - left) / (exporting ? 162 : 116))));
+    for (let j = 0; j <= ticks; j++) {
+      const i = Math.round(j * (rows.length - 1) / ticks);
+      text(rows[i].week, x(i), bottom + 21, muted, j === 0 ? 'left' : j === ticks ? 'right' : 'center');
+    }
+    const xy = (i, v) => [x(cut + 1 + i), y(v)];
+    future.forEach((row, i) => {
+      if (row.lower == null) return;
+      const prev = future[i - 1];
+      if (prev?.lower != null) {
+        ctx.beginPath();
+        for (const [px, py] of [xy(i - 1, prev.lower), xy(i, row.lower), xy(i, row.upper), xy(i - 1, prev.upper)]) {
+          ctx.lineTo(px, py);
+        }
+        ctx.fillStyle = band;
+        ctx.fill();
+      }
+      stroke([xy(i, row.lower), xy(i, row.upper)], '#9ebce7', 2);
+    });
+    stroke([[x(cut), top], [x(cut), bottom]], muted, 1, [3, 3]);
+    text('Origin', x(cut) - 4, top - 6, muted, 'right');
+    stroke(history.map((d, i) => [x(i), y(d.cases)]), ink, 2);
+    stroke(history.map((d, i) => [x(i), y(d.fitted)]), red, 2);
+    stroke([[x(cut), y(history.at(-1).cases)], ...future.map((r, i) => xy(i, r.estimate))], blue, 2, [6, 4]);
+    future.forEach((row, i) => {
+      const active = !exporting && row.horizon === Number(step.value);
+      const [cx, cy] = xy(i, row.estimate);
+      ctx.beginPath();
+      ctx.arc(cx, cy, active ? 5 : 3, 0, 2 * Math.PI);
+      ctx.fillStyle = blue;
+      ctx.fill();
+    });
+    if (!exporting) forecastX = future.map((_, i) => x(cut + 1 + i));
+  }
+
+  function inspectForecast(h) {
+    const row = result.forecast[h - 1];
+    step.value = h;
+    $('step-week').textContent = row.week + ' · +' + h + (h === 1 ? ' week' : ' weeks');
+    $('step-estimate').textContent = number(row.estimate);
+    $('step-interval').textContent = row.lower == null ? 'Interval unavailable' :
+      '95% interval  ' + number(row.lower) + ' – ' + number(row.upper);
+    step.setAttribute('aria-valuetext', [$('step-week').textContent, number(row.estimate) + ' cases',
+      $('step-interval').textContent].join(', '));
+    const beta = row.coefficients;
+    $('step-equation').textContent = 'Projected cases(t + ' + h + ') = ' + number(beta.intercept) +
+      result.predictors.map(k => (beta[k] < 0 ? ' − ' : ' + ') + number(Math.abs(beta[k])) + ' × ' + k + lagLabel(k)).join('');
+    $('step-info').textContent = 't = ' + series.at(-1).week + ' · ' + row.rows + ' training pairs';
+    for (const tr of document.querySelectorAll('#projections tbody tr')) {
+      const active = tr.rowIndex === h;
+      tr.classList.toggle('is-current', active);
+      tr.querySelector('button').setAttribute('aria-pressed', active);
+    }
+    paintProjection(projection);
+  }
+
+  step.oninput = () => inspectForecast(Number(step.value));
+  function pointForecast(event) {
+    if (!forecastX.length) return;
+    const x = event.clientX - projection.getBoundingClientRect().left;
+    if (x < forecastX[0] - 8) return;
+    const index = forecastX.reduce((best, px, i) => Math.abs(px - x) < Math.abs(forecastX[best] - x) ? i : best, 0);
+    if (Number(step.value) !== index + 1) inspectForecast(index + 1);
+  }
+  projection.onpointermove = pointForecast;
+  projection.onclick = pointForecast;
+  new ResizeObserver(() => paintProjection(projection)).observe(projection);
+
+  $('download-forecast').onclick = () => {
+    const keys = result.predictors;
+    const rows = [['origin_week','target_week','horizon_weeks','projected_cases','lower_95','upper_95',
+      'training_pairs','intercept', ...keys.flatMap(k => [k + '_lag_weeks', k + '_coefficient'])]];
+    for (const f of result.forecast) {
+      rows.push([series.at(-1).week, f.week, f.horizon, f.estimate, f.lower, f.upper, f.rows,
+        f.coefficients.intercept, ...keys.flatMap(k => [result.lags[k], f.coefficients[k]])]);
+    }
+    download('weekly-forecast.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
+  };
+  $('download-chart').onclick = () => {
+    const canvas = document.createElement('canvas');
+    paintProjection(canvas, true);
+    canvas.toBlob(blob => {
+      if (blob) download('weekly-forecast.png', blob);
+      else $('export-status').textContent = 'Could not export the chart. Please try again.';
+    });
+  };
+
   function showForecast(rows) {
-    $('projections').hidden = !rows.length;
+    $('see-projections').hidden = $('projections').hidden = !rows.length;
     if (!rows.length) return;
     $('forecast-period').textContent = 'Last observation ' + series.at(-1).week + ' · ' +
       rows[0].week + (rows.length > 1 ? ' – ' + rows.at(-1).week : '');
@@ -151,7 +298,22 @@
     for (const row of rows) {
       addRow(table, [row.week, row.horizon, number(row.estimate),
         row.lower == null ? '—' : number(row.lower) + ' to ' + number(row.upper)]);
+      const cell = table.rows[table.rows.length - 1].cells[0];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = row.week;
+      button.setAttribute('aria-label', 'Inspect projection for ' + row.week);
+      button.onclick = () => {
+        inspectForecast(row.horizon);
+        $('step-week').scrollIntoView({block: 'center'});
+      };
+      cell.replaceChildren(button);
     }
+    step.max = rows.length;
+    step.disabled = rows.length === 1;
+    $('forecast-guide').textContent = 'Showing the last ' + Math.min(series.length, 16) +
+      ' fitted weeks. Select a week in the table or chart to inspect its equation.';
+    inspectForecast(1);
   }
 
   function showResults(data) {
@@ -184,8 +346,9 @@
     }
     $('equation').textContent = equation;
     draw();
-    $('chart-title').focus({preventScroll:true});
-    $('chart-title').scrollIntoView({block:'start'});
+    const destination = data.forecast?.length ? $('forecast-title') : $('chart-title');
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:'start'});
   }
 
   function summary() {
@@ -194,7 +357,8 @@
 
   function reset() {
     result = null;
-    $('projections').hidden = true;
+    $('see-projections').hidden = $('projections').hidden = true;
+    $('export-status').textContent = '';
     view = 'trend';
     const legacy = upload() && legacyFile;
     sunshine.disabled = legacy;
@@ -231,8 +395,8 @@
   for (const button of $('views').children) button.onclick = () => { view = button.dataset.view; draw(); };
   new ResizeObserver(draw).observe(chart);
 
-  function download(name, csv) {
-    const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  function download(name, content) {
+    const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], {type:'text/csv;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = name;
@@ -279,8 +443,8 @@
       return;
     }
     const url = new URL('/api/v1/climate', api);
-    url.searchParams.set('predictors', selected().join(','));
     const predictors = selected();
+    url.searchParams.set('predictors', predictors.join(','));
     const lags = predictors.map(key => Number($('lag-' + key).value));
     const steps = Number(horizon.value);
     if (steps) url.searchParams.set('horizon', steps);
