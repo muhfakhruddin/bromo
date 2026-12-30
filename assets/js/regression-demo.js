@@ -21,6 +21,9 @@
   const upload = () => form.elements.source.value === 'upload';
   const number = x => x == null ? '—' : Number(x.toPrecision(4)).toString();
 
+  const horizon = $('horizon');
+  for (let i = 1; i <= 12; i++) horizon.add(new Option(i + (i === 1 ? ' week ahead' : ' weeks ahead'), i));
+
   const lagControls = new Map();
   for (const box of form.querySelectorAll('#predictors input')) {
     const select = document.createElement('select');
@@ -129,9 +132,32 @@
     inspect(Number(slider.value));
   }
 
+  function addRow(table, values) {
+    const tr = table.insertRow();
+    values.forEach((value, i) => {
+      const cell = tr.insertCell();
+      cell.dataset.heading = table.closest('table').tHead.rows[0].cells[i].textContent;
+      cell.textContent = value;
+    });
+  }
+
+  function showForecast(rows) {
+    $('projections').hidden = !rows.length;
+    if (!rows.length) return;
+    $('forecast-period').textContent = 'Last observation ' + series.at(-1).week + ' · ' +
+      rows[0].week + (rows.length > 1 ? ' – ' + rows.at(-1).week : '');
+    const table = document.querySelector('#projections tbody');
+    table.replaceChildren();
+    for (const row of rows) {
+      addRow(table, [row.week, row.horizon, number(row.estimate),
+        row.lower == null ? '—' : number(row.lower) + ' to ' + number(row.upper)]);
+    }
+  }
+
   function showResults(data) {
     result = data;
     series = data.series;
+    showForecast(data.forecast ?? []);
     variable.replaceChildren(...data.predictors.map(key => new Option(names[key] + ' ' + lagLabel(key), key)));
     $('summary').textContent = summary() + ' · ' + data.missing + ' missing values';
     $('views').hidden = $('statistics').hidden = $('regression-results').hidden = false;
@@ -152,13 +178,9 @@
     for (const {term, estimate, se, p, lower, upper} of data.terms) {
       equation += term === 'intercept' ? number(estimate) :
         (estimate < 0 ? ' − ' : ' + ') + number(Math.abs(estimate)) + ' × ' + term + lagLabel(term);
-      const tr = table.insertRow();
-      for (const value of [term === 'intercept' ? names[term] : names[term] + ' ' + lagLabel(term), number(estimate), number(se), p !== null && p < .001 ? '< 0.001' : number(p),
-        lower == null ? '—' : number(lower) + ' to ' + number(upper)]) {
-        const cell = tr.insertCell();
-        cell.dataset.heading = table.closest('table').tHead.rows[0].cells[cell.cellIndex].textContent;
-        cell.textContent = value;
-      }
+      const label = term === 'intercept' ? names[term] : names[term] + ' ' + lagLabel(term);
+      addRow(table, [label, number(estimate), number(se), p != null && p < .001 ? '< 0.001' : number(p),
+        lower == null ? '—' : number(lower) + ' to ' + number(upper)]);
     }
     $('equation').textContent = equation;
     draw();
@@ -172,6 +194,7 @@
 
   function reset() {
     result = null;
+    $('projections').hidden = true;
     view = 'trend';
     const legacy = upload() && legacyFile;
     sunshine.disabled = legacy;
@@ -259,6 +282,8 @@
     url.searchParams.set('predictors', selected().join(','));
     const predictors = selected();
     const lags = predictors.map(key => Number($('lag-' + key).value));
+    const steps = Number(horizon.value);
+    if (steps) url.searchParams.set('horizon', steps);
     if (lags.some(Boolean)) url.searchParams.set('lags', lags.join(','));
     for (const el of form.elements) el.disabled = true;
     status.textContent = 'Fitting the model…';
@@ -273,6 +298,11 @@
       if (data.rows !== data.series.length || !data.csv || !data.terms || !data.metrics) throw Error();
       if (predictors.some((key, i) => (data.lags?.[key] ?? 0) !== lags[i])) {
         status.textContent = 'The server did not apply these lags. Try again later.';
+        return;
+      }
+      if ((data.forecast?.length ?? 0) !== steps || data.forecast?.some((row, i) =>
+          row.horizon !== i + 1 || !Number.isFinite(row.estimate) || !row.coefficients)) {
+        status.textContent = 'The server did not return the requested forecast. Try again later.';
         return;
       }
       showResults(data);

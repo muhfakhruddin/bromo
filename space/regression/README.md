@@ -39,7 +39,22 @@ counts weeks back from t. The fit skips the first max(lags) rows. The
 scatter plot and weekly CSV use aligned values. Shifted CSV columns carry
 a suffix such as rainfall_lag_2w. Unselected columns retain the original
 values at t. Omitting lags preserves the same-week fit used by Gradio.
-There is no seasonal adjustment, forecast or causal interpretation.
+## Direct weekly projections
+
+Append `&horizon=4` to request weeks 1 through 4. The default is zero
+(historical fit only). The maximum horizon is 12. Each step h fits a
+separate least-squares regression of cases at t+h on climate at t−lag.
+For N weeks and longest lag L, the training set has N−L−h pairs. It must
+contain at least two more pairs than predictors. Each projection uses
+climate at the final observed week minus each selected lag. No future
+climate observations or predicted counts enter the inputs.
+
+Each forecast item contains the target ISO week, horizon, training row count,
+estimate, coefficients and pointwise 95% prediction limits (null for exact
+fits). The classical intervals assume independent Gaussian errors of constant
+variance. The demo does not adjust for seasonality or serial dependence.
+Historical fit scores are in-sample. Forecast accuracy has not been evaluated.
+The Gradio preview remains a same-week fit.
 
 ## Development
 

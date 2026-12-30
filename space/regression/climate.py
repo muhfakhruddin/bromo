@@ -1,7 +1,7 @@
 import csv
 import io
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 from scipy.stats import t
@@ -83,28 +83,24 @@ def climate_lags(raw, selected):
     return dict(zip(selected, map(int, parts)))
 
 
-def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None):
+def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None, horizon=0):
     weeks, rows, missing, header, selected = parse_weekly(payload, selected)
     lags = climate_lags(lags, selected)
     start = max(lags.values())
-    minimum = start + len(selected) + 2
+    if type(horizon) is not int or not 0 <= horizon <= 12:
+        raise ValueError("Choose a forecast horizon from 0 to 12 weeks.")
+    minimum = start + len(selected) + 2 + horizon
     if len(rows) < minimum:
-        raise ValueError(f"Provide at least {minimum} weeks or reduce the longest lag.")
+        raise ValueError(f"Provide at least {minimum} weeks or reduce the lag or horizon.")
     weeks = weeks[start:]
     rows = [[rows[i - lags.get(key, 0)][j] for j, key in enumerate(header[1:-1])] + [rows[i][-1]]
             for i in range(start, len(rows))]
     n = len(rows)
     x = np.array([[row[VARIABLES.index(key)] for key in selected] for row in rows])
     y = np.array([row[-1] for row in rows])
-    if np.ptp(y) == 0:
-        raise ValueError("Cases must vary across weeks.")
     design = np.column_stack((np.ones(n), x))
-    if np.linalg.cond(design) > 1e9:
-        raise ValueError("The predictors are constant or too closely related. Change your selection.")
-    inverse = solver(design)
-    beta = inverse @ y
-    fit = design @ beta
-    residual = y - fit
+    beta, inverse, fit, residual = least_squares(design, y, solver)
+    forecast = direct_forecast(weeks[-1], design, y, selected, horizon)
     df = n - len(beta)
     sse = residual @ residual
     r2 = 1 - sse / np.sum((y - y.mean()) ** 2)
@@ -130,4 +126,44 @@ def fit_weekly(payload, selected, solver=np.linalg.pinv, *, lags=None):
         writer.writerow([week, *row, fitted, delta])
         series.append(dict(zip(header, [week, *row]), fitted=float(fitted), residual=float(delta)))
     return dict(rows=n, missing=missing, predictors=selected, terms=terms, metrics=metrics,
-                series=series, lags=lags, csv=output.getvalue())
+                series=series, lags=lags, csv=output.getvalue(), forecast=forecast)
+
+
+def least_squares(design, target, solver):
+    if np.ptp(target) == 0:
+        raise ValueError("Cases must vary across weeks.")
+    if np.linalg.cond(design) > 1e9:
+        raise ValueError("The predictors are constant or too closely related. Change your selection.")
+    inverse = solver(design)
+    beta = inverse @ target
+    fitted = design @ beta
+    return beta, inverse, fitted, target - fitted
+
+
+def direct_forecast(origin, design, y, selected, horizon):
+    monday = date.fromisocalendar(int(origin[:4]), int(origin[6:]), 1)
+    forecast = []
+    for h in range(1, horizon + 1):
+        try:
+            year, week, _ = (monday + timedelta(weeks=h)).isocalendar()
+        except OverflowError:
+            raise ValueError("Forecast weeks exceed the supported calendar.") from None
+        # Pair climate known at each origin t with observed cases at t + h.
+        target = y[h:]
+        try:
+            beta, inverse, _, residual = least_squares(design[:-h], target, np.linalg.pinv)
+        except ValueError as error:
+            raise ValueError(f"Forecast at week +{h}. {error}") from error
+        x = design[-1]
+        estimate = float(x @ beta)
+        df = len(target) - len(beta)
+        lower = upper = None
+        if np.linalg.norm(residual) > 1e-12 * np.linalg.norm(target):
+            variance = (residual @ residual) / df
+            leverage = np.sum((x @ inverse) ** 2)
+            margin = float(t.ppf(.975, df) * np.sqrt(variance * (1 + leverage)))
+            lower, upper = estimate - margin, estimate + margin
+        forecast.append(dict(week=f"{year:04d}-W{week:02d}", horizon=h, rows=len(target),
+                             estimate=estimate, lower=lower, upper=upper,
+                             coefficients=dict(zip(("intercept", *selected), beta.tolist()))))
+    return forecast

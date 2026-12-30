@@ -15,12 +15,12 @@
   <link rel="icon" type="image/x-icon" href="../assets/images/fav.ico">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
-  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=3">
+  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=4">
   <script defer src="../assets/js/navigation.js"></script>
   <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../assets/js/motion.js"></script>
   <script defer src="../assets/js/footer.js"></script>
-  <script defer src="../assets/js/regression-demo.js?v=3"></script>
+  <script defer src="../assets/js/regression-demo.js?v=4"></script>
 </head>
 <body>
 
@@ -78,7 +78,7 @@
       <div>
         <p class="climate-label">Temporal modeling</p>
         <h1 class="model-section-title">Dengue &amp; Climate<br>Regression</h1>
-        <p>Explore how weekly dengue counts vary with temperature, rainfall, humidity and sunshine. Fit a linear model and inspect the differences week by week.</p>
+        <p>Explore how weekly dengue counts vary with temperature, rainfall, humidity and sunshine. Compare historical estimates and explore projections up to 12 weeks ahead.</p>
       </div>
       <svg id="weather-art" viewBox="0 0 480 226" aria-hidden="true" fill="none">
         <defs>
@@ -133,6 +133,13 @@
           <label><input type="checkbox" value="sunshine" checked> Sunshine <span>h/day</span></label>
           <p id="sunshine-help">Mean daily sunshine duration for the week.</p>
         </fieldset>
+        <fieldset id="projection-settings">
+          <legend>Forecast horizon</legend>
+          <select id="horizon" aria-label="Forecast horizon" aria-describedby="horizon-help">
+            <option value="0">Historical fit only</option>
+          </select>
+          <p class="demo-note" id="horizon-help">Lags count back from the last observed week. Each future week uses a separate regression.</p>
+        </fieldset>
         <p id="model-type"></p>
         <button type="submit" class="btn btn-primary" disabled>Run regression <span aria-hidden="true">→</span></button>
         <p role="status" id="regression-status"></p>
@@ -168,14 +175,27 @@
         </figure>
         <p id="plot-help">Move across the chart or use the slider to inspect a week. Run the model to compare observed and fitted values.</p>
         <div id="regression-results" hidden>
+          <p class="climate-label">Historical fit</p>
           <dl class="demo-metrics"></dl>
           <button type="button" class="download" id="download-results">Download weekly results ↓</button>
         </div>
       </section>
     </div>
+    <section id="projections" aria-labelledby="forecast-title" hidden>
+      <p class="climate-label">Direct forecasts</p>
+      <h2 id="forecast-title">Weekly projections</h2>
+      <p id="forecast-period"></p>
+      <div class="coefficients">
+        <table>
+          <thead><tr><th>Target week</th><th>Weeks ahead</th><th>Projected cases</th><th>95% prediction interval</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="demo-note">Each interval is for one week under classical regression assumptions. A dash means the interval is unavailable. These synthetic projections have not been validated for public health decisions.</p>
+    </section>
     <section id="statistics" aria-labelledby="stats-title" hidden>
       <p class="climate-label">Ordinary least squares</p>
-      <h2 id="stats-title">Model estimates</h2>
+      <h2 id="stats-title">Historical model estimates</h2>
       <p id="equation"></p>
       <div class="coefficients" tabindex="0" role="region" aria-label="Regression coefficients">
         <table>
@@ -188,7 +208,7 @@
     </section>
     <aside class="interpretation">
       <h2>Reading the results</h2>
-      <p>The first weeks are excluded until all selected predictors are available. The model does not account for seasonality or serial correlation. Fitted counts may be negative. Use the results to explore associations, not to forecast cases or infer causation.</p>
+      <p>The first weeks are excluded until all selected predictors are available. The model does not account for seasonality or serial correlation. Estimates and intervals can be negative. Fit metrics describe historical data only. This exercise does not establish causation or measure forecast accuracy.</p>
     </aside>
   </div>
 </section>
