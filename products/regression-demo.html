@@ -20,7 +20,7 @@
   <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../assets/js/motion.js"></script>
   <script defer src="../assets/js/footer.js"></script>
-  <script defer src="../assets/js/regression-demo.js"></script>
+  <script defer src="../assets/js/regression-demo.js?v=2"></script>
 </head>
 <body>
 
@@ -78,7 +78,7 @@
       <div>
         <p class="climate-label">Temporal modeling</p>
         <h1 class="model-section-title">Dengue &amp; Climate<br>Regression</h1>
-        <p>Explore how weekly dengue counts vary with temperature, rainfall and humidity. Fit a linear model and inspect the differences week by week.</p>
+        <p>Explore how weekly dengue counts vary with temperature, rainfall, humidity and sunshine. Fit a linear model and inspect the differences week by week.</p>
       </div>
       <svg id="weather-art" viewBox="0 0 480 226" aria-hidden="true" fill="none">
         <defs>
@@ -116,12 +116,12 @@
             <label for="dataset-file">Choose a CSV file</label>
             <input type="file" id="dataset-file" accept=".csv,text/csv" aria-describedby="file-help">
           </div>
-          <a href="../assets/data/climate-sample.csv" id="download-sample" download="climate-sample.csv">Download sample CSV ↓</a>
+          <a href="../assets/data/climate-sample.csv?v=2" id="download-sample" download="climate-sample.csv">Download sample CSV ↓</a>
           <details id="file-help">
             <summary>CSV format and limits</summary>
             <p>UTF-8, up to 128 KiB and 1,000 consecutive ISO weeks in ascending order. Use at least two more weeks than predictors.</p>
-            <code>week,temperature,rainfall,humidity,cases<br>2024-W01,27.4,85.2,82,12</code>
-            <p>Use weekly averages for temperature and humidity, total rainfall and whole case counts. Only unused predictors may be blank.</p>
+            <code>week,temperature,rainfall,humidity,sunshine,cases<br>2024-W01,27.4,85.2,82,5.6,12</code>
+            <p>Use weekly averages for temperature and humidity, total rainfall and whole case counts. For sunshine, divide the week's total sunshine hours by seven. Only unused predictors may be blank.</p>
           </details>
         </fieldset>
         <fieldset id="predictors">
@@ -129,6 +129,8 @@
           <label><input type="checkbox" value="temperature" checked> Temperature <span>°C</span></label>
           <label><input type="checkbox" value="rainfall" checked> Rainfall <span>mm</span></label>
           <label><input type="checkbox" value="humidity" checked> Relative humidity <span>%</span></label>
+          <label><input type="checkbox" value="sunshine" checked> Sunshine <span>h/day</span></label>
+          <p id="sunshine-help">Mean daily sunshine duration for the week.</p>
         </fieldset>
         <p id="model-type"></p>
         <button type="submit" class="btn btn-primary" disabled>Run regression <span aria-hidden="true">→</span></button>
@@ -147,6 +149,7 @@
             <dt>temperature</dt><dd>Mean temperature in °C</dd>
             <dt>rainfall</dt><dd>Total rainfall in mm</dd>
             <dt>humidity</dt><dd>Mean relative humidity in %</dd>
+            <dt>sunshine</dt><dd>Mean sunshine duration in hours per day (0–24)</dd>
             <dt>cases</dt><dd>Number of dengue cases</dd>
           </dl>
         </div>
