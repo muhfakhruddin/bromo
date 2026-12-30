@@ -1,0 +1,47 @@
+---
+title: BROMO Climate Regression
+sdk: gradio
+sdk_version: 6.23.1
+python_version: "3.12"
+app_file: app.py
+---
+
+# Dengue & Climate Regression
+
+Fit weekly case counts to one or more same-week climate predictors. This public
+demo accepts synthetic data only. Do not submit private or unpublished records.
+
+Use a comma-separated UTF-8 file, up to 128 KiB and 1,000 consecutive ISO weeks.
+The header is `week,temperature,rainfall,humidity,cases`. Use weekly mean
+temperature (°C), total rainfall (mm), mean relative humidity (%) and integer case
+counts. Only unselected climate columns may be blank. Use decimal points.
+The sample covers 2024-W01 through 2025-W52 and contains no surveillance data.
+
+## Interface
+
+The Gradio form runs the least-squares fit on ZeroGPU. The website uses the CPU
+endpoint `POST /api/v1/climate?predictors=temperature,rainfall,humidity` with
+`Content-Type: text/csv`. Select a subset by changing the comma-separated list.
+The JSON response includes the weekly series, fitted values, residuals, coefficients,
+classical standard errors, two-sided p-values, 95% confidence intervals and fit
+metrics. The `csv` field holds the weekly download. The original two-column
+`POST /api/v1/regression` and `GET /health` remain available.
+
+The fit includes an intercept and needs at least two more weeks than predictors.
+Perfect fits omit inferential statistics. Classical inference assumes independent
+normal errors with constant variance. Counts may yield negative fitted values.
+No lag, seasonal adjustment, forecast or causal interpretation is provided.
+
+## Development
+
+Install requirements in a Python 3.12 virtual environment. From the BROMO root,
+serve the website with `python -m http.server 8371 --bind 127.0.0.1`. In another
+PowerShell session set `$env:BROMO_BIND='127.0.0.1'` and
+`$env:BROMO_LOCAL_PREVIEW='1'`, then run `python space/regression/app.py`.
+Open [the local demo](http://127.0.0.1:8371/products/regression-demo.html).
+Local execution uses CPU.
+
+Deploy app.py, climate.py, requirements.txt, README.md and
+`assets/data/climate-sample.csv` at the root of the Gradio Space.
+Check the live endpoint with the optional browser test in the website QA guide.
+The public API checks browser origins but does not authenticate callers.

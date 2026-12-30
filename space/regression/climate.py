@@ -1,0 +1,105 @@
+import csv
+import io
+import re
+from datetime import date
+
+import numpy as np
+from scipy.stats import t
+
+VARIABLES = ("temperature", "rainfall", "humidity")
+HEADER = ("week", *VARIABLES, "cases")
+LIMITS = ((-100, 70), (0, 10000), (0, 100), (0, 1_000_000_000))
+MAX_ROWS = 1000
+MAX_BYTES = 128 * 1024
+
+
+def parse_weekly(payload, selected):
+    if not selected or len(set(selected)) != len(selected) or not set(selected) <= set(VARIABLES):
+        raise ValueError("Select one to three distinct climate variables.")
+    if len(payload) > MAX_BYTES:
+        raise ValueError("The file exceeds 128 KiB.")
+    try:
+        reader = csv.reader(io.StringIO(payload.decode("utf-8-sig"), newline=""), strict=True)
+        if tuple(v.strip().lower() for v in next(reader, [])) != HEADER:
+            raise ValueError("Use the header week,temperature,rainfall,humidity,cases.")
+        weeks, values = [], []
+        missing = 0
+        previous = None
+        for row in reader:
+            if not row:
+                continue
+            if len(weeks) >= MAX_ROWS:
+                raise ValueError("Use at most 1,000 weeks.")
+            if len(row) != len(HEADER):
+                raise ValueError(f"Line {reader.line_num} must have five columns.")
+            week = row[0].strip()
+            try:
+                if not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", week):
+                    raise ValueError()
+                monday = date.fromisocalendar(int(week[:4]), int(week[6:]), 1)
+            except ValueError:
+                raise ValueError(f"Use a valid ISO week such as 2024-W01 on line {reader.line_num}.") from None
+            if previous and (monday - previous).days != 7:
+                raise ValueError(f"Check {week}. Weeks must be consecutive, unique and in ascending order.")
+            previous = monday
+            numbers = []
+            for name, cell, bounds in zip(HEADER[1:], row[1:], LIMITS):
+                cell = cell.strip()
+                if not cell and name in VARIABLES and name not in selected:
+                    missing += 1
+                    numbers.append(None)
+                    continue
+                if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", cell):
+                    raise ValueError(f"Missing or invalid {name} in {week}. Use decimal points.")
+                value = float(cell)
+                if not bounds[0] <= value <= bounds[1] or (name == "cases" and not value.is_integer()):
+                    raise ValueError(f"Check {name} in {week}. Range {bounds[0]} to {bounds[1]}. Cases must be whole numbers.")
+                numbers.append(value)
+            weeks.append(week)
+            values.append(numbers)
+    except (UnicodeDecodeError, csv.Error):
+        raise ValueError("Use a valid UTF-8 CSV with comma-separated fields.") from None
+    if len(weeks) < len(selected) + 2:
+        raise ValueError(f"Provide at least {len(selected) + 2} weeks for this model.")
+    return weeks, values, missing
+
+
+def fit_weekly(payload, selected, solver=np.linalg.pinv):
+    weeks, rows, missing = parse_weekly(payload, selected)
+    n = len(rows)
+    x = np.array([[row[VARIABLES.index(key)] for key in selected] for row in rows])
+    y = np.array([row[-1] for row in rows])
+    if np.ptp(y) == 0:
+        raise ValueError("Cases must vary across weeks.")
+    design = np.column_stack((np.ones(n), x))
+    if np.linalg.cond(design) > 1e9:
+        raise ValueError("The predictors are constant or too closely related. Change your selection.")
+    inverse = solver(design)
+    beta = inverse @ y
+    fit = design @ beta
+    residual = y - fit
+    df = n - len(beta)
+    sse = residual @ residual
+    r2 = 1 - sse / np.sum((y - y.mean()) ** 2)
+    se = np.sqrt(np.sum(inverse ** 2, axis=1) * sse / df)
+    critical = t.ppf(.975, df)
+    exact = np.linalg.norm(residual) <= 1e-12 * np.linalg.norm(y)
+    terms = []
+    for name, estimate, error in zip(("intercept", *selected), beta, se):
+        valid = not exact and error > 0
+        terms.append(dict(term=name, estimate=float(estimate), se=float(error) if valid else None,
+                          p=float(2 * t.sf(abs(estimate / error), df)) if valid else None,
+                          lower=float(estimate - critical * error) if valid else None,
+                          upper=float(estimate + critical * error) if valid else None))
+    metrics = dict(r2=float(r2), adjusted=float(1 - (1 - r2) * (n - 1) / df),
+                   rmse=float(np.sqrt(sse / n)), mae=float(np.abs(residual).mean()))
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow([*HEADER, "fitted_cases", "residual"])
+    series = []
+    for week, row, fitted, delta in zip(weeks, rows, fit, residual):
+        row[-1] = int(row[-1])
+        writer.writerow([week, *row, fitted, delta])
+        series.append(dict(zip(HEADER, [week, *row]), fitted=float(fitted), residual=float(delta)))
+    return dict(rows=n, missing=missing, predictors=selected, terms=terms, metrics=metrics,
+                series=series, csv=output.getvalue())

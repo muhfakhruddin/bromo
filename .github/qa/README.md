@@ -17,6 +17,12 @@ The tests use tracked HTML files and assets from the working tree. External
 requests are blocked. Leaflet loads locally. Check live map tiles and external
 links separately.
 
+The regression check uses an offline response by default. To test the live
+BROMO Space, set `BROMO_TEST_SPACE=1` for the test process. Chrome loads the
+local candidate under the GitHub Pages origin and sends only the fixed
+104-week synthetic CSV to the Space. The check covers chart controls,
+coefficient estimates and both weekly and summary CSV downloads.
+
 ## Releases
 
 Review the diff and test results before merging. GitHub Pages publishes from

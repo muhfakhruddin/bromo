@@ -1,0 +1,134 @@
+.regression-demo {
+  --line: #e1d9d2;
+  --muted: #645d58;
+  --accent: #86191d;
+  background: var(--bromo-ivory);
+  padding: 12px 0 clamp(40px,6vw,90px);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.regression-demo [hidden] { display: none; }
+.regression-demo :is(p, h2, dl, dd, figure, fieldset) { margin: 0; }
+.regression-demo :is(button, select, input, summary) { font: inherit; cursor: pointer; accent-color: var(--accent); }
+.regression-demo :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.regression-demo h2 { font-size: clamp(23px,2.1vw,31px); line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
+.demo-heading {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-bottom: clamp(28px,4vw,56px);
+}
+.demo-heading h1 { margin: 16px 0 10px; font-size: clamp(39px,5vw,72px); line-height: 1.02; }
+.demo-heading p:last-child { font-size: clamp(16px,1.35vw,20px); color: var(--muted); max-width: 58ch; }
+.climate-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--accent);
+}
+.climate-label::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+#weather-art { width: 100%; }
+.demo-grid { display: grid; grid-template-columns: minmax(302px,32%) minmax(0,1fr); background: white; border: 1px solid var(--line); }
+#regression-form, .analysis-panel, #statistics {
+  min-width: 0;
+  border-top: 2px solid var(--accent);
+  padding: clamp(22px,2.5vw,36px);
+}
+#regression-form { border-right: 1px solid var(--line); }
+#regression-form h2 { margin-bottom: 12px; }
+.regression-demo :is(.demo-note, details, #model-type, #plot-help, #inference, #summary, #regression-status) {
+  color: var(--muted);
+  font-size: 14px;
+}
+#regression-form fieldset { padding: 0; border: 0; min-width: 0; margin: 22px 0 12px; }
+#regression-form legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.source-options, .chart-controls { display: flex; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+.source-options label, .chart-controls button {
+  padding: 9px;
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--line);
+  color: #594743;
+  background: white;
+  cursor: pointer;
+  position: relative;
+}
+.source-options input { position: absolute; inset: 0; opacity: 0; height: 100%; width: 100%; margin: 0; }
+.source-options label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
+.source-options label:has(:checked), .chart-controls button[aria-pressed=true] {
+  color: var(--accent); background: #faefec; border-color: var(--accent);
+}
+#upload-area { margin-top: 14px; }
+#dataset-file { max-width: 100%; font-size: 14px; display: block; margin-top: 6px; }
+#dataset-file::file-selector-button { padding: 8px; background: #f2efec; border: none; font: inherit; cursor: pointer; }
+.regression-demo :is(.download,#download-sample) {
+  display: inline-block; padding: 10px 0; font-size: 15px; font-weight: 600;
+  color: var(--accent); background: none; border: 0; text-decoration: none;
+}
+.regression-demo :is(.download,#download-sample):hover { text-decoration: underline; text-underline-offset: 4px; }
+#file-help summary { padding-block: 10px; min-height: 44px; }
+#file-help code { display: block; padding: 8px; background: #f6f3ef; font-size: 12px; }
+#file-help p { margin: 8px 0; }
+#predictors label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+#predictors input { width: 17px; height: 17px; margin: 0; }
+#predictors span { margin-left: auto; font-size: 14px; color: var(--muted); }
+#regression-form .btn { width: 100%; margin: 12px 0; justify-content: space-between; font-weight: 600; border-radius: 4px; }
+#regression-form .btn span { font-size: 22px; }
+#regression-form .btn:disabled { opacity: .6; cursor: default; }
+#regression-status { color: var(--accent); }
+.analysis-panel { border-top-color: #116663; font-variant-numeric: tabular-nums; }
+.figure-head .climate-label { color: #116663; }
+#chart-title { margin: 12px 0 6px; scroll-margin-top: 50px; }
+#chart-title:focus { outline: none; }
+#views { margin-top: 18px; max-width: 380px; }
+#scatter-label:not([hidden]) { display: block; margin: 12px 0; font-size: 14px; }
+#scatter-variable { max-width: 100%; padding: 6px; border: 1px solid #9b8b83; background: white; }
+#legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 26px; font-size: 14px; }
+#legend::before, #legend span::before { content: ""; display: inline-block; width: 20px; border-top: 2px solid #116663; }
+#legend span::before { border-top: 2px dashed var(--bromo-red); vertical-align: middle; margin: 0 8px 0 12px; }
+#chart { width: 100%; height: 254px; display: block; cursor: crosshair; }
+#chart text { font: 12px var(--sans); fill: #594f4b; }
+.cursor-info { color: #184d49; background: #eef5f3; padding: 11px 14px; font-size: 15px; font-weight: 600; margin-top: 10px; }
+#week { width: 100%; height: 32px; margin: 6px 0; accent-color: #116663; }
+#upload-guide { margin-block: 28px; padding: 20px; border-left: 2px solid #116663; background: #eef5f3; }
+#upload-guide dl { display: grid; grid-template-columns: auto 1fr; gap: 12px 20px; margin-top: 20px; }
+#upload-guide dt { font-family: monospace; color: #184d49; }
+.demo-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.demo-metrics dt { font-size: 14px; color: var(--muted); }
+.demo-metrics dd { font-size: clamp(21px,2vw,30px); font-weight: 600; }
+#regression-results { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+#statistics { margin-top: 24px; background: white; border: 1px solid var(--line); }
+#statistics h2 { margin-top: 12px; }
+#equation { color: var(--accent); margin: 18px 0; font: 470 clamp(20px,2vw,26px)/1.35 var(--serif); }
+.coefficients { overflow: auto; margin-bottom: 16px; }
+.coefficients table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coefficients :is(td,th) { border-bottom: 1px solid var(--line); padding: 13px; }
+.coefficients th { background: #f6f2ee; font-weight: 600; }
+.coefficients :is(th,td):first-child { text-align: left; }
+.interpretation { margin-top: 38px; display: grid; grid-template-columns: 32% 1fr; gap: 24px; color: var(--muted); }
+.interpretation h2 { font-family: var(--serif); font-weight: 470; color: var(--bromo-black); }
+@media(max-width:860px) {
+  .demo-grid, .interpretation { grid-template-columns: minmax(0,1fr); }
+  #regression-form { border-right: 0; }
+  .interpretation { gap: 10px; }
+}
+@media(max-width:650px) {
+  .demo-heading { grid-template-columns: 1fr; gap: 6px; }
+  #weather-art { max-width: 280px; justify-self: center; }
+  .regression-demo .container { width: calc(100% - 32px); }
+  #regression-form, .analysis-panel, #statistics { padding: 18px 14px; }
+  .demo-metrics { grid-template-columns: 1fr 1fr; }
+  .chart-controls button { padding-inline: 5px; }
+  #chart text { font-size: 10px; }
+  #upload-guide dl { grid-template-columns: 1fr; gap: 6px; }
+  .coefficients thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .coefficients :is(table, tbody, tr) { display: block; }
+  .coefficients td { display: flex; justify-content: space-between; flex-wrap: wrap; white-space: normal; padding: 7px 10px; border: 0; }
+  .coefficients td:first-child { font-weight: 600; background: #f6f2ee; margin-top: 14px; }
+  .coefficients td:not(:first-child)::before { content: attr(data-heading); color: var(--muted); }
+}

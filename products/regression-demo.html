@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://azharhf-bromo-regression.hf.space http://127.0.0.1:7860">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dengue &amp; Climate Regression | BROMO</title>
+  <meta name="description" content="Explore weekly dengue counts with simple or multiple linear regression using synthetic climate data.">
+  <meta property="og:title" content="Dengue &amp; Climate Regression | BROMO">
+  <meta property="og:description" content="Explore weekly dengue counts with simple or multiple linear regression using synthetic climate data.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://muhfakhruddin.github.io/bromo/products/regression-demo.html">
+  <meta property="og:image" content="https://muhfakhruddin.github.io/bromo/assets/images/bromo-share.jpg">
+  <link rel="icon" type="image/x-icon" href="../assets/images/fav.ico">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/motion.css">
+  <link rel="stylesheet" href="../assets/css/regression-demo.css">
+  <script defer src="../assets/js/navigation.js"></script>
+  <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
+  <script defer src="../assets/js/motion.js"></script>
+  <script defer src="../assets/js/footer.js"></script>
+  <script defer src="../assets/js/regression-demo.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header">
+
+  <div class="container navbar">
+
+    <a href="../index.html" class="brand">
+      <img src="../assets/images/bromo.webp" srcset="../assets/images/bromo-180.webp 180w, ../assets/images/bromo-360.webp 360w, ../assets/images/bromo.webp 600w" sizes="(max-width: 330px) 52vw, 172px" width="600" height="234" alt="BROMO – Kolaborasi &amp; Kontribusi">
+    </a>
+
+    <nav id="site-nav" class="nav-links" aria-label="Main">
+
+      <a href="../index.html">
+        Home
+      </a>
+
+      <a href="../products.html" aria-current="location">
+        Research Products
+      </a>
+
+      <a href="../vector-web.html">
+        Vector-Web
+      </a>
+
+      <a href="../publications.html">
+        Publications
+      </a>
+
+      <a href="../about.html">
+        About
+      </a>
+
+    </nav>
+
+  </div>
+
+</header>
+
+<main id="main-content" tabindex="-1">
+<section class="regression-demo">
+  <nav class="container breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../index.html">BROMO</a></li>
+      <li><a href="../products.html">Research Products</a></li>
+      <li><a href="dengue/index.html">Dengue Modeling</a></li>
+      <li><a href="dengue/temporal.html">Temporal Modeling</a></li>
+      <li aria-current="page">Dengue &amp; Climate Regression</li>
+    </ol>
+  </nav>
+  <div class="container">
+    <header class="demo-heading">
+      <div>
+        <p class="climate-label">Temporal modeling</p>
+        <h1 class="model-section-title">Dengue &amp; Climate<br>Regression</h1>
+        <p>Explore how weekly dengue counts vary with temperature, rainfall and humidity. Fit a linear model and inspect the differences week by week.</p>
+      </div>
+      <svg id="weather-art" viewBox="0 0 480 226" aria-hidden="true" fill="none">
+        <defs>
+          <pattern id="rays" width="5" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 .5H5" stroke="#a72228" stroke-width="1.7"/>
+          </pattern>
+          <pattern id="rain" width="11" height="18" patternUnits="userSpaceOnUse">
+            <path d="M6 0l-4 9" stroke="#41736f" stroke-opacity=".52"/>
+          </pattern>
+        </defs>
+        <circle cx="313" cy="89" r="77" stroke="#d0a399" stroke-dasharray="2 5"/>
+        <circle cx="313" cy="89" r="59" fill="url(#rays)"/>
+        <path fill="url(#rain)" d="M39 41H198L151 154H2z"/>
+        <g id="contours"></g>
+        <path d="M16 188L89 149 156 167 219 104 276 125 355 66 452 38" stroke="#a61919" stroke-width="2.2"/>
+        <g fill="#a61919" stroke="#fff" stroke-width="2">
+          <circle cx="16" cy="188" r="5"/><circle cx="89" cy="149" r="5"/>
+          <circle cx="156" cy="167" r="5"/><circle cx="219" cy="104" r="5"/>
+          <circle cx="276" cy="125" r="5"/><circle cx="355" cy="66" r="5"/><circle cx="452" cy="38" r="5"/>
+        </g>
+      </svg>
+    </header>
+    <noscript>JavaScript is required to run this demo.</noscript>
+    <div class="demo-grid">
+      <form id="regression-form" data-api="https://azharhf-bromo-regression.hf.space">
+        <h2>Model setup</h2>
+        <p class="demo-note"><strong>Synthetic data only.</strong> Running the model sends your CSV to the public BROMO Space on Hugging Face.</p>
+        <fieldset>
+          <legend>Weekly dataset</legend>
+          <div class="source-options">
+            <label><input type="radio" name="source" value="sample" checked> Sample</label>
+            <label><input type="radio" name="source" value="upload"> Upload CSV</label>
+          </div>
+          <div id="upload-area" hidden>
+            <label for="dataset-file">Choose a CSV file</label>
+            <input type="file" id="dataset-file" accept=".csv,text/csv" aria-describedby="file-help">
+          </div>
+          <a href="../assets/data/climate-sample.csv" id="download-sample" download="climate-sample.csv">Download sample CSV ↓</a>
+          <details id="file-help">
+            <summary>CSV format and limits</summary>
+            <p>UTF-8, up to 128 KiB and 1,000 consecutive ISO weeks in ascending order. Use at least two more weeks than predictors.</p>
+            <code>week,temperature,rainfall,humidity,cases<br>2024-W01,27.4,85.2,82,12</code>
+            <p>Use weekly averages for temperature and humidity, total rainfall and whole case counts. Only unused predictors may be blank.</p>
+          </details>
+        </fieldset>
+        <fieldset id="predictors">
+          <legend>Climate predictors</legend>
+          <label><input type="checkbox" value="temperature" checked> Temperature <span>°C</span></label>
+          <label><input type="checkbox" value="rainfall" checked> Rainfall <span>mm</span></label>
+          <label><input type="checkbox" value="humidity" checked> Relative humidity <span>%</span></label>
+        </fieldset>
+        <p id="model-type"></p>
+        <button type="submit" class="btn btn-primary" disabled>Run regression <span aria-hidden="true">→</span></button>
+        <p role="status" id="regression-status"></p>
+      </form>
+      <section class="analysis-panel" aria-labelledby="chart-title">
+        <div class="figure-head">
+          <p class="climate-label" id="data-type">Synthetic sample</p>
+          <h2 id="chart-title" tabindex="-1">Weekly dengue cases</h2>
+          <p id="summary"></p>
+        </div>
+        <div id="upload-guide" hidden>
+          <strong>One row per week</strong>
+          <dl>
+            <dt>week</dt><dd>ISO week, e.g. 2024-W01</dd>
+            <dt>temperature</dt><dd>Mean temperature in °C</dd>
+            <dt>rainfall</dt><dd>Total rainfall in mm</dd>
+            <dt>humidity</dt><dd>Mean relative humidity in %</dd>
+            <dt>cases</dt><dd>Number of dengue cases</dd>
+          </dl>
+        </div>
+        <div id="views" class="chart-controls" role="group" aria-label="Chart view" hidden>
+          <button type="button" data-view="trend" aria-pressed="true">Weekly fit</button>
+          <button type="button" data-view="scatter" aria-pressed="false">Scatter</button>
+          <button type="button" data-view="residual" aria-pressed="false">Residuals</button>
+        </div>
+        <label id="scatter-label" hidden>Horizontal axis <select id="scatter-variable"></select></label>
+        <figure id="plot">
+          <figcaption id="legend"></figcaption>
+          <svg id="chart" role="img" aria-labelledby="chart-title legend"></svg>
+          <div class="cursor-info" id="point-info"></div>
+          <input id="week" type="range" aria-label="Inspect week" min="0" value="0">
+        </figure>
+        <p id="plot-help">Move across the chart or use the slider to inspect a week. Run the model to compare observed and fitted values.</p>
+        <div id="regression-results" hidden>
+          <dl class="demo-metrics"></dl>
+          <button type="button" class="download" id="download-results">Download weekly results ↓</button>
+        </div>
+      </section>
+    </div>
+    <section id="statistics" aria-labelledby="stats-title" hidden>
+      <p class="climate-label">Ordinary least squares</p>
+      <h2 id="stats-title">Model estimates</h2>
+      <p id="equation"></p>
+      <div class="coefficients" tabindex="0" role="region" aria-label="Regression coefficients">
+        <table>
+          <thead><tr><th>Term</th><th>Estimate</th><th>Std. error</th><th>p-value</th><th>95% interval</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="inference">Classical intervals and p-values assume independent, normally distributed errors with constant variance. Dashes indicate unavailable estimates.</p>
+      <button type="button" class="download" id="download-model">Download model summary ↓</button>
+    </section>
+    <aside class="interpretation">
+      <h2>Reading the results</h2>
+      <p>This exercise compares observations and fitted values for the same weeks. It does not account for delayed effects, seasonality or serial correlation. Fitted counts may be negative. Use the results to explore associations, not to forecast cases or infer causation.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-identity">
+      <a class="footer-brand" href="../index.html">
+        <img src="../assets/images/bromo.webp" srcset="../assets/images/bromo-180.webp 180w, ../assets/images/bromo-360.webp 360w, ../assets/images/bromo.webp 600w" sizes="(max-width: 330px) 52vw, 172px" width="64" height="60" alt="BROMO">
+      </a>
+      <p><strong>Biomathematical Research on Modeling &amp; Optimization</strong></p>
+      <p>Modeling biological systems and their interactions with the environment.</p>
+    </div>
+
+    <nav aria-label="Research">
+      <h2>Research</h2>
+      <a href="../products.html">Research Products</a>
+      <a href="../vector-web.html">Vector-Web</a>
+      <a href="../publications.html">Publications</a>
+    </nav>
+
+    <nav aria-label="About">
+      <h2>About</h2>
+      <a href="../about.html">About BROMO</a>
+      <a href="../about.html#team">Team &amp; Collaborators</a>
+      <a href="../about.html#research-contact">Research Contact</a>
+    </nav>
+
+    <a class="footer-top" href="#main-content">
+      Back to top
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none"
+           stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M10 18V3M3 10l7-7 7 7"/>
+      </svg>
+    </a>
+  </div>
+  <p class="container footer-copyright">&copy; <span class="copyright-years">2026</span> BROMO. All rights reserved.</p>
+</footer>
+
+</body>
+
+</html>

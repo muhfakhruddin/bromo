@@ -53,6 +53,7 @@
 @supports (grid-template-rows: subgrid) {
   .approach-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
 }
+.temporal-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .single-model { grid-template-columns: 1fr; }
 .single-model .approach-card {
   display: grid;

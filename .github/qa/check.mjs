@@ -9,7 +9,9 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const menu = ['Home', 'Research Products', 'Vector-Web', 'Publications', 'About'];
 const destinations = ['index.html', 'products.html', 'vector-web.html', 'publications.html', 'about.html'];
-const required = [...destinations, 'products/pneumonia/index.html',
+const regressionDemo = 'products/regression-demo.html';
+const regressionOrigin = 'https://azharhf-bromo-regression.hf.space';
+const required = [...destinations, regressionDemo, 'products/pneumonia/index.html',
   ...['index', 'host-vector', 'temporal', 'intermittent', 'spatiotemporal']
     .map(name => 'products/dengue/' + name + '.html')];
 const report = [];
@@ -125,7 +127,8 @@ async function checkBreadcrumb(page, base, file) {
   if (file.startsWith('products/dengue/') && !file.endsWith('/index.html')) {
     parents.push('products/dengue/index.html');
   }
-  if (file.endsWith('/host-vector.html')) parents.push('products/dengue/temporal.html');
+  if (file === regressionDemo) parents.push('products/dengue/index.html');
+  if (file === regressionDemo || file.endsWith('/host-vector.html')) parents.push('products/dengue/temporal.html');
   const urls = await trail.getByRole('link').evaluateAll(list => list.map(a => a.href));
   assert.deepEqual(urls, parents.map(path => base + path), file + ': breadcrumb destinations');
   assert(await trail.locator('li:last-child[aria-current="page"]').isVisible(), file + ': current page');
@@ -213,7 +216,12 @@ async function checkPage(page, base, file, links, ids, warnings) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
   assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
-  assert(policy.split('; ').includes('connect-src https://cloudflareinsights.com'));
+  const connectPolicy = 'connect-src ' + (file === regressionDemo ? "'self' " : '') + 'https://cloudflareinsights.com' +
+    (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' : '');
+  if (file === regressionDemo) {
+    assert.equal(await page.locator('#regression-form').getAttribute('data-api'), regressionOrigin);
+  }
+  assert(policy.split('; ').includes(connectPolicy), file + ': unexpected connect policy');
   assert.equal(await page.locator('script[data-cf-beacon]').count(), 0, file + ': analytics on localhost');
   assert(!policy.includes('unsafe-'), file + ': unsafe CSP');
   assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'),
@@ -499,6 +507,92 @@ async function checkMap(page, base) {
   await page.locator('.reset-view').click();
 }
 
+async function checkRegression(browser, base) {
+  const site = 'https://muhfakhruddin.github.io/bromo/';
+  const endpoint = regressionOrigin + '/api/v1/climate';
+  const live = process.env.BROMO_TEST_SPACE === '1';
+  const page = await browser.newPage({ serviceWorkers: 'block', acceptDownloads: true });
+  const sample = readFileSync(join(import.meta.dirname, '../../assets/data/climate-sample.csv'), 'utf8').replaceAll('\r', '');
+  const fixture = [
+    'week,temperature,rainfall,humidity,cases',
+    '2024-W01,21,,,2', '2024-W02,22,,,4', '2024-W03,23,,,3',
+    '2024-W04,24,,,6', '2024-W05,25,,,5'
+  ];
+  const input = live ? sample : fixture.join('\n');
+  const download = async id => {
+    const pending = page.waitForEvent('download');
+    await page.locator(id).click();
+    const file = await pending;
+    return readFileSync(await file.path(), 'utf8').replaceAll('\r', '');
+  };
+  try {
+    await page.route('**/*', async route => {
+      const request = route.request();
+      const url = request.url();
+      if (url.startsWith(site)) {
+        const response = await route.fetch({ url: base + url.slice(site.length) });
+        return route.fulfill({ response });
+      }
+      const expected = live ? 'temperature,rainfall,humidity' : 'temperature';
+      if (url !== endpoint + '?predictors=' + encodeURIComponent(expected) ||
+          request.method() !== 'POST' || request.headers()['content-type'] !== 'text/csv' ||
+          request.postData().replaceAll('\r', '') !== input) return route.abort();
+      if (live) return route.continue();
+      const series = fixture.slice(1).map(line => {
+        const [week, temp,,, cases] = line.split(',');
+        const fitted = Number(temp) * .8 - 14.4;
+        return {week, temperature:Number(temp), cases:Number(cases), fitted, residual:Number(cases) - fitted};
+      });
+      const csv = fixture.map((line, i) => line + ',' + (i === 0 ? 'fitted_cases,residual' :
+        [series[i - 1].fitted, series[i - 1].residual].join(','))).join('\n');
+      return route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': new URL(site).origin },
+        json: { rows:5, missing:10, predictors:['temperature'], series, csv,
+          metrics:{ r2:.64, adjusted:.52, rmse:Math.sqrt(.72), mae:.8 },
+          terms:[{term:'intercept', estimate:-14.4}, {term:'temperature', estimate:.8}] }
+      });
+    });
+    await page.goto(site + 'products/dengue/temporal.html');
+    await page.locator('a[href="../regression-demo.html"]').click();
+    await page.locator('#chart polyline').waitFor({state:'attached'});
+    assert.equal(await download('#download-sample'), sample);
+    await page.locator('[value=upload]').check();
+    if (!live) {
+      await page.locator('[value=rainfall]').uncheck();
+      await page.locator('[value=humidity]').uncheck();
+    }
+    await page.locator('#dataset-file').setInputFiles({
+      name: 'sample.csv', mimeType: 'text/csv', buffer: Buffer.from(input)
+    });
+    const response = page.waitForResponse(r => r.url().startsWith(endpoint));
+    await page.locator('#regression-form button[type="submit"]').click();
+    assert.equal((await response).status(), 200);
+    await page.locator('#regression-results').waitFor();
+    const rows = live ? 104 : 5;
+    assert.equal(await page.locator('.demo-metrics dd').first().textContent(), live ? '0.623' : '0.640');
+    assert.equal(await page.locator('#chart polyline').count(), 2);
+    await page.locator('[data-view=scatter]').click();
+    assert.equal(await page.locator('#chart circle').count(), rows + 1);
+    await page.locator('[data-view=residual]').click();
+    await page.locator('#week').press('End');
+    assert.match(await page.locator('#point-info').innerText(), live ? /2025-W52/ : /2024-W05/);
+    const csv = (await download('#download-results')).trim().split('\n');
+    assert.equal(csv.length, rows + 1);
+    assert.equal(csv[0], 'week,temperature,rainfall,humidity,cases,fitted_cases,residual');
+    for (const line of csv.slice(1)) {
+      const [,,,, actual, fitted, residual] = line.split(',').map(Number);
+      assert(Math.abs(actual - fitted - residual) < 1e-9);
+    }
+    const stats = (await download('#download-model')).trim().split('\n');
+    assert.equal(stats.length, live ? 5 : 3);
+    assert(Math.abs(Number(stats[2].split(',')[1]) - (live ? 2.138489946 : .8)) < 1e-8);
+    await page.locator('input[value=temperature]').uncheck();
+    assert(await page.locator('#regression-results').isHidden());
+  } finally {
+    await page.context().close();
+  }
+}
+
 async function checkAnalytics(browser, base) {
   const site = 'https://muhfakhruddin.github.io/bromo/';
   const beacon = 'https://static.cloudflareinsights.com/beacon.min.js';
@@ -572,6 +666,10 @@ async function run() {
     stage = 'analytics';
     await checkAnalytics(browser, base);
     log('PASS analytics origin, CSP and blocked script fallback');
+    stage = 'regression demo';
+    await checkRegression(browser, base);
+    log('PASS regression upload and CSV download (' +
+      (process.env.BROMO_TEST_SPACE === '1' ? 'live Space' : 'offline fixture') + ')');
     stage = 'recovery pages';
     const recovery = await browser.newPage();
     try {
