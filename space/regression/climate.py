@@ -6,22 +6,31 @@ from datetime import date
 import numpy as np
 from scipy.stats import t
 
-VARIABLES = ("temperature", "rainfall", "humidity")
+VARIABLES = ("temperature", "rainfall", "humidity", "sunshine")
 HEADER = ("week", *VARIABLES, "cases")
-LIMITS = ((-100, 70), (0, 10000), (0, 100), (0, 1_000_000_000))
+LEGACY_HEADER = ("week", "temperature", "rainfall", "humidity", "cases")
+LIMITS = {
+    "temperature": (-100, 70), "rainfall": (0, 10000), "humidity": (0, 100),
+    "sunshine": (0, 24), "cases": (0, 1_000_000_000),
+}
 MAX_ROWS = 1000
 MAX_BYTES = 128 * 1024
 
 
 def parse_weekly(payload, selected):
-    if not selected or len(set(selected)) != len(selected) or not set(selected) <= set(VARIABLES):
-        raise ValueError("Select one to three distinct climate variables.")
     if len(payload) > MAX_BYTES:
         raise ValueError("The file exceeds 128 KiB.")
     try:
         reader = csv.reader(io.StringIO(payload.decode("utf-8-sig"), newline=""), strict=True)
-        if tuple(v.strip().lower() for v in next(reader, [])) != HEADER:
-            raise ValueError("Use the header week,temperature,rainfall,humidity,cases.")
+        header = tuple(v.strip().lower() for v in next(reader, []))
+        if header not in (HEADER, LEGACY_HEADER):
+            raise ValueError("Use the header " + ",".join(HEADER) + ".")
+        if selected is None:
+            selected = list(header[1:-1])
+        if not selected or len(set(selected)) != len(selected) or not set(selected) <= set(VARIABLES):
+            raise ValueError("Select one to four distinct climate variables.")
+        if header == LEGACY_HEADER and "sunshine" in selected:
+            raise ValueError("This file has no sunshine column. Uncheck Sunshine or use the new CSV template.")
         weeks, values = [], []
         missing = 0
         previous = None
@@ -30,8 +39,8 @@ def parse_weekly(payload, selected):
                 continue
             if len(weeks) >= MAX_ROWS:
                 raise ValueError("Use at most 1,000 weeks.")
-            if len(row) != len(HEADER):
-                raise ValueError(f"Line {reader.line_num} must have five columns.")
+            if len(row) != len(header):
+                raise ValueError(f"Line {reader.line_num} must have {len(header)} columns.")
             week = row[0].strip()
             try:
                 if not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", week):
@@ -43,7 +52,8 @@ def parse_weekly(payload, selected):
                 raise ValueError(f"Check {week}. Weeks must be consecutive, unique and in ascending order.")
             previous = monday
             numbers = []
-            for name, cell, bounds in zip(HEADER[1:], row[1:], LIMITS):
+            for name, cell in zip(header[1:], row[1:]):
+                bounds = LIMITS[name]
                 cell = cell.strip()
                 if not cell and name in VARIABLES and name not in selected:
                     missing += 1
@@ -61,11 +71,11 @@ def parse_weekly(payload, selected):
         raise ValueError("Use a valid UTF-8 CSV with comma-separated fields.") from None
     if len(weeks) < len(selected) + 2:
         raise ValueError(f"Provide at least {len(selected) + 2} weeks for this model.")
-    return weeks, values, missing
+    return weeks, values, missing, header, selected
 
 
 def fit_weekly(payload, selected, solver=np.linalg.pinv):
-    weeks, rows, missing = parse_weekly(payload, selected)
+    weeks, rows, missing, header, selected = parse_weekly(payload, selected)
     n = len(rows)
     x = np.array([[row[VARIABLES.index(key)] for key in selected] for row in rows])
     y = np.array([row[-1] for row in rows])
@@ -95,11 +105,11 @@ def fit_weekly(payload, selected, solver=np.linalg.pinv):
                    rmse=float(np.sqrt(sse / n)), mae=float(np.abs(residual).mean()))
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow([*HEADER, "fitted_cases", "residual"])
+    writer.writerow([*header, "fitted_cases", "residual"])
     series = []
     for week, row, fitted, delta in zip(weeks, rows, fit, residual):
         row[-1] = int(row[-1])
         writer.writerow([week, *row, fitted, delta])
-        series.append(dict(zip(HEADER, [week, *row]), fitted=float(fitted), residual=float(delta)))
+        series.append(dict(zip(header, [week, *row]), fitted=float(fitted), residual=float(delta)))
     return dict(rows=n, missing=missing, predictors=selected, terms=terms, metrics=metrics,
                 series=series, csv=output.getvalue())

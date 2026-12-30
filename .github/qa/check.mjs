@@ -514,9 +514,9 @@ async function checkRegression(browser, base) {
   const page = await browser.newPage({ serviceWorkers: 'block', acceptDownloads: true });
   const sample = readFileSync(join(import.meta.dirname, '../../assets/data/climate-sample.csv'), 'utf8').replaceAll('\r', '');
   const fixture = [
-    'week,temperature,rainfall,humidity,cases',
-    '2024-W01,21,,,2', '2024-W02,22,,,4', '2024-W03,23,,,3',
-    '2024-W04,24,,,6', '2024-W05,25,,,5'
+    'week,temperature,rainfall,humidity,sunshine,cases',
+    '2024-W01,,,,1,2', '2024-W02,,,,2,4', '2024-W03,,,,3,3',
+    '2024-W04,,,,4,6', '2024-W05,,,,5,5'
   ];
   const input = live ? sample : fixture.join('\n');
   const download = async id => {
@@ -533,31 +533,39 @@ async function checkRegression(browser, base) {
         const response = await route.fetch({ url: base + url.slice(site.length) });
         return route.fulfill({ response });
       }
-      const expected = live ? 'temperature,rainfall,humidity' : 'temperature';
+      const expected = live ? 'temperature,rainfall,humidity,sunshine' : 'sunshine';
       if (url !== endpoint + '?predictors=' + encodeURIComponent(expected) ||
           request.method() !== 'POST' || request.headers()['content-type'] !== 'text/csv' ||
           request.postData().replaceAll('\r', '') !== input) return route.abort();
       if (live) return route.continue();
       const series = fixture.slice(1).map(line => {
-        const [week, temp,,, cases] = line.split(',');
-        const fitted = Number(temp) * .8 - 14.4;
-        return {week, temperature:Number(temp), cases:Number(cases), fitted, residual:Number(cases) - fitted};
+        const [week,,,, sunshine, cases] = line.split(',');
+        const fitted = Number(sunshine) * .8 + 1.6;
+        return {week, sunshine:Number(sunshine), cases:Number(cases), fitted, residual:Number(cases) - fitted};
       });
       const csv = fixture.map((line, i) => line + ',' + (i === 0 ? 'fitted_cases,residual' :
         [series[i - 1].fitted, series[i - 1].residual].join(','))).join('\n');
       return route.fulfill({
         headers: { 'Access-Control-Allow-Origin': new URL(site).origin },
-        json: { rows:5, missing:10, predictors:['temperature'], series, csv,
+        json: { rows:5, missing:15, predictors:['sunshine'], series, csv,
           metrics:{ r2:.64, adjusted:.52, rmse:Math.sqrt(.72), mae:.8 },
-          terms:[{term:'intercept', estimate:-14.4}, {term:'temperature', estimate:.8}] }
+          terms:[{term:'intercept', estimate:1.6}, {term:'sunshine', estimate:.8}] }
       });
     });
     await page.goto(site + 'products/dengue/temporal.html');
     await page.locator('a[href="../regression-demo.html"]').click();
     await page.locator('#chart polyline').waitFor({state:'attached'});
+    assert.match(await page.locator('#point-info').innerText(), /33 cases/);
     assert.equal(await download('#download-sample'), sample);
     await page.locator('[value=upload]').check();
+    const sunshine = page.locator('input[value=sunshine]');
+    await page.locator('#dataset-file').setInputFiles({
+      name: 'legacy.csv', mimeType: 'text/csv', buffer: Buffer.from('week,temperature,rainfall,humidity,cases\n')
+    });
+    await page.waitForFunction(() => document.querySelector('input[value=sunshine]').disabled);
+    assert(!await sunshine.isChecked());
     if (!live) {
+      await page.locator('[value=temperature]').uncheck();
       await page.locator('[value=rainfall]').uncheck();
       await page.locator('[value=humidity]').uncheck();
     }
@@ -572,21 +580,25 @@ async function checkRegression(browser, base) {
     assert.equal(await page.locator('.demo-metrics dd').first().textContent(), live ? '0.623' : '0.640');
     assert.equal(await page.locator('#chart polyline').count(), 2);
     await page.locator('[data-view=scatter]').click();
+    await page.locator('#scatter-variable').selectOption('sunshine');
+    assert.match(await page.locator('#point-info').innerText(), /Sunshine \(h\/day\)/);
     assert.equal(await page.locator('#chart circle').count(), rows + 1);
     await page.locator('[data-view=residual]').click();
     await page.locator('#week').press('End');
     assert.match(await page.locator('#point-info').innerText(), live ? /2025-W52/ : /2024-W05/);
     const csv = (await download('#download-results')).trim().split('\n');
     assert.equal(csv.length, rows + 1);
-    assert.equal(csv[0], 'week,temperature,rainfall,humidity,cases,fitted_cases,residual');
+    assert.equal(csv[0], 'week,temperature,rainfall,humidity,sunshine,cases,fitted_cases,residual');
     for (const line of csv.slice(1)) {
-      const [,,,, actual, fitted, residual] = line.split(',').map(Number);
+      const [,,,, sunshineHours, actual, fitted, residual] = line.split(',').map(Number);
+      assert(sunshineHours >= 0 && sunshineHours <= 24);
       assert(Math.abs(actual - fitted - residual) < 1e-9);
     }
     const stats = (await download('#download-model')).trim().split('\n');
-    assert.equal(stats.length, live ? 5 : 3);
-    assert(Math.abs(Number(stats[2].split(',')[1]) - (live ? 2.138489946 : .8)) < 1e-8);
-    await page.locator('input[value=temperature]').uncheck();
+    assert.equal(stats.length, live ? 6 : 3);
+    assert.equal(stats.at(-1).split(',')[0], 'sunshine');
+    assert(Math.abs(Number(stats.at(-1).split(',')[1]) - (live ? -.0678090128 : .8)) < 1e-8);
+    await sunshine.uncheck();
     assert(await page.locator('#regression-results').isHidden());
   } finally {
     await page.context().close();

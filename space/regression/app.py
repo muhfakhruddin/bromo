@@ -112,9 +112,10 @@ async def run_regression(request: Request):
 
 
 @app.post("/api/v1/climate")
-async def run_climate(request: Request, predictors: str = ",".join(VARIABLES)):
+async def run_climate(request: Request, predictors: str | None = None):
     try:
-        return fit_weekly(await read_csv(request), predictors.split(","))
+        selected = predictors.split(",") if predictors is not None else None
+        return fit_weekly(await read_csv(request), selected)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 
@@ -140,7 +141,11 @@ def preview(text, selected):
                 f"Adjusted R² {scores['adjusted']:.3f} · RMSE {scores['rmse']:.2f} · MAE {scores['mae']:.2f}")
     terms = [[v if isinstance(v, str) or v is None else round(v, 6) for v in term.values()]
              for term in result["terms"]]
-    return overview, terms, list(csv.reader(io.StringIO(result["csv"])))[1:]
+    rows = list(csv.reader(io.StringIO(result["csv"])))
+    if "sunshine" not in rows[0]:
+        for row in rows[1:]:
+            row.insert(HEADER.index("sunshine"), "")
+    return overview, terms, rows[1:]
 
 
 sample_path = Path(__file__).with_name("climate-sample.csv")
@@ -150,7 +155,8 @@ if not sample_path.exists():
 with gr.Blocks(analytics_enabled=False, title="BROMO · Dengue & Climate") as landing:
     gr.Markdown(
         "# Dengue & Climate Regression\n"
-        "Explore weekly associations with temperature (°C), rainfall (mm) and humidity (%). "
+        "Explore weekly associations with temperature (°C), rainfall (mm), humidity (%) and "
+        "sunshine (mean hours per day over each week). For older files without sunshine, deselect it. "
         "**Synthetic data only.** This exercise fits historical values and does not forecast cases."
     )
     sample = gr.Textbox(label="Weekly CSV", lines=6, max_lines=9, value=sample_path.read_text())

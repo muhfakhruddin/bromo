@@ -8,7 +8,11 @@
   const chart = $('chart');
   const slider = $('week');
   const variable = $('scatter-variable');
-  const names = { temperature: 'Temperature (°C)', rainfall: 'Rainfall (mm)', humidity: 'Humidity (%)', intercept: 'Intercept' };
+  const names = { temperature: 'Temperature (°C)', rainfall: 'Rainfall (mm)', humidity: 'Humidity (%)',
+    sunshine: 'Sunshine (h/day)', intercept: 'Intercept' };
+  const sunshine = form.querySelector('input[value="sunshine"]');
+  const sunshineHelp = $('sunshine-help').textContent;
+  let legacyFile = false, includeSunshine = sunshine.checked, readingHeader = false;
   const metrics = { r2: 'R²', adjusted: 'Adjusted R²', rmse: 'RMSE', mae: 'MAE' };
   const labels = { trend: 'Weekly dengue cases', scatter: 'Climate and cases', residual: 'Weekly residuals' };
   const red = '#a61919', teal = '#116663';
@@ -150,6 +154,10 @@
   function reset() {
     result = null;
     view = 'trend';
+    const legacy = upload() && legacyFile;
+    sunshine.disabled = legacy;
+    sunshine.checked = !legacy && includeSunshine;
+    $('sunshine-help').textContent = legacy ? 'Unavailable in this five-column CSV.' : sunshineHelp;
     const count = selected().length;
     const pending = upload() ? !file.files.length : !sample;
     $('upload-area').hidden = !upload();
@@ -161,7 +169,7 @@
     status.textContent = !count ? 'Select a climate predictor.' : pending && upload() ? 'Choose a CSV to continue.' : '';
     $('model-type').textContent = count ? (count === 1 ? 'Simple' : 'Multiple') + ' linear regression' : '';
     slider.value = 0;
-    run.disabled = pending || !count;
+    run.disabled = pending || !count || readingHeader;
     draw();
   }
 
@@ -202,7 +210,22 @@
       ...result.terms.map(t => [t.term,t.estimate,t.se,t.p,t.lower,t.upper,result.rows,...keys.map(k => result.metrics[k])])];
     download('model-summary.csv', rows.map(row => row.join(',')).join('\r\n') + '\r\n');
   };
-  form.addEventListener('change', reset);
+  form.addEventListener('change', async event => {
+    if (event.target === sunshine) includeSunshine = sunshine.checked;
+    if (event.target === file) {
+      const current = file.files[0];
+      legacyFile = false;
+      readingHeader = !!current;
+      reset();
+      if (!current) return;
+      const text = await current.slice(0, 512).text().catch(() => '');
+      if (file.files[0] !== current) return;
+      const header = text.split(/\r?\n/, 1)[0].split(',').map(column => column.trim().toLowerCase());
+      legacyFile = header.join(',') === 'week,temperature,rainfall,humidity,cases';
+      readingHeader = false;
+    }
+    reset();
+  });
   form.onsubmit = async event => {
     event.preventDefault();
     if (run.disabled) return;
@@ -231,6 +254,7 @@
       status.textContent = 'The demo server is unavailable. Please try again.';
     } finally {
       for (const el of form.elements) el.disabled = false;
+      sunshine.disabled = upload() && legacyFile;
     }
   };
   reset();
@@ -240,7 +264,7 @@
     const rows = (await blob.text()).trim().split(/\r?\n/).slice(1);
     sample = {blob, series:rows.map(row => {
       const cells = row.split(',');
-      return {week:cells[0], cases:Number(cells[4])};
+      return {week:cells[0], cases:Number(cells.at(-1))};
     })};
     if (!upload()) reset();
   }).catch(() => {

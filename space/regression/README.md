@@ -12,15 +12,18 @@ Fit weekly case counts to one or more same-week climate predictors. This public
 demo accepts synthetic data only. Do not submit private or unpublished records.
 
 Use a comma-separated UTF-8 file, up to 128 KiB and 1,000 consecutive ISO weeks.
-The header is `week,temperature,rainfall,humidity,cases`. Use weekly mean
-temperature (°C), total rainfall (mm), mean relative humidity (%) and integer case
-counts. Only unselected climate columns may be blank. Use decimal points.
+The header is `week,temperature,rainfall,humidity,sunshine,cases`. Use weekly mean
+temperature (°C), total rainfall (mm), mean relative humidity (%), mean daily
+sunshine duration (hours/day, 0 to 24) and integer case counts. Divide the week's
+total sunshine hours by seven. Only unselected climate columns may be blank.
+Use decimal points. The previous five-column format is supported when sunshine
+is not selected. Without a predictor list the API uses all predictors in the header.
 The sample covers 2024-W01 through 2025-W52 and contains no surveillance data.
 
 ## Interface
 
 The Gradio form runs the least-squares fit on ZeroGPU. The website uses the CPU
-endpoint `POST /api/v1/climate?predictors=temperature,rainfall,humidity` with
+endpoint `POST /api/v1/climate?predictors=temperature,rainfall,humidity,sunshine` with
 `Content-Type: text/csv`. Select a subset by changing the comma-separated list.
 The JSON response includes the weekly series, fitted values, residuals, coefficients,
 classical standard errors, two-sided p-values, 95% confidence intervals and fit
