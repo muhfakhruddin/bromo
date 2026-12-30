@@ -8,19 +8,20 @@ app_file: app.py
 
 # BROMO Regression Demo
 
-This Space fits simple linear regression on CPU. Supply synthetic UTF-8 CSV
-with the columns `x,y`. It returns coefficients and a CSV of fitted values
-and residuals. The demo does not estimate disease incidence or store files.
+Supply synthetic UTF-8 CSV with the columns `x,y` and 3 to 1,000 rows
+(128 KiB maximum). The demo fits a straight line and returns coefficients,
+fitted values and residuals. Do not submit personal or unpublished data.
 
 | Request | Response |
 | --- | --- |
 | `GET /health` | JSON service status |
 | `POST /api/v1/regression` with `Content-Type: text/csv` | JSON with `rows`, `slope`, `intercept` and `csv` |
 
-Run this directory as a standalone Space. The Gradio SDK is required for
-[ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu). FastAPI serves the
-endpoint alongside the mounted Gradio landing page. This calculation does
-not request a GPU. Local compatibility does not establish hosted compatibility.
+The [BROMO Space](https://huggingface.co/spaces/azharhf/bromo-regression)
+serves FastAPI and Gradio together. The website posts CSV to FastAPI over
+HTTPS and uses CPU for small inputs. The Gradio form on the Space runs the
+same least-squares fit with PyTorch on [ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
+Local previews use CPU for both paths.
 
 For a local test, install the requirements into a virtual environment. In
 PowerShell, set `$env:BROMO_BIND = '127.0.0.1'` and
@@ -30,7 +31,7 @@ terminal at the BROMO repository root, run
 [Regression Demo](http://127.0.0.1:8371/products/regression-demo.html).
 The sample yields a slope of 2 and an intercept of 1.
 
-Once the BROMO Space is available, verify `/health`, CORS and CSV processing
-on its HTTPS origin. Set the demo form's `data-api` to that origin and add
-the same origin to the page's `connect-src` and the matching QA expectation.
-Check the GitHub Pages candidate and its downloaded CSV before publication.
+To update the Space, deploy only this directory at its root. Check
+`https://azharhf-bromo-regression.hf.space/health` and verify the downloaded
+CSV using the GitHub Pages origin. The API rejects browser uploads from
+unlisted origins. It is public and does not authenticate callers.

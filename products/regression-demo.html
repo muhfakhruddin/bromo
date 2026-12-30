@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com http://127.0.0.1:7860">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com https://azharhf-bromo-regression.hf.space http://127.0.0.1:7860">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Regression Demo | BROMO</title>
   <meta name="description" content="Try simple linear regression with synthetic CSV data and download the results.">
@@ -77,13 +77,13 @@
       <h1 class="model-section-title">Regression Demo</h1>
       <p>Fit a straight line to sample data and download the fitted values and residuals.</p>
     </header>
-    <p class="demo-notice"><strong>Use synthetic data only.</strong> The CSV is sent to the demo server. Do not use identifiable information or unpublished research data. This tool demonstrates the workflow with a simple model.</p>
+    <p class="demo-notice"><strong>Use synthetic data only.</strong> The website sends your CSV to the BROMO demo on Hugging Face. Do not upload personal information or unpublished research data.</p>
     <div class="demo-grid">
       <section class="demo-panel" aria-labelledby="dataset-title">
         <h2 id="dataset-title">Dataset</h2>
         <p id="file-help">Use a UTF-8 CSV with columns <code>x,y</code>, 3 to 1,000 rows, and a maximum size of 128 KiB.</p>
         <noscript><p>JavaScript is required to run this demo.</p></noscript>
-        <form id="regression-form" data-api="" hidden>
+        <form id="regression-form" data-api="https://azharhf-bromo-regression.hf.space" hidden>
           <label for="dataset-file">Choose a CSV file</label>
           <input type="file" id="dataset-file" accept=".csv,text/csv" aria-describedby="file-help" required>
           <div class="demo-actions">

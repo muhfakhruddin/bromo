@@ -9,7 +9,9 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const menu = ['Home', 'Research Products', 'Vector-Web', 'Publications', 'About'];
 const destinations = ['index.html', 'products.html', 'vector-web.html', 'publications.html', 'about.html'];
-const required = [...destinations, 'products/pneumonia/index.html',
+const regressionDemo = 'products/regression-demo.html';
+const regressionOrigin = 'https://azharhf-bromo-regression.hf.space';
+const required = [...destinations, regressionDemo, 'products/pneumonia/index.html',
   ...['index', 'host-vector', 'temporal', 'intermittent', 'spatiotemporal']
     .map(name => 'products/dengue/' + name + '.html')];
 const report = [];
@@ -214,7 +216,10 @@ async function checkPage(page, base, file, links, ids, warnings) {
   }
   assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
   const connectPolicy = 'connect-src https://cloudflareinsights.com' +
-    (file === 'products/regression-demo.html' ? ' http://127.0.0.1:7860' : '');
+    (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' : '');
+  if (file === regressionDemo) {
+    assert.equal(await page.locator('#regression-form').getAttribute('data-api'), regressionOrigin);
+  }
   assert(policy.split('; ').includes(connectPolicy), file + ': unexpected connect policy');
   assert.equal(await page.locator('script[data-cf-beacon]').count(), 0, file + ': analytics on localhost');
   assert(!policy.includes('unsafe-'), file + ': unsafe CSP');
@@ -501,6 +506,53 @@ async function checkMap(page, base) {
   await page.locator('.reset-view').click();
 }
 
+async function checkRegression(browser, base) {
+  const site = 'https://muhfakhruddin.github.io/bromo/';
+  const endpoint = regressionOrigin + '/api/v1/regression';
+  const page = await browser.newPage({ serviceWorkers: 'block', acceptDownloads: true });
+  const live = process.env.BROMO_TEST_SPACE === '1';
+  const sample = 'x,y\n1,3\n2,5\n3,7\n4,9\n';
+  const csv = 'x,y,fitted_y,residual\n1.0,3.0,3.0,0.0\n2.0,5.0,5.0,0.0\n3.0,7.0,7.0,0.0\n4.0,9.0,9.0,0.0\n';
+  const download = async id => {
+    const pending = page.waitForEvent('download');
+    await page.locator(id).click();
+    const file = await pending;
+    return readFileSync(await file.path(), 'utf8').replaceAll('\r', '');
+  };
+  try {
+    await page.route('**/*', async route => {
+      const request = route.request();
+      const url = request.url();
+      if (url.startsWith(site)) {
+        const response = await route.fetch({ url: base + url.slice(site.length) });
+        return route.fulfill({ response });
+      }
+      if (url !== endpoint || request.method() !== 'POST' ||
+          request.headers()['content-type'] !== 'text/csv' || request.postData() !== sample) {
+        return route.abort();
+      }
+      if (live) return route.continue();
+      return route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': new URL(site).origin },
+        json: { rows: 4, slope: 2, intercept: 1, csv }
+      });
+    });
+    await page.goto(site + regressionDemo);
+    assert.equal(await download('#download-sample'), sample);
+    await page.locator('#dataset-file').setInputFiles({
+      name: 'sample.csv', mimeType: 'text/csv', buffer: Buffer.from(sample)
+    });
+    const response = page.waitForResponse(endpoint);
+    await page.locator('#regression-form button[type="submit"]').click();
+    assert.equal((await response).status(), 200);
+    await page.locator('#regression-results').waitFor();
+    assert.deepEqual(await page.locator('.demo-metrics dd').allTextContents(), ['4', '1', '2']);
+    assert.equal(await download('#download-results'), csv);
+  } finally {
+    await page.context().close();
+  }
+}
+
 async function checkAnalytics(browser, base) {
   const site = 'https://muhfakhruddin.github.io/bromo/';
   const beacon = 'https://static.cloudflareinsights.com/beacon.min.js';
@@ -574,6 +626,10 @@ async function run() {
     stage = 'analytics';
     await checkAnalytics(browser, base);
     log('PASS analytics origin, CSP and blocked script fallback');
+    stage = 'regression demo';
+    await checkRegression(browser, base);
+    log('PASS regression upload and CSV download (' +
+      (process.env.BROMO_TEST_SPACE === '1' ? 'live Space' : 'offline fixture') + ')');
     stage = 'recovery pages';
     const recovery = await browser.newPage();
     try {
