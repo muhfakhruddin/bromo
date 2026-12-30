@@ -1,0 +1,96 @@
+.regression-demo {
+  padding-block: clamp(1.25rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem);
+}
+
+.demo-heading {
+  padding-block: 2.2rem 1.5rem;
+}
+
+.demo-heading h1 {
+  margin-block: 0.65rem 0.5rem;
+}
+
+.demo-notice {
+  padding: 1rem 1.25rem;
+  background: #f5ede8;
+  border-inline-start: 3px solid var(--bromo-dark-red);
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.demo-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #ded5d0;
+  background: var(--bromo-white);
+}
+
+.demo-panel h2 {
+  margin-top: 0;
+}
+
+.demo-panel label {
+  display: block;
+  margin-block: 1rem 0.4rem;
+  font-weight: 600;
+}
+
+.demo-panel input {
+  max-width: 100%;
+  font: inherit;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.demo-panel button {
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.demo-panel button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.demo-panel .demo-secondary {
+  background: var(--bromo-white);
+  color: var(--bromo-dark-red);
+  border: 1px solid var(--bromo-dark-red);
+}
+
+.demo-panel :is(button, input):focus-visible {
+  outline: 2px solid var(--bromo-dark-red);
+  outline-offset: 3px;
+}
+
+.demo-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.75rem;
+  margin-block: 1.1rem;
+}
+
+.demo-metrics dd {
+  margin: 0;
+  color: var(--bromo-dark-red);
+  font-size: 1.35rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .demo-grid {
+    grid-template-columns: 1fr;
+  }
+}

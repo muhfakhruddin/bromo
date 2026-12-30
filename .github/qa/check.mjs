@@ -213,7 +213,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
   assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
-  assert(policy.split('; ').includes('connect-src https://cloudflareinsights.com'));
+  const connectPolicy = 'connect-src https://cloudflareinsights.com' +
+    (file === 'products/regression-demo.html' ? ' http://127.0.0.1:7860' : '');
+  assert(policy.split('; ').includes(connectPolicy), file + ': unexpected connect policy');
   assert.equal(await page.locator('script[data-cf-beacon]').count(), 0, file + ': analytics on localhost');
   assert(!policy.includes('unsafe-'), file + ': unsafe CSP');
   assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'),
