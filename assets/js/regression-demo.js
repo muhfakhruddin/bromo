@@ -173,6 +173,7 @@
   }
 
   function inspectLag(key, lag) {
+    $('lag-bars').classList.toggle('redraw', activeKey !== key);
     activeKey = key;
     activeLag = lag;
     const {scores, peaks, end} = analysis;
@@ -283,6 +284,9 @@
     const row = series[index];
     if (!row) return;
     slider.value = index;
+    const guide = chart.querySelector('.guide');
+    guide.setAttribute('x1', points[index][0]);
+    guide.setAttribute('x2', points[index][0]);
     marker.setAttribute('cx', points[index][0]);
     marker.setAttribute('cy', points[index][1]);
     const detail = [row.week, row.cases + ' cases'];
@@ -338,6 +342,7 @@
       line(points, teal);
       if (fit.length) line(fit.map((n, i) => [x(i), y(n)]), red, '6 3');
     }
+    svg(chart, 'line', {class:'guide', y1:16, y2:219});
     marker = svg(chart, 'circle', {r:5, fill:red,stroke:'white','stroke-width':2});
     $('legend').textContent = residual ? 'Observed minus fitted · cases' :
       scatter ? 'Observed cases by ' + names[variable.value].toLowerCase() : 'Observed cases';
@@ -374,10 +379,10 @@
     if (!w) return;
     const h = exporting ? 520 : 268;
     const scale = exporting ? 2 : Math.min(3, window.devicePixelRatio || 1);
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
+    if (canvas.width !== Math.round(w * scale)) canvas.width = Math.round(w * scale);
+    if (canvas.height !== Math.round(h * scale)) canvas.height = Math.round(h * scale);
     const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, w, h);
     const ink = '#242126', muted = '#5a5556', band = '#c7daf6';
@@ -438,6 +443,10 @@
       }
       stroke([xy(i, row.lower), xy(i, row.upper)], '#9ebce7', 2);
     });
+    if (!exporting) {
+      const selectedX = x(cut + Number(step.value));
+      stroke([[selectedX, top], [selectedX, bottom]], '#6687aa', 1, [2, 4]);
+    }
     stroke([[x(cut), top], [x(cut), bottom]], muted, 1, [3, 3]);
     text('Origin', x(cut) - 4, top - 6, muted, 'right');
     stroke(history.map((d, i) => [x(i), y(d.cases)]), ink, 2);
@@ -686,6 +695,7 @@
     if (steps) url.searchParams.set('horizon', steps);
     url.searchParams.set('lags', lags.join(','));
     const enabled = [...form.elements].filter(el => !el.disabled);
+    form.setAttribute('aria-busy', 'true');
     $('lag-study').disabled = true;
     for (const el of enabled) el.disabled = true;
     status.textContent = 'Fitting the model…';
@@ -713,6 +723,7 @@
       status.textContent = 'The demo server is unavailable. Please try again.';
     } finally {
       for (const el of enabled) el.disabled = false;
+      form.removeAttribute('aria-busy');
       $('lag-study').disabled = false;
       syncLags();
     }

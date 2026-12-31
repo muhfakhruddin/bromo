@@ -36,3 +36,26 @@
 .study-controls details a { color:#761622; text-decoration:underline; }
 @media(max-width:1000px) { .study-locations { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:560px) { .study-locations { grid-template-columns:minmax(0,1fr); } }
+
+#study-plot { cursor: crosshair; }
+#study-compare:not([hidden]) {
+  display:grid; gap:12px; padding:20px 0;
+  border-block:1px solid #dccfc6;
+}
+#study-compare label {display:grid; grid-template-columns:4em 1fr auto; gap:14px; align-items:center;}
+#study-compare meter { width:100%; height:20px; }
+#study-compare meter::-webkit-meter-bar {background:#ede7e1;border:0;}
+#study-compare meter::-webkit-meter-optimum-value { background:#206663; }
+#study-compare label:last-child meter::-webkit-meter-optimum-value { background:#942435; }
+@media(prefers-reduced-motion:no-preference) {
+  #study-plot rect {transition:fill .14s;}
+  #study-plot rect, #study-compare meter {transform-origin:bottom;transform-box:fill-box;animation:grow-count .48s ease-out backwards;}
+  #study-compare meter {transform-origin:left;animation-name:compare-in;}
+  @keyframes grow-count {from{transform:scaleY(.04)}}
+  @keyframes compare-in {from{transform:scaleX(0)}}
+  .study-options [aria-busy=true]::after {
+    content:""; display:block; height:2px; width:30%; background:#962837;
+    animation:fit-in-progress 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes fit-in-progress {to {transform:translateX(220%)}}
+}
