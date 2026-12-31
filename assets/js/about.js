@@ -139,6 +139,9 @@
   hub.append(document.querySelector('.footer-brand img').cloneNode());
   hub.onclick = () => { input.value = ''; filterTeam(); };
   orbit.append(hub);
+  const caption = document.createElement('p');
+  caption.className = 'orbit-caption';
+  caption.textContent = 'Select an institution to filter the team.';
   const branches = institutions.map((group, i) => {
     const angle = 2 * Math.PI * i / institutions.length - Math.PI / 2;
     const x = 180 + Math.cos(angle) * 145, y = 103 + Math.sin(angle) * 76;
@@ -157,12 +160,18 @@
       input.value = node.getAttribute('aria-pressed') === 'true' ? '' : title.dataset.alias || title.textContent;
       filterTeam();
     };
-    node.onpointerenter = node.onfocus = () => path.classList.add('lit');
-    node.onpointerleave = node.onblur = () => path.classList.toggle('lit', node.getAttribute('aria-pressed') === 'true');
+    node.onpointerenter = node.onfocus = () => {
+      path.classList.add('lit');
+      caption.textContent = node.title;
+    };
+    node.onpointerleave = node.onblur = () => {
+      path.classList.toggle('lit', node.getAttribute('aria-pressed') === 'true');
+      caption.textContent = orbit.querySelector('[aria-pressed=true]')?.title || 'Select an institution to filter the team.';
+    };
     orbit.append(node);
     return {node, path, group};
   });
-  search.after(orbit);
+  search.after(orbit, caption);
   function filterTeam() {
     const query = input.value.trim().toLowerCase();
     let people = 0, groups = 0;
@@ -183,6 +192,7 @@
       node.setAttribute('aria-pressed', selected);
       path.classList.toggle('lit', selected);
     }
+    caption.textContent = orbit.querySelector('[aria-pressed=true]')?.title || 'Select an institution to filter the team.';
     search.querySelector('[role="status"]').textContent = people
       ? people + (people === 1 ? ' researcher' : ' researchers') + ' · ' +
         groups + (groups === 1 ? ' institution' : ' institutions')

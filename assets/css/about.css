@@ -442,3 +442,23 @@
   }
 }
 @media print { .institution-orbit {display:none;} }
+
+@media (min-width:901px) {
+  .team-directory:has(.institution-orbit [aria-pressed=true]) .team-institutions {
+    align-self:end;
+    margin-block-end:40px;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .team-directory:has(.institution-orbit [aria-pressed=true]) .team-institutions > li:not([hidden]) {
+    animation:institution-in .36s ease-out;
+  }
+  @keyframes institution-in {from {opacity:.5;translate:0 7px;}}
+}
+.orbit-caption {
+  font:500 14px/1.45 var(--sans);
+  min-height:3em;
+  color:#704438;
+  text-align:center;
+  margin:12px auto 0;
+}
