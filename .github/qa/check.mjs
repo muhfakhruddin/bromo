@@ -21,6 +21,30 @@ function log(message) {
   report.push(message);
 }
 
+async function checkReadingPosition(page, base) {
+  await page.goto(base + 'index.html');
+  await page.evaluate(() => document.fonts.ready);
+  for (const id of ['vector-web', 'publications']) {
+    const card = page.locator('#' + id + ' .model-placeholder');
+    const drift = await card.evaluate(async el => {
+      const label = el.querySelector('.model-placeholder-label');
+      const edge = el.getBoundingClientRect().top + scrollY - innerHeight;
+      const positions = [];
+      const sample = () => positions.push(label.getBoundingClientRect().top + scrollY);
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      for (const offset of [0, 42, 47, 42, 47]) {
+        scrollTo(0, edge + offset);
+        for (let i = 0; i < 5; i++) {
+          await frame();
+          sample();
+        }
+      }
+      return Math.max(...positions) - Math.min(...positions);
+    });
+    assert(drift < 1, id + ' label moved at the viewport edge');
+  }
+}
+
 async function checkScrollReplay(page, base) {
   const image = base + 'assets/images/library.svg';
   let finish;
@@ -904,6 +928,9 @@ async function run() {
     stage = 'interactive mountain';
     await checkTerrain(page, base);
     log('PASS mountain rotation and keyboard reset');
+    stage = 'reading position';
+    await checkReadingPosition(page, base);
+    log('PASS stable labels at the viewport edge');
     stage = 'scroll replay';
     await checkScrollReplay(page, base);
     log('PASS scroll replay and reduced motion');

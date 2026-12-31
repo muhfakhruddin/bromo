@@ -124,16 +124,6 @@
     background: radial-gradient(circle at calc(100% - 4px) 50%, currentColor 3px, transparent 3.5px),
       linear-gradient(currentColor, currentColor) left center / calc(100% - 4px) 1px no-repeat;
   }
-  .model-section-grid .motion-draw .model-step::after { animation-duration: .74s; }
-
-  .motion-draw .model-step::after {
-    animation: rule-in 580ms var(--motion-ease);
-  }
-
-  @keyframes rule-in {
-    from { transform: scaleX(0); }
-  }
-
   :is(.model-placeholder, .contact-details, #team):target {
     animation: highlight-target 1250ms var(--motion-ease);
   }
@@ -163,21 +153,35 @@
     transform-origin: center;
   }
 
-  .product-art { position: relative; }
-  .product-card.motion-draw :is(.product-art, .plate)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #fcfaf8;
-    transform: scaleX(0);
-    transform-origin: right;
-    animation: uncover .72s var(--motion-ease) backwards;
-    pointer-events: none;
+  @supports (animation-timeline: view()) {
+    /* Keep the viewport as the scroll source for artwork inside clipped cards. */
+    .product-card:has(.product-art), .approach-card:has(.method-art) {
+      overflow: clip;
+    }
+
+    :is(.product-art, .product-card .plate, .method-art, .lead-person img,
+        .team-institutions > li img, .library-cover > img, .research-figure > img, .atlas-chart) {
+      animation: illustration-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    @keyframes illustration-depth {
+      from { scale: .945; opacity: .68; }
+      to { scale: 1; opacity: 1; }
+    }
+
+    .model-section-grid .section-label::before, .model-step::after {
+      transform-origin: left;
+      animation: connector linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    @keyframes connector {
+      from { transform: scaleX(.22); }
+      to { transform: scaleX(1); }
+    }
   }
-  .product-card.motion-draw:nth-child(2) :is(.product-art, .plate)::after {
-    animation-delay: .1s;
-  }
-  @keyframes uncover { from { transform: scaleX(.98); } }
 
   .model-index a::after, .reference-index a::after,
   .atlas-figure button, .publisher span, .study-panel button, .download,
@@ -221,8 +225,8 @@
     from { box-shadow: inset 0 -3px #b76c5d; }
   }
 
-  .paper, .model-placeholder { position: relative; }
-  .paper::before, .model-placeholder::before {
+  .paper { position: relative; }
+  .paper::before {
     content: "";
     position: absolute;
     inset: 0 auto auto 0;
@@ -232,15 +236,11 @@
     scale: 0 1;
     background: var(--bromo-red);
     pointer-events: none;
-    transition: scale .4s var(--motion-ease);
+    transition: scale .32s var(--motion-ease);
   }
-  :is(.paper,.model-placeholder).motion-draw::before {
-    animation: section-mark 1.1s var(--motion-ease);
-  }
-  :is(.paper,.model-placeholder):is(:hover,:focus-within)::before { scale: 1; }
-  @keyframes section-mark {
-    0% { scale: 0 1; }
-    45%, 65% { scale: 1 1; }
+  .paper:focus-within::before { scale: 1; }
+  @media (hover: hover) {
+    .paper:hover::before { scale: 1; }
   }
 
   #lag-bars button[aria-pressed="true"] circle {
@@ -260,11 +260,11 @@
   .about-network { pointer-events: bounding-box; }
 
   .team-institutions > li img {
-    transition: scale 300ms var(--motion-ease);
+    transition: transform 300ms var(--motion-ease);
   }
 
   @media (hover: hover) {
-    .team-institutions > li:hover img { scale: 1.04; }
+    .team-institutions > li:hover img { transform: scale(1.04); }
   }
 
 }

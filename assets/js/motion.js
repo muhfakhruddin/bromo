@@ -14,7 +14,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.2,.75,.22,1)';
   const running = new Set();
-  let entrance, exit;
+  let entrance, exit, started = false;
   const timelines = new Map();
 
   function sequence(element) {
@@ -39,46 +39,22 @@
     if (!reduce.matches && !document.hidden) entrance?.observe(target);
   });
 
-  function drawPlate(canvas) {
-    const draw = plates.get(canvas);
-    const timeline = sequence(canvas);
-    const state = { progress: 0 };
-    timeline.to(state, {
-      progress: 1, duration: 1.4, ease: 'sine.inOut',
-      onUpdate: () => draw(state.progress)
-    });
-  }
-
   function lift(element, distance, delay = 0) {
     play(element, [{ translate: '0 ' + distance + 'px' }, { translate: '0 0' }], 620, delay);
   }
 
   function revealTitle(title) {
-    const hero = title.matches('h1');
     const label = title.previousElementSibling;
     if (label?.matches('.hero-eyebrow, .section-label, .product-code, .climate-label')) {
-      play(label, [{ translate: '-20px 0' }, { translate: '0 0' }], 480);
+      play(label, [{ translate: '-14px 0' }, { translate: '0 0' }], 460);
     }
-    if (hero) lift(title, 32);
-    else play(title, [
-      { translate: '0 24px', clipPath: 'inset(-10% -5% 76% -5%)' },
-      { translate: '0 0', clipPath: 'inset(-10% -5% -12% -5%)' }
-    ], 640);
-    if (!hero) return;
-
+    lift(title, 20);
     const support = title.closest('section').querySelectorAll(
       '.hero-subtitle, .hero-description, .product-detail-lead, .products-intro'
     );
     support.forEach((el, i) => lift(el, 22, 90 + i * 85));
     const tags = title.closest('.product-detail-hero')?.querySelectorAll('.product-tags .product-tag');
     tags?.forEach((el, i) => lift(el, 15, 140 + i * 55));
-  }
-
-  function revealFigure(figure, delay = 0) {
-    play(figure, [
-      { clipPath: 'inset(0 100% 0 0)' },
-      { clipPath: 'inset(0 0% 0 0)' }
-    ], 950, delay);
   }
 
   function drawNetwork(network) {
@@ -98,49 +74,16 @@
     if (element.matches(':focus-within, :target') || element.closest(':target:not(main)')) return;
     if (element.matches('.about-trace')) return trace?.start();
     if (element.matches('.about-network')) return drawNetwork(element);
-    if (element.matches('.model-step')) {
-      element.parentElement.classList.add('motion-draw');
-      return;
-    }
-
-    if (plates.has(element)) return drawPlate(element);
-    if (element.matches('h1, h2')) return revealTitle(element);
-    if (element.matches('.library-cover > img, .research-figure > img, .atlas-chart')) {
-      play(element, [
-        { translate: '0 20px', scale: '.96' },
-        { translate: '0 0', scale: '1' }
-      ], 850);
-      return;
-    }
-
-    if (element.matches('.model-placeholder, .paper')) {
-      element.classList.add('motion-draw');
-      const label = element.querySelector('.model-placeholder-label');
-      if (label) lift(label, 14);
-      return;
-    }
-
+    if (plates.has(element)) return plates.get(element).enter();
     if (element.matches('.contact-details')) return animateIcon(element);
-    if (element.matches('.lead-person img, .team-institutions > li')) return lift(element, 20);
-
-    const previous = element.previousElementSibling;
-    const delay = previous && previous.offsetTop === element.offsetTop
-      ? Math.min([...element.parentElement.children].indexOf(element), 3) * 100 : 0;
-    if (element.matches('.product-card')) {
-      element.classList.add('motion-draw');
-      return;
-    }
-    const art = element.querySelector('.method-art');
-    if (art) return revealFigure(art, delay);
     if (element.matches('.focus-area')) {
       const icon = element.querySelector('.about-icon');
       if (icon) sequence(element).from(icon, {
-        y: 22, duration: .64, clearProps: 'transform'
-      }, delay / 1000);
+        y: 10, duration: .55, clearProps: 'transform'
+      });
       animateIcon(element);
       return;
     }
-    lift(element, 22, delay);
   }
 
   // Coordinates follow the decorative illustration.
@@ -226,7 +169,7 @@
     if (now >= skipUntil || document.hidden) {
       timelines.forEach(timeline => timeline.progress(1));
       running.forEach(animation => animation.cancel());
-      document.querySelectorAll('.product-card.motion-draw').forEach(el => el.classList.remove('motion-draw'));
+      plates.forEach(plate => plate.rest());
       trace?.reset();
     }
     skipUntil = now + 180;
@@ -259,15 +202,18 @@
     entrance?.disconnect();
     exit?.disconnect();
     entrance = exit = null;
-    document.querySelectorAll('.motion-draw').forEach(el => el.classList.remove('motion-draw'));
+    plates.forEach(plate => plate.rest());
     trace?.reset();
     running.forEach(animation => animation.cancel());
     timelines.forEach(timeline => timeline.progress(1));
     timelines.clear();
     if (reduce.matches || document.hidden) return;
 
-    // Keep the entry margin larger than the vertical travel to avoid edge flicker.
+    // Only decorative elements replay. Re-arm after they leave the viewport.
     const header = document.querySelector('.site-header').offsetHeight;
+    const title = document.querySelector('main h1');
+    if (title && !scrollY && !location.hash && !started) revealTitle(title);
+    started = true;
     entrance = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
@@ -275,7 +221,7 @@
         exit.observe(target);
         if (performance.now() >= skipUntil && !document.hidden) reveal(target);
       }
-    }, { rootMargin: `-${header + 44}px 0px -44px 0px` });
+    }, { rootMargin: `-${header}px 0px 0px 0px` });
     exit = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) continue;
@@ -284,19 +230,14 @@
         for (const animation of running) {
           if (target.contains(animation.effect.target)) animation.cancel();
         }
-        target.classList.remove('motion-draw');
-        if (target.matches('.model-step')) target.parentElement.classList.remove('motion-draw');
+        plates.get(target)?.rest();
         if (target.matches('.about-trace')) trace.reset();
         entrance.observe(target);
       }
-    }, { rootMargin: `-${header}px 0px 0px 0px` });
+    }, { rootMargin: '60px 0px' });
 
-    document.querySelectorAll([
-      'main h1', 'main > section:not(:first-child) h2', '.paper-group h2', '.paper', '.model-placeholder',
-      '.library-cover > img', '.research-figure > img', '.atlas-chart', '.model-step', '.product-card',
-      '.approach-card', '.focus-area', '.team-institutions > li',
-      '.about-network', '.contact-details', '.lead-person img'
-    ].join(',')).forEach(element => entrance.observe(element));
+    document.querySelectorAll('.focus-area, .about-network, .contact-details')
+      .forEach(element => entrance.observe(element));
     plates.forEach((_, canvas) => entrance.observe(canvas));
     const image = document.querySelector('.about-landscape');
     if (image && trace) {

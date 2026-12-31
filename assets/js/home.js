@@ -419,14 +419,22 @@
   function plate(el, kind) {
     const g = el.getContext('2d');
     g.scale(2, 2);
-    const strokes = [];
-    const line = (pts, ...style) => strokes.push(() => ink(g, pts, ...style));
-    function grid() {
-      for (let i = 0; i < 24; i++)
-        for (let j = 0; j < 12; j++) dot(g, i * 24 + 17, j * 23 + 12, 1.1, '#d6c8c4');
-    }
+    const line = (pts, ...style) => ink(g, pts, ...style);
+    let paint;
     if (kind < 2) {
+      const dots = new Path2D();
+      for (let i = 0; i < 24; i++) {
+        for (let j = 0; j < 12; j++) {
+          dots.moveTo(i * 24 + 18.1, j * 23 + 12);
+          dots.arc(i * 24 + 17, j * 23 + 12, 1.1, 0, tau);
+        }
+      }
+      function grid() {
+        g.fillStyle = '#d6c8c4';
+        g.fill(dots);
+      }
       if (kind === 0) {
+        grid();
         for (let j = 0; j < 18; j++) {
           const pts = loop(220, (u) => {
             const t = u * tau,
@@ -449,7 +457,7 @@
           [381, 212],
           [274, 193],
         ];
-        for (const [a, b] of [
+        const edges = [
           [0, 1],
           [0, 2],
           [1, 2],
@@ -465,53 +473,111 @@
           [5, 6],
           [6, 7],
           [7, 8],
-        ])
-          line([pts[a], pts[b]], red, 1.6);
-        for (const pt of pts) strokes.push(() => pin(g, ...pt, 6));
+        ];
+        for (const [a, b] of edges) line([pts[a], pts[b]], red, 1.6);
+        for (const pt of pts) pin(g, ...pt, 6);
+
+        const map = el.cloneNode();
+        map.getContext('2d').drawImage(el, 0, 0);
+        const route = [0, 1, 3, 4, 6, 7, 8, 2, 0].map(i => pts[i]);
+        paint = (t, strength) => {
+          g.drawImage(map, 0, 0, 600, 275);
+          if (!strength) return;
+          const step = t * (route.length - 1);
+          const i = min(Math.floor(step), route.length - 2);
+          const [x, y] = route[i].map((v, axis) => v + (route[i + 1][axis] - v) * (step - i));
+          g.globalAlpha = strength;
+          line([...route.slice(0, i + 1), [x, y]], '#dc4925', 3);
+          dot(g, x, y, 21, 'rgba(190,45,22,.13)');
+          ring(g, x, y, 14, red, 1);
+          pin(g, x, y, 7);
+          g.globalAlpha = 1;
+        };
       } else {
-        for (let j = 8; j >= 0; j--) {
-          const y = 96 + j * 11;
-          const pts = [
-            [72, y],
-            [302, y - 79],
-            [523, y],
-            [292, y + 74],
-            [72, y],
-          ];
-          line(pts, j === 0 ? red : '#a78178', 1.4, paper);
-          if (!j)
-            for (let i = 0; i < 7; i++)
-              line(
-                [
-                  [161 + 19 * i, 95 + 6 * i],
-                  [313 + 19 * i, 44 + 6 * i],
-                ],
-                '#8e3936',
-                1.7,
-              );
-        }
+        paint = (t, strength) => {
+          grid();
+          for (let j = 8; j >= 0; j--) {
+            const lift = strength * (1 - j / 8);
+            const y = 96 + j * 11 - 14 * lift;
+            const x = 52 * lift * (2 * t - 1);
+            g.save();
+            g.translate(x, y);
+            g.rotate((t - .5) * .12 * lift);
+            const edge = [[72, 0], [302, -79], [523, 0], [292, 74], [72, 0]];
+            line(edge, j ? '#a78178' : red, 1.4, paper);
+            if (!j) {
+              for (let i = 0; i < 7; i++) {
+                line([[161 + 19 * i, -1 + 6 * i], [313 + 19 * i, -52 + 6 * i]], '#8e3936', 1.7);
+              }
+            }
+            g.restore();
+          }
+        };
       }
     } else {
-      for (let j = 0; j < 25; j++)
-        line(
-          loop(120, (u) => [u * 540 + 3, 133 + 89 * sin(u * 6.5 + j * 0.09)]),
-          '#a4473b',
-          0.96,
-        );
+      const waves = Array.from({ length: 25 }, (_, j) => {
+        const path = new Path2D();
+        const point = u => [u * 540 + 3, 133 + 89 * sin(u * 6.5 + j * .09)];
+        for (let i = 0; i <= 120; i++) path.lineTo(...point(i / 120));
+        return { path, point };
+      });
+      paint = (t, strength) => {
+        for (const [i, curve] of waves.entries()) {
+          g.save();
+          const phase = i / (waves.length - 1);
+          const offset = strength * sin(t * tau - phase * PI);
+          g.translate(12 * strength + offset * 11, offset * 22);
+          g.strokeStyle = '#a4473b';
+          g.lineWidth = .96;
+          g.stroke(curve.path);
+          if (strength && i % 6 === 0) {
+            g.globalAlpha = strength;
+            pin(g, ...curve.point(t), 3);
+          }
+          g.restore();
+        }
+      };
     }
 
-    let drawn = 0;
-    function draw(progress) {
-      const count = Math.ceil(progress * strokes.length);
-      if (count < drawn || !drawn) {
-        g.clearRect(0, 0, 600, 275);
-        if (kind < 2) grid();
-        drawn = 0;
-      }
-      while (drawn < count) strokes[drawn++]();
+    const cursor = { t: 0, strength: 0 };
+    function render() {
+      g.clearRect(0, 0, 600, 275);
+      paint(cursor.t, cursor.strength);
     }
-    draw(1);
-    el.dispatchEvent(new CustomEvent('bromo:plate', { bubbles: true, detail: draw }));
+    if (kind !== 0) render();
+    const gsap = window.gsap;
+    if (!gsap) return;
+    let tween;
+    function rest() {
+      tween?.kill();
+      if (!cursor.strength) return;
+      cursor.strength = 0;
+      render();
+    }
+    function enter() {
+      if (reduce.matches || document.hidden) return;
+      tween?.kill();
+      tween = gsap.timeline({ onUpdate: render })
+        .fromTo(cursor, { t: 0 }, { t: 1, duration: 2.1, ease: 'power1.inOut' })
+        .to(cursor, { strength: 1, duration: .48 }, 0)
+        .to(cursor, { strength: 0, duration: .58 }, 1.52);
+    }
+    function follow(event) {
+      if (reduce.matches || document.hidden || event.pointerType === 'touch') return;
+      const box = el.getBoundingClientRect();
+      const t = max(0, min(1, (event.clientX - box.left) / box.width));
+      tween?.kill();
+      tween = gsap.to(cursor, { t, strength: 1, duration: .38, ease: 'power2.out', onUpdate: render });
+    }
+    el.addEventListener('pointermove', follow, { passive: true });
+    el.addEventListener('pointerleave', () => {
+      if (reduce.matches || !cursor.strength) return;
+      tween?.kill();
+      tween = gsap.to(cursor, { strength: 0, duration: .4, onUpdate: render });
+    });
+    el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') enter(); });
+    el.closest('section').querySelector('.btn')?.addEventListener('focus', enter);
+    el.dispatchEvent(new CustomEvent('bromo:plate', { bubbles: true, detail: { enter, rest } }));
   }
   const plates = [...document.querySelectorAll('.model-section-grid > div:first-child')].map(target => {
     const canvas = document.createElement('canvas');
