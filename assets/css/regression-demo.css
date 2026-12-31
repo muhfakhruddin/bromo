@@ -7,7 +7,7 @@
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
-.regression-demo [hidden] { display: none; }
+.regression-demo [hidden] { display: none !important; }
 .regression-demo :is(p, h2, dl, dd, figure, fieldset) { margin: 0; }
 .regression-demo :is(button, select, input, summary) { font: inherit; cursor: pointer; accent-color: var(--accent); }
 .regression-demo :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -58,7 +58,7 @@
   cursor: pointer;
   position: relative;
 }
-.source-options input { position: absolute; inset: 0; opacity: 0; height: 100%; width: 100%; margin: 0; }
+.source-options input, .mode-switch input { position: absolute; inset: 0; opacity: 0; height: 100%; width: 100%; margin: 0; }
 .source-options label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
 .source-options label:has(:checked), .chart-controls button[aria-pressed=true] {
   color: var(--accent); background: #faefec; border-color: var(--accent);
@@ -74,14 +74,63 @@
 #file-help summary { padding-block: 10px; min-height: 44px; }
 #file-help code { display: block; padding: 8px; background: #f6f3ef; font-size: 12px; }
 #file-help p { margin: 8px 0; }
-.predictor-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; margin-block: 8px; }
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  padding: 4px;
+  gap: 4px;
+  background: #f3f0ed;
+  border-radius: 8px;
+}
+.mode-switch label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #544c47;
+  border-radius: 5px;
+}
+.mode-switch svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; width: 18px; }
+.mode-switch label:hover { background: #fff; }
+.mode-switch label:has(:checked) { background: var(--accent); color: #fff; }
+.mode-switch label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .mode-switch label:has(:checked) { border: 2px solid Highlight; }
+}
+#mode-description, #horizon-help { margin-top: 8px; }
+.predictor-heading {
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-size: 11px;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+.predictor-row { border-top: 1px solid var(--line); padding-top: 6px; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; margin-block: 8px; }
+.lag-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #115d58;
+  background: #edf5f3;
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+.predictor-row select[aria-invalid=true] { border-color: var(--accent); color: var(--accent); background: #fff6f3; }
 .predictor-row select { border: 1px solid #b4a9a4; padding: 7px 4px; font-size: 14px; background: white; border-radius: 4px; }
 .predictor-row select:disabled { opacity: .55; cursor: default; }
 .predictor-row label { font-size: 15px; }
-#predictors label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+#predictors label { display: flex; gap: 7px; align-items: center; padding: 8px 0; cursor: pointer; }
 #predictors input { flex-shrink: 0; width: 17px; height: 17px; margin: 0; }
-#predictors span { margin-left: auto; font-size: 14px; color: var(--muted); }
-#sunshine-help { color: var(--muted); font-size: 14px; margin-left: 27px; }
+#predictors label small { font-size: 13px; color: var(--muted); }
+#reset-lags { font-size: 14px; }
+#sunshine-help { color: var(--muted); font-size: 14px; }
 #regression-form .btn { width: 100%; margin: 12px 0; justify-content: space-between; font-weight: 600; border-radius: 4px; }
 #regression-form .btn span { font-size: 22px; }
 #regression-form .btn:disabled { opacity: .6; cursor: default; }
@@ -196,6 +245,7 @@
 #week-pair { font-size: 14px; }
 #lag-choice { color: white; background: #116663; border: none; padding: 10px 14px; font-size: 14px; border-radius: 4px; }
 #lag-choice:disabled { background: #585654; cursor: default; }
+#lag-choice[data-applied=true] { color: #115d58; background: white; font-weight: 600; }
 .lag-table { overflow: auto; margin: 12px 0 6px; }
 #lag-heat { width: 100%; font-size: 12px; border-spacing: 2px; }
 #lag-heat th { white-space: nowrap; font-weight: 550; padding: 4px; }

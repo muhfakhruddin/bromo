@@ -23,6 +23,8 @@
   const horizon = $('horizon');
   for (let i = 1; i <= 12; i++) horizon.add(new Option(i + (i === 1 ? ' week ahead' : ' weeks ahead'), i));
 
+  const customMode = $('mode-custom');
+  const overrides = new Map();
   const lagControls = new Map();
   for (const box of form.querySelectorAll('#predictors input')) {
     const select = document.createElement('select');
@@ -32,12 +34,35 @@
     const row = document.createElement('div');
     row.className = 'predictor-row';
     box.parentElement.before(row);
-    row.append(box.parentElement, select);
+    const value = document.createElement('strong');
+    value.className = 'lag-value';
+    value.id = 'suggested-' + box.value;
+    row.append(box.parentElement, select, value);
     lagControls.set(box, select);
   }
 
   function syncLags() {
-    for (const [box, select] of lagControls) select.disabled = !box.checked || box.disabled;
+    const custom = customMode.checked;
+    $('mode-description').textContent = custom
+      ? 'Choose weeks before each case week. Start with the suggestions or pick a point on the chart.'
+      : 'Each variable uses the strongest eligible Spearman correlation, positive or negative.';
+    $('lag-column').textContent = custom ? 'Your lag' : 'Suggested lag';
+    $('reset-lags').hidden = !custom || !overrides.size;
+    for (const [box, select] of lagControls) {
+      const key = box.value;
+      const peak = analysis?.peaks[key];
+      const choice = custom && overrides.has(key) ? overrides.get(key) : peak?.lag;
+      const enabled = box.checked && !box.disabled;
+      const value = $('suggested-' + key);
+      value.hidden = custom;
+      value.textContent = enabled && peak ? duration(peak.lag) : '—';
+      select.hidden = !custom;
+      select.disabled = !custom || !enabled;
+      select.value = choice ?? '';
+      const invalid = enabled && (!select.value || select.selectedOptions[0].disabled);
+      select.setAttribute('aria-invalid', String(invalid));
+      if (invalid) select.value = '';
+    }
   }
 
   const lagLabel = key => '(t − ' + result.lags[key] + ')';
@@ -51,6 +76,8 @@
 
   function setDataset(data) {
     dataset = data;
+    overrides.clear();
+    $('mode-auto').checked = true;
     analysis = null;
     $('lag-study').hidden = !data;
     cutoff.replaceChildren();
@@ -62,6 +89,7 @@
       box.checked = !box.disabled;
       select.replaceChildren();
     }
+    $('sunshine-help').textContent = sunshineHelp;
     if (!data) return;
     $('sunshine-help').textContent = data.keys.includes('sunshine') ? sunshineHelp : 'Sunshine unavailable in this CSV.';
     for (let i = 4; i <= data.rows.length; i++) cutoff.add(new Option(data.rows[i-1].week, i));
@@ -84,6 +112,9 @@
       const key = box.value;
       select.replaceChildren();
       if (!scores[key]) continue;
+      const placeholder = new Option('Choose lag', '');
+      placeholder.disabled = true;
+      select.add(placeholder);
       for (const {lag, rho} of scores[key]) {
         const option = new Option(duration(lag), lag);
         option.disabled = lag < first || rho === null;
@@ -91,10 +122,10 @@
       }
       box.disabled = !peaks[key];
       if (!peaks[key]) box.checked = false;
-      select.value = peaks[key]?.lag ?? '';
     }
+    syncLags();
     $('horizon-help').textContent = 'Eligible lags ' + first + '–' + limit +
-      ' weeks. Changing the horizon or calibration resets lag choices to the highest eligible |ρ|.';
+      ' weeks before each case week.' + (first > 1 ? ' Shorter lags would need future climate data.' : '');
     $('pair-count').textContent = (end - limit) + ' matched weeks · ' +
       dataset.rows[limit].week + ' – ' + dataset.rows[end-1].week;
     $('lag-tabs').replaceChildren();
@@ -132,7 +163,13 @@
         cell.append(btn);
       }
     }
-    inspectLag(activeKey, peaks[activeKey]?.lag ?? first);
+    inspectSelection();
+  }
+
+  function inspectSelection() {
+    if (!analysis) return;
+    const chosen = Number($('lag-' + activeKey).value);
+    inspectLag(activeKey, chosen || analysis.peaks[activeKey]?.lag || minLag());
   }
 
   function inspectLag(key, lag) {
@@ -147,8 +184,12 @@
     $('lag-peak').onclick = () => inspectLag(key, peak.lag);
     $('lag-detail').textContent = 'Lag ' + lag + '   ·   ρ = ' + signed(rho);
     $('week-pair').textContent = label + ' ' + dataset.rows[end-1-lag].week + ' → cases ' + dataset.rows[end-1].week;
-    $('lag-choice').textContent = rho === null ? 'No variation' : lag < minLag() ? 'Needs future climate' : 'Use ' + duration(lag);
-    $('lag-choice').disabled = rho === null || lag < minLag();
+    const applied = selected().includes(key) && Number($('lag-' + key).value) === lag;
+    $('lag-choice').textContent = rho === null ? 'No variation' : lag < minLag() ? 'Needs future climate' :
+      applied ? (customMode.checked ? 'Custom' : 'Automatic') + ' · ' + duration(lag) :
+      customMode.checked ? 'Apply ' + duration(lag) : 'Use in Custom';
+    $('lag-choice').dataset.applied = String(applied);
+    $('lag-choice').disabled = rho === null || lag < minLag() || applied;
     for (const b of document.querySelectorAll('#lag-tabs button, #lag-heat button')) {
       b.setAttribute('aria-pressed', b.dataset.key === key && (!b.dataset.lag || Number(b.dataset.lag) === lag));
     }
@@ -196,9 +237,16 @@
 
   $('lag-choice').onclick = () => {
     form.querySelector('input[value="' + activeKey + '"]').checked = true;
-    $('lag-' + activeKey).value = activeLag;
+    customMode.checked = true;
+    overrides.set(activeKey, activeLag);
     reset();
-    $('lag-choice').textContent = 'Applied · ' + duration(activeLag);
+    inspectSelection();
+  };
+  $('reset-lags').onclick = () => {
+    overrides.clear();
+    reset();
+    inspectSelection();
+    customMode.focus({preventScroll:true});
   };
   $('lag-export').onclick = () => {
     const {scores, peaks, limit, end} = analysis;
@@ -534,6 +582,8 @@
     syncLags();
     const count = selected().length;
     const pending = !dataset;
+    const invalid = selected().filter(key => !$('lag-' + key).value);
+    $('lag-mode').disabled = pending;
     $('upload-area').hidden = !upload();
     $('data-type').textContent = upload() ? 'Uploaded dataset' : 'Synthetic sample';
     $('views').hidden = $('statistics').hidden = $('regression-results').hidden = true;
@@ -541,10 +591,12 @@
     $('summary').textContent = series.length ? summary() : upload() ? 'Run the model to view your weekly series.' : 'Loading sample…';
     $('plot-help').textContent = series.length ? 'Move across the chart or use the slider to inspect a week. Run the model to compare observed and fitted values.' : '';
     status.textContent = pending ? (upload() ? fileError || 'Choose a CSV to continue.' : '') :
-      !count ? 'Select an available predictor with varying ranks.' : '';
+      !count ? 'Select an available predictor with varying ranks.' :
+      invalid.length ? 'Choose an eligible lag for ' + invalid.map(key => climateNames[key]).join(', ') +
+        ' or restore the suggested lags.' : '';
     $('model-type').textContent = count ? (count === 1 ? 'Simple' : 'Multiple') + ' linear regression' : '';
     slider.value = 0;
-    run.disabled = pending || !count || readingHeader;
+    run.disabled = pending || !count || readingHeader || invalid.length > 0;
     horizon.disabled = pending;
     draw();
   }
@@ -589,7 +641,10 @@
   form.addEventListener('change', async event => {
     if (event.target.name === 'source') setDataset(upload() ? uploaded : sample?.parsed);
     if (event.target === horizon) updateAnalysis();
-    if (event.target.id.startsWith('lag-')) inspectLag(event.target.id.slice(4), Number(event.target.value));
+    if (event.target.matches('.predictor-row select')) {
+      activeKey = event.target.id.slice(4);
+      overrides.set(activeKey, Number(event.target.value));
+    }
     if (event.target === file) {
       const current = file.files[0];
       uploaded = null;
@@ -611,11 +666,13 @@
       if (upload()) setDataset(uploaded);
     }
     reset();
+    if (event.target.name === 'lagMode' || event.target.closest('.predictor-row')) inspectSelection();
   });
   form.onsubmit = async event => {
     event.preventDefault();
     if (run.disabled || !dataset) return;
     reset();
+    if (run.disabled) return;
     const body = upload() ? file.files[0] : sample.blob;
     if (!body.size || body.size > 131072) {
       status.textContent = 'Choose a nonempty CSV no larger than 128 KiB.';
