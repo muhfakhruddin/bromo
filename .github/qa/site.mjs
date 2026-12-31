@@ -11,7 +11,7 @@ const types = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv'
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv', '.json': 'application/json'
 };
 
 // Serve and publish exactly the same files. Never package the repository root.
@@ -24,8 +24,9 @@ export async function prepareSite() {
   for (const file of files) {
     assert(!file.split('/').some(part => part.startsWith('.')), 'Hidden path: ' + file);
     assert(Object.hasOwn(types, extname(file)), 'Review this asset type: ' + file);
+    if (file.endsWith('.json')) assert(/^assets\/regions\/(index|\d{2})\.json$/.test(file));
     if (file.endsWith('.csv')) assert.equal(file, 'assets/data/climate-sample.csv');
-    if (file.endsWith('.txt') && !['assets/vendor/leaflet/LICENSE.txt', 'assets/maps/NOTICE.txt'].includes(file)) assert(/^assets\/fonts\/(ibm-plex-sans|newsreader)-OFL\.txt$/.test(file));
+    if (file.endsWith('.txt') && !['assets/vendor/leaflet/LICENSE.txt', 'assets/maps/NOTICE.txt', 'assets/regions/NOTICE.txt'].includes(file)) assert(/^assets\/fonts\/(ibm-plex-sans|newsreader)-OFL\.txt$/.test(file));
     const source = join(root, file);
     assert.equal(realpathSync(source), source, 'Unexpected symlink: ' + file);
     const dest = join(dir, file);
