@@ -13,6 +13,46 @@
       item => item.textContent)].join(' '))
   }));
 
+  const route = document.createElement('div');
+  route.className = 'paper-route';
+  route.innerHTML = '<div class="paper-stops" role="group" aria-label="Preview a paper"></div><div aria-live="polite"></div>';
+  tools.after(route);
+  const stops = route.firstElementChild, summary = route.lastElementChild;
+  const ordered = [...index].sort((a,b) =>
+    (a.paper.querySelector('time')?.textContent || '9999').localeCompare(b.paper.querySelector('time')?.textContent || '9999'));
+  function preview(item) {
+    for (const entry of ordered) entry.stop.setAttribute('aria-pressed', entry === item);
+    const paper = item.paper;
+    const heading = document.createElement('h3');
+    heading.textContent = paper.querySelector('h3').textContent;
+    const jump = document.createElement('a');
+    jump.href = '#' + paper.id;
+    jump.textContent = 'View record ↓';
+    const product = paper.querySelector('.paper-actions a[href^="products/"]');
+    summary.replaceChildren(heading, jump);
+    if (product) {
+      const link = document.createElement('a');
+      link.href = product.getAttribute('href');
+      link.textContent = product.textContent.trim();
+      summary.append(link);
+    }
+    if (summary.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      summary.getAnimations().forEach(animation => animation.cancel());
+      summary.animate([{opacity:.5,translate:'0 7px'}, {opacity:1,translate:'0 0'}],
+        {duration:320, easing:'ease-out'});
+    }
+  }
+  for (const item of ordered) {
+    const stop = document.createElement('button');
+    const label = item.paper.querySelector('.model-placeholder-label');
+    const date = document.createElement('strong');
+    date.textContent = label.querySelector('time')?.textContent || 'Working paper';
+    stop.append(date, label.lastChild.textContent.trim());
+    stop.type = 'button';
+    stop.onclick = () => preview(item);
+    stops.append(stop);
+    item.stop = stop;
+  }
   function filter(topic) {
     const terms = normalize(input.value).trim().split(/\s+/);
     let count = 0;
@@ -27,6 +67,9 @@
     buttons.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === topic));
     tools.querySelector('output').textContent = count + (count === 1 ? ' record' : ' records');
     empty.hidden = count > 0;
+    route.hidden = !count;
+    for (const item of ordered) item.stop.hidden = item.paper.hidden;
+    if (count) preview(ordered.find(item => !item.paper.hidden));
   }
 
   function reset() {
