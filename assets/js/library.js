@@ -25,7 +25,7 @@
       group.hidden = !group.querySelector('.paper:not([hidden])');
     });
     buttons.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === topic));
-    tools.querySelector('output').textContent = count + (count === 1 ? ' publication' : ' publications');
+    tools.querySelector('output').textContent = count + (count === 1 ? ' record' : ' records');
     empty.hidden = count > 0;
   }
 
