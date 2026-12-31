@@ -740,5 +740,5 @@
     }
   }).catch(() => {
     if (!upload()) $('summary').textContent = 'Sample unavailable. Upload a synthetic CSV instead.';
-  });
+  }).finally(() => document.querySelector('.sample-pending')?.remove());
 })();
