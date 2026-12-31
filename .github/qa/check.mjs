@@ -64,7 +64,10 @@ async function checkScrollReplay(page, base) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !gsap.isTweening(document.querySelector('.focus-area .about-icon')));
   }
+  log('PASS reverse scroll and repeated icon animation');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
   assert(await page.locator('h1').evaluate(el =>
     getComputedStyle(el).clipPath === 'none' && !el.getAnimations().length), 'Heading still masked');
   await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
