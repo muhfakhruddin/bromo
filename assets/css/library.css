@@ -326,3 +326,9 @@
   .paper-route button[aria-pressed=true]::before { animation:route-highlight .38s ease-out; }
   @keyframes route-highlight {from {clip-path:inset(0 90% 0 0)}to {clip-path:inset(0)}}
 }
+
+@media (scripting: enabled) {
+  .library-tools[hidden] { margin-bottom: 310px; }
+  @media(max-width:960px) { .library-tools[hidden] { margin-bottom: 415px; } }
+  @media(max-width:560px) { .library-tools[hidden] { margin-bottom: 514px; } }
+}
