@@ -143,7 +143,7 @@
   const terrain = sky.cloneNode();
   const surface = terrain.getContext('2d');
   surface.scale(2, 2);
-  let frame, routePixels, visibleTrail, lastYaw, lastPitch;
+  let frame, routePixels, visibleTrail, lastYaw, lastPitch, lastPin;
   let moving = false;
   function drawTerrain(g) {
     const ca = cos(state.yaw),
@@ -271,13 +271,20 @@
         drawTerrain(surface);
         lastYaw = state.yaw;
         lastPitch = state.pitch;
+        c.clearRect(0, 0, 720, 576);
+        c.drawImage(terrain, 0, 0, 720, 576);
+      } else if (lastPin) {
+        // Only restore the area covered by the moving marker.
+        const [x, y] = lastPin.map(v => Math.floor(v) - 16);
+        c.clearRect(x, y, 32, 32);
+        c.drawImage(terrain, x * 2, y * 2, 64, 64, x, y, 32, 32);
       }
-      c.clearRect(0, 0, 720, 576);
-      c.drawImage(terrain, 0, 0, 720, 576);
     }
+    lastPin = null;
     const index = round(state.n);
     if (visibleTrail[index]) {
-      const [x, y] = routePixels[index];
+      lastPin = routePixels[index];
+      const [x, y] = lastPin;
       ring(c, x, y, 13, red, 1.1);
       pin(c, x, y, 5.6);
     }
@@ -394,11 +401,13 @@
         for (const e of entries) {
           if (!e.isIntersecting) gsap.killTweensOf(state, 'n');
           if (e.isIntersecting && !reduce.matches && !drag) {
-            gsap.fromTo(
-              state,
-              { n: 0 },
-              { n: 250, duration: 1.7, ease: 'power2.out', onUpdate: refresh, overwrite: 'auto' },
-            );
+            const finish = () => marker.progress(1);
+            const detach = () => window.removeEventListener('scroll', finish);
+            const marker = gsap.fromTo(state, { n: 0 }, {
+              n: 250, duration: 1.7, ease: 'power2.out', overwrite: 'auto',
+              onUpdate: refresh, onComplete: detach, onInterrupt: detach,
+            });
+            window.addEventListener('scroll', finish, { once: true, passive: true });
           }
         }
       },
@@ -410,9 +419,13 @@
   function plate(el, kind) {
     const g = el.getContext('2d');
     g.scale(2, 2);
-    if (kind < 2) {
+    const strokes = [];
+    const line = (pts, ...style) => strokes.push(() => ink(g, pts, ...style));
+    function grid() {
       for (let i = 0; i < 24; i++)
         for (let j = 0; j < 12; j++) dot(g, i * 24 + 17, j * 23 + 12, 1.1, '#d6c8c4');
+    }
+    if (kind < 2) {
       if (kind === 0) {
         for (let j = 0; j < 18; j++) {
           const pts = loop(220, (u) => {
@@ -423,7 +436,7 @@
               136 + r * 0.42 * sin(t) * (1 + 0.16 * sin(4 * t) + wave(t)),
             ];
           });
-          ink(g, pts, '#c29886', 0.9);
+          line(pts, '#c29886', 0.9);
         }
         const pts = [
           [90, 126],
@@ -453,8 +466,8 @@
           [6, 7],
           [7, 8],
         ])
-          ink(g, [pts[a], pts[b]], red, 1.6);
-        for (const pt of pts) pin(g, ...pt, 6);
+          line([pts[a], pts[b]], red, 1.6);
+        for (const pt of pts) strokes.push(() => pin(g, ...pt, 6));
       } else {
         for (let j = 8; j >= 0; j--) {
           const y = 96 + j * 11;
@@ -465,11 +478,10 @@
             [292, y + 74],
             [72, y],
           ];
-          ink(g, pts, j === 0 ? red : '#a78178', 1.4, paper);
+          line(pts, j === 0 ? red : '#a78178', 1.4, paper);
           if (!j)
             for (let i = 0; i < 7; i++)
-              ink(
-                g,
+              line(
                 [
                   [161 + 19 * i, 95 + 6 * i],
                   [313 + 19 * i, 44 + 6 * i],
@@ -481,13 +493,25 @@
       }
     } else {
       for (let j = 0; j < 25; j++)
-        ink(
-          g,
+        line(
           loop(120, (u) => [u * 540 + 3, 133 + 89 * sin(u * 6.5 + j * 0.09)]),
           '#a4473b',
           0.96,
         );
     }
+
+    let drawn = 0;
+    function draw(progress) {
+      const count = Math.ceil(progress * strokes.length);
+      if (count < drawn || !drawn) {
+        g.clearRect(0, 0, 600, 275);
+        if (kind < 2) grid();
+        drawn = 0;
+      }
+      while (drawn < count) strokes[drawn++]();
+    }
+    draw(1);
+    el.dispatchEvent(new CustomEvent('bromo:plate', { bubbles: true, detail: draw }));
   }
   const plates = [...document.querySelectorAll('.model-section-grid > div:first-child')].map(target => {
     const canvas = document.createElement('canvas');

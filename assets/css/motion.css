@@ -69,7 +69,7 @@
     }
   }
 
-  .footer-brand, .footer-top svg, .lead-contact span, .focus-area .about-icon {
+  .footer-brand, .footer-top svg, .lead-contact span {
     transition: transform 280ms var(--motion-ease);
   }
 
@@ -88,11 +88,12 @@
     transition: scale 120ms, transform var(--motion-quick), background-color var(--motion-quick), color var(--motion-quick);
   }
 
-  .product-card, .approach-link {
+  .product-card, .approach-card {
+    transition-property: background-color;
     position: relative;
   }
 
-  :is(.product-card, .approach-link)::after {
+  :is(.product-card, .approach-card)::after {
     content: "";
     position: absolute;
     inset: 0 0 auto;
@@ -103,22 +104,27 @@
     transition: transform 340ms var(--motion-ease);
   }
 
-  :is(.product-card, .approach-link):is(:hover, :focus-visible)::after {
+  :is(.product-card, .approach-card):is(:hover, :focus-visible)::after {
     transform: scaleX(1);
   }
 
-  .focus-area p {
-    transition: border-color 240ms;
-  }
-
   @media (hover: hover) {
-    .focus-area:hover .about-icon { transform: translateY(-3px) scale(1.08); }
-    .focus-area:hover p { border-color: var(--bromo-red); }
+    .focus-area .about-icon { transition: scale 240ms var(--motion-ease); }
+    .focus-area:hover .about-icon { scale: 1.08; }
   }
 
-  .model-step::after {
-    transform-origin: left;
+  .model-step::after { transform-origin: left; }
+  .model-section-grid .model-step::after {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 12px;
+    width: 64px;
+    height: 8px;
+    background: radial-gradient(circle at calc(100% - 4px) 50%, currentColor 3px, transparent 3.5px),
+      linear-gradient(currentColor, currentColor) left center / calc(100% - 4px) 1px no-repeat;
   }
+  .model-section-grid .motion-draw .model-step::after { animation-duration: .74s; }
 
   .motion-draw .model-step::after {
     animation: rule-in 580ms var(--motion-ease);
@@ -129,32 +135,126 @@
   }
 
   :is(.model-placeholder, .contact-details, #team):target {
-    animation: locate 1250ms var(--motion-ease);
+    animation: highlight-target 1250ms var(--motion-ease);
   }
 
-  @keyframes locate {
+  @keyframes highlight-target {
     from { box-shadow: inset 4px 0 var(--bromo-red); }
     to { box-shadow: inset 0 0 transparent; }
   }
 
   .focus-area { position: relative; }
 
-  :is(.focus-area, .product-card, .approach-link)::before {
+  :is(.focus-area, .product-card, .approach-card)::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(175px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgba(166, 25, 25, .045), transparent);
+      rgba(166, 25, 25, .095), transparent);
     transition: opacity 240ms;
   }
 
-  :is(.focus-area, .product-card, .approach-link).motion-lit::before { opacity: 1; }
+  :is(.focus-area, .product-card, .approach-card).motion-lit::before { opacity: 1; }
 
   .focus-area circle, .about-network circle {
     transform-box: fill-box;
     transform-origin: center;
+  }
+
+  .product-art { position: relative; }
+  .product-card.motion-draw :is(.product-art, .plate)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fcfaf8;
+    transform: scaleX(0);
+    transform-origin: right;
+    animation: uncover .72s var(--motion-ease) backwards;
+    pointer-events: none;
+  }
+  .product-card.motion-draw:nth-child(2) :is(.product-art, .plate)::after {
+    animation-delay: .1s;
+  }
+  @keyframes uncover { from { transform: scaleX(.98); } }
+
+  .model-index a::after, .reference-index a::after,
+  .atlas-figure button, .publisher span, .study-panel button, .download,
+  .figure-options button, .topics button, .chart-controls button, .browse button {
+    transition: translate 220ms var(--motion-ease), background-color 180ms, color 180ms;
+  }
+
+  .model-index a:is(:hover, :focus-visible)::after { translate: 5px 0; }
+  .paper .publisher:is(:hover, :focus-visible) span { translate: 4px -4px; }
+  .reference-index a:is(:hover, :focus-visible)::after { translate: 0 -4px; }
+  .atlas-figure button:is(:hover, :focus-visible) { background-color: #f3e8e1; }
+  .atlas-land path { transition: fill .22s; }
+
+  .model-index:not([hidden]) a span,
+  .paper details[open] .citation, .study-panel [aria-live]:not(:empty),
+  .copy-citation + :not(:empty) {
+    animation: detail-rise .42s var(--motion-ease) backwards;
+  }
+  .model-index a:nth-child(2) span { animation-delay: 50ms; }
+  .model-index a:nth-child(3) span { animation-delay: 100ms; }
+  .model-index a:nth-child(4) span { animation-delay: 150ms; }
+  .model-index a:nth-child(5) span { animation-delay: 200ms; }
+
+  @keyframes detail-rise {
+    from { translate: 0 10px; }
+  }
+
+  .research-figure .layer:not([hidden]) svg {
+    animation: trace-diagram .78s var(--motion-ease);
+  }
+  @keyframes trace-diagram {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0% 0 0); }
+  }
+
+  :is(.topics, .figure-options, .browse, .rank-controls, .chart-controls) button[aria-pressed="true"],
+  .source-options label:has(input:checked), .mode-switch label:has(input:checked) {
+    animation: choice-in .33s var(--motion-ease);
+  }
+  @keyframes choice-in {
+    from { box-shadow: inset 0 -3px #b76c5d; }
+  }
+
+  .paper, .model-placeholder { position: relative; }
+  .paper::before, .model-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: min(100%, 90px);
+    height: 2px;
+    transform-origin: left;
+    scale: 0 1;
+    background: var(--bromo-red);
+    pointer-events: none;
+    transition: scale .4s var(--motion-ease);
+  }
+  :is(.paper,.model-placeholder).motion-draw::before {
+    animation: section-mark 1.1s var(--motion-ease);
+  }
+  :is(.paper,.model-placeholder):is(:hover,:focus-within)::before { scale: 1; }
+  @keyframes section-mark {
+    0% { scale: 0 1; }
+    45%, 65% { scale: 1 1; }
+  }
+
+  #lag-bars button[aria-pressed="true"] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mark-point .42s var(--motion-ease);
+  }
+  @keyframes mark-point {
+    35% { scale: 1.45; }
+  }
+
+  .study-panel button:not(:disabled):active, .download:not(:disabled):active,
+  .copy-citation:active, .rank-controls button:active, .rotor button:active {
+    scale: .97;
   }
 
   .about-network { pointer-events: bounding-box; }
@@ -199,6 +299,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .nav-links a, .product-card, .approach-link { transition: none; }
+  .btn, .nav-links a, .product-card, .approach-card { transition: none; }
   .btn:hover { transform: none; }
+  .focus-area .about-icon { transition: none; }
 }

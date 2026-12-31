@@ -43,3 +43,15 @@ nav a:first-child:hover { background: #59141e; }
   .message { grid-template-columns: 1fr; gap: 32px; min-height: 0; }
   img { max-width: 460px; margin: auto; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .message img { animation: landscape-in .8s cubic-bezier(.2,.75,.22,1); }
+  .code::before {
+    transform-origin: left;
+    animation: status-rule .5s ease-out;
+  }
+  nav a { transition: background-color .2s, text-underline-offset .2s; }
+  nav a:is(:hover, :focus-visible) { text-underline-offset: 8px; }
+  @keyframes landscape-in { from { translate: 0 18px; opacity: .3; } }
+  @keyframes status-rule { from { scale: 0 1; } }
+}
