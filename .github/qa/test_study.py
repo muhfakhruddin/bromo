@@ -4,12 +4,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "space" / "regression"
 sys.path.insert(0, str(ROOT))
-from study import features, fit_study, parse
+from study import features, fit_study, parse, train_cpu
 
 SAMPLE = (ROOT / "study-sample.csv").read_bytes()
 
 
 class StudyTests(unittest.TestCase):
+    def test_cpu_adam_matches_torch(self):
+        import copy
+        import torch
+        from torch import nn
+
+        torch.manual_seed(42)
+        x, y = torch.randn(16, 4, 3), torch.randn(16)
+        lstm, head = nn.LSTM(3, 8, batch_first=True), nn.Linear(8, 1)
+        control, linear = copy.deepcopy(lstm), copy.deepcopy(head)
+        optimizer = torch.optim.Adam([*control.parameters(), *linear.parameters()], lr=0.03)
+        for _ in range(32):
+            optimizer.zero_grad()
+            loss = nn.functional.mse_loss(linear(control(x)[0][:, -1])[:, 0], y)
+            loss.backward()
+            optimizer.step()
+        train_cpu(lstm, head, x, y)
+        torch.testing.assert_close(head(lstm(x)[0]), linear(control(x)[0]), atol=1e-6, rtol=1e-5)
+
     def test_lag_alignment(self):
         data = parse(SAMPLE)
         for lag in (1, 3, 8):

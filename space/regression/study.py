@@ -47,6 +47,23 @@ def features(data, lag):
     return np.column_stack((data[lag - 1:, 1], climate)), data[lag:, 1]
 
 
+def train_cpu(lstm, head, inputs, output):
+    # Adam on CPU tensors only. The optimizer wrapper probes CUDA on ZeroGPU.
+    params = [*lstm.parameters(), *head.parameters()]
+    first = [torch.zeros_like(p) for p in params]
+    second = [torch.zeros_like(p) for p in params]
+    for step in range(1, 33):
+        prediction = head(lstm(inputs)[0][:, -1])[:, 0]
+        loss = nn.functional.mse_loss(prediction, output)
+        grads = torch.autograd.grad(loss, params)
+        with torch.no_grad():
+            for p, grad, m, v in zip(params, grads, first, second):
+                m.lerp_(grad, 1 - 0.9)
+                v.mul_(0.999).addcmul_(grad, grad, value=1 - 0.999)
+                denom = (v.sqrt() / (1 - 0.999 ** step) ** 0.5).add_(1e-8)
+                p.addcdiv_(m, denom, value=-0.03 / (1 - 0.9 ** step))
+
+
 def positive_count(x, y):
     scaled = StandardScaler().fit(x[:-1]).transform(x)
     windows = np.lib.stride_tricks.sliding_window_view(
@@ -63,13 +80,7 @@ def positive_count(x, y):
         torch.random.default_generator.manual_seed(42)
         lstm = nn.LSTM(x.shape[1], 8, batch_first=True)
         head = nn.Linear(8, 1)
-    optimizer = torch.optim.Adam([*lstm.parameters(), *head.parameters()], lr=0.03)
-    for _ in range(32):
-        optimizer.zero_grad()
-        prediction = head(lstm(inputs)[0][:, -1])[:, 0]
-        loss = nn.functional.mse_loss(prediction, output)
-        loss.backward()
-        optimizer.step()
+    train_cpu(lstm, head, inputs, output)
     with torch.no_grad():
         last = torch.tensor(windows[-1:], dtype=torch.float32)
         raw = head(lstm(last)[0][:, -1]).item() * scale + center
