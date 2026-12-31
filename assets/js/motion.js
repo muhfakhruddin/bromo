@@ -70,6 +70,63 @@
     }, .08);
   }
 
+
+  function mountLens(art) {
+    const image = art.querySelector('img');
+    const glass = document.createElement('canvas');
+    glass.className = 'specimen-lens';
+    glass.setAttribute('aria-hidden', 'true');
+    const ctx = glass.getContext('2d');
+    if (!image || !ctx) return;
+    glass.width = glass.height = 280;
+    art.append(glass);
+    const position = { x: .28, y: .5 };
+    let frame = 0, follow = false, sweep;
+    function paint() {
+      frame = 0;
+      if (reduce.matches || document.hidden || !image.naturalWidth) return;
+      const w = image.clientWidth, h = image.clientHeight;
+      if (!w || !h) return;
+      const size = Math.min(136, h * .73);
+      const x = Math.max(0, Math.min(w - size, position.x * w - size / 2));
+      const y = Math.max(0, Math.min(h - size, position.y * h - size / 2));
+      const k = 280 * 1.8 / size;
+      ctx.clearRect(0, 0, 280, 280);
+      ctx.drawImage(image, 140 - (x + size / 2) * k, 140 - (y + size / 2) * k, w * k, h * k);
+      glass.style.width = size + 'px';
+      glass.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      glass.classList.add('active');
+    }
+    function rest() {
+      sweep?.kill();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      follow = false;
+      glass.classList.remove('active');
+    }
+    function enter() {
+      if (follow || reduce.matches || !image.naturalWidth || document.hidden) return;
+      rest();
+      sweep = gsap.fromTo(position, { x: .26, y: .6 }, {
+        x: .71, y: .42, duration: 1.65, ease: 'power2.inOut', onUpdate: paint, onComplete: rest
+      });
+    }
+    art.addEventListener('pointermove', event => {
+      if (reduce.matches || document.hidden || event.pointerType === 'touch' ||
+          performance.now() < skipUntil) return;
+      if (!follow) { rest(); follow = true; }
+      const rect = art.getBoundingClientRect();
+      position.x = (event.clientX - rect.left) / rect.width;
+      position.y = (event.clientY - rect.top) / rect.height;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }, { passive: true });
+    art.addEventListener('pointerleave', rest);
+    art.addEventListener('pointercancel', rest);
+    art.closest('a')?.addEventListener('focus', enter);
+    plates.set(art, { enter, rest });
+  }
+  document.querySelectorAll('.product-card .product-art, .product-card .plate').forEach(mountLens);
+
   function reveal(element) {
     if (element.matches(':focus-within, :target') || element.closest(':target:not(main)')) return;
     if (element.matches('.about-trace')) return trace?.start();
@@ -362,7 +419,12 @@
   });
   reduce.addEventListener('change', init);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseReveals(performance.now());
+    if (document.hidden) {
+      pauseReveals(performance.now());
+      entrance?.disconnect();
+      exit?.disconnect();
+      entrance = exit = null;
+    }
     else if (!entrance) init();
   });
   init();
