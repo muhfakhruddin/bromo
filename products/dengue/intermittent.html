@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com"
+    content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://azharhf-bromo-models.hf.space http://127.0.0.1:17865"
   >
 
   <meta
@@ -40,6 +40,8 @@
   >
 
   <link rel="stylesheet" href="../../assets/css/motion.css">
+  <link rel="stylesheet" href="../../assets/css/intermittent.css">
+  <script defer src="../../assets/js/intermittent.js"></script>
   <script defer src="../../assets/js/navigation.js"></script>
   <script defer src="../../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../../assets/js/motion.js"></script>
@@ -108,6 +110,7 @@
           approaches designed for intermittent time series.
         </p>
 
+        <a class="product-code" href="#workspace">Explore BIIM and RLSIM ↓</a>
         <div class="product-tags">
 
           <span class="product-tag">
@@ -214,23 +217,7 @@
           observation periods.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            TIME SERIES PROFILE
-          </div>
-
-          <h3>
-            Explore data characteristics
-          </h3>
-
-          <p>
-            Temporal plots, zero-frequency summaries,
-            observation patterns, and descriptive information
-            about the selected time series will appear here.
-          </p>
-
-        </div>
+        <p class="model-text">Move the slider in the workspace to inspect each week. Short marks indicate zero counts.</p>
 
       </div>
 
@@ -240,62 +227,72 @@
 
 </section>
 
-<section class="model-section">
-
+<section class="model-section" id="workspace">
   <div class="container">
-
-    <div class="model-section-grid">
-
-      <div>
-
-        <div class="model-step">
-          03
-        </div>
-
-        <div class="section-label model-label">
-          Data Input
-        </div>
-
-      </div>
-
-      <div>
-
-        <h2 class="model-section-title">
-          Prepare intermittent incidence data.
-        </h2>
-
-        <p class="model-text">
-          Time series data can be organized by observation
-          period and geographical unit before being processed
-          within the modeling framework.
-        </p>
-
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            DATA WORKSPACE
-          </div>
-
-          <h3>
-            Dataset input
-          </h3>
-
-          <p>
-            Data templates, dataset selection, upload tools,
-            and data validation components will be integrated
-            into this workspace.
-          </p>
-
-          <span class="model-development">
-            Data Interface
-          </span>
-
-        </div>
-
-      </div>
-
+    <div class="model-step">03</div>
+    <div class="section-label model-label">Indonesia · Model workspace</div>
+    <h2 class="model-section-title">One series, two approaches.</h2>
+    <p class="model-text">Choose the area your data represents, then try the sample or upload weekly totals.
+      Each model learns from your file to estimate the next week.</p>
+    <div class="study-locations">
+      <label>Province<select id="study-province" disabled><option>Loading…</option></select></label>
+      <label>Regency or city<select id="study-city" disabled></select></label>
+      <label>District<select id="study-district" disabled></select></label>
+      <label>Village or kelurahan<select id="study-village" disabled></select></label>
     </div>
-
+    <p id="study-place" role="status"></p>
+    <button type="button" id="study-retry" hidden>Retry loading areas</button>
+    <div class="study-grid">
+      <div class="study-controls">
+        <label for="study-lag">Climate lag in weeks</label>
+        <select id="study-lag">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+        </select>
+        <p>Use humidity and rainfall from this many weeks before each case week. Case history starts at lag 1.</p>
+        <button id="study-template" type="button">Download sample CSV ↓</button>
+        <label for="study-file">Upload CSV <small>· optional</small></label>
+        <input id="study-file" type="file" accept=".csv,text/csv" aria-describedby="study-format">
+        <p id="study-format">24–256 consecutive weeks, UTF-8, up to 12 KB. Keep zeros. Include only non-sensitive aggregate data.</p>
+        <button id="study-reset" type="button">Restore sample</button>
+        <details><summary>CSV guide</summary>
+          <p>One row per week. Start at 1 and increase by 1. Use whole case counts, weekly mean humidity (%) and total rainfall (mm). Keep the sample headers and fill every cell.</p>
+          <p>After the climate lag and three warm-up weeks, include at least four zero and four positive weeks. For RLSIM, include repeated runs of both states.</p>
+          <p>Only the weekly numbers and model settings go to Hugging Face when you run a model. Your area label stays in the browser and the exported CSV.</p>
+          <a href="../../assets/regions/NOTICE.txt">Area directory and attribution ↗</a>
+        </details>
+      </div>
+      <div class="study-panel">
+        <h3 id="study-title">Weekly cases</h3>
+        <p id="study-summary"></p>
+        <svg id="study-plot" role="img" aria-label="Case counts by study week" viewBox="0 0 640 130"></svg>
+        <label for="study-cursor" id="study-value">Inspect a week</label>
+        <input id="study-cursor" type="range" min="0" max="31" value="0">
+        <div class="study-options">
+          <div>
+            <h3>BIIM</h3>
+            <p>Classify the next week directly, then estimate the count if positive.</p>
+            <button type="button" data-method="BIIM" disabled>Run BIIM →</button>
+            <div id="study-BIIM" aria-live="polite"></div>
+          </div>
+          <div>
+            <h3>RLSIM</h3>
+            <p>Estimate how long the current run lasts before the next change of state.</p>
+            <button type="button" data-method="RLSIM" disabled>Run RLSIM →</button>
+            <div id="study-RLSIM" aria-live="polite"></div>
+          </div>
+        </div>
+        <p id="study-status" role="status">Select a region to get started.</p>
+        <button type="button" id="study-save" hidden>Download results CSV ↓</button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to explore the sample series.</noscript>
   </div>
 
 </section>
@@ -331,23 +328,7 @@
           intermittent observations.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            MODEL STRUCTURE
-          </div>
-
-          <h3>
-            Computational framework
-          </h3>
-
-          <p>
-            Model formulation, assumptions, computational
-            procedures, and methodological components will
-            be documented in this section.
-          </p>
-
-        </div>
+        <p class="model-text">Binary-indicator intermittent modeling (BIIM) classifies occurrence directly. Run-length sequence intermittent modeling (RLSIM) uses the duration of positive and zero runs. Both use a separate model for positive counts.</p>
 
       </div>
 
@@ -382,29 +363,10 @@
         </h2>
 
         <p class="model-text">
-          Users will be able to define the analysis period,
-          forecasting horizon, model settings, and other
-          computational options relevant to the selected
-          intermittent time series.
+          Select the area that matches your series. The two models use the same input file and target week.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            CONFIGURATION PANEL
-          </div>
-
-          <h3>
-            Analysis settings
-          </h3>
-
-          <p>
-            Model controls, forecasting settings, data
-            configuration, and additional analytical options
-            will be provided here.
-          </p>
-
-        </div>
+        <p class="model-text">The location labels your results. Both models fit the uploaded series from scratch and use a four-step sequence for positive counts.</p>
 
       </div>
 
@@ -439,31 +401,10 @@
         </h2>
 
         <p class="model-text">
-          The computational environment will process the
-          selected time series using the configured modeling
-          approach and generate outputs for further exploration.
+          Weekly inputs stay in the browser until you run a model. The server fits each model in memory. The demo uses simplified settings and does not load the study weights.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            COMPUTATIONAL WORKSPACE
-          </div>
-
-          <h3>
-            Run Model
-          </h3>
-
-          <p>
-            Interactive model execution and computational
-            controls will be integrated into this section.
-          </p>
-
-          <span class="model-development">
-            Interactive Module
-          </span>
-
-        </div>
+        <p class="model-text">Run either model with the same CSV. RLSIM uses the last three completed runs of the relevant state to estimate its duration. With fewer than five completed runs, the demo uses their median duration.</p>
 
       </div>
 
@@ -504,23 +445,7 @@
           incidence data.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            FORECAST VISUALIZATION
-          </div>
-
-          <h3>
-            Observed and predicted dynamics
-          </h3>
-
-          <p>
-            Historical observations, fitted values,
-            forecasts, and related uncertainty information
-            will be visualized here.
-          </p>
-
-        </div>
+        <p class="model-text">Each estimate refers to the study week immediately after the last observation. No future case totals are supplied.</p>
 
       </div>
 
@@ -560,23 +485,7 @@
           other quantitative summaries relevant to the analysis.
         </p>
 
-        <div class="model-placeholder">
-
-          <div class="model-placeholder-label">
-            RESULTS & ANALYSIS
-          </div>
-
-          <h3>
-            Model outputs
-          </h3>
-
-          <p>
-            Figures, numerical summaries, diagnostics,
-            performance measures, and downloadable outputs
-            will be presented here.
-          </p>
-
-        </div>
+        <p class="model-text">The CSV records each model’s estimate, occurrence state and magnitude. The score and threshold apply to BIIM. Run length and fallback apply to RLSIM.</p>
 
       </div>
 
@@ -586,7 +495,7 @@
 
 </section>
 
-<section class="model-section model-section-dark">
+<section class="model-section model-section-dark" id="research-basis">
 
   <div class="container">
 
@@ -611,23 +520,13 @@
         </h2>
 
         <p class="model-text">
-          The methodological framework, model assumptions,
-          computational procedures, evaluation strategy,
-          and related scientific studies will be documented
-          in this section.
+          The working paper examines how to model stretches of zero cases and episodes
+          of dengue activity across six areas of Matraman, East Jakarta.
         </p>
-
-        <div class="scientific-reference">
-
-          <span>
-            Publications
-          </span>
-
-          <strong>
-            Scientific references will be linked here
-          </strong>
-
-        </div>
+        <a class="scientific-reference" href="../../publications.html#WP01">
+          <span>Working paper</span>
+          <strong>Binary-indicator and run-length sequence modeling approaches for intermittent epidemiological data at finer spatial scales →</strong>
+        </a>
 
       </div>
 

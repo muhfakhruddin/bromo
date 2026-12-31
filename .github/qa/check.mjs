@@ -11,7 +11,7 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const menu = ['Home', 'Research Products', 'Vector-Web', 'Publications', 'About'];
 const destinations = ['index.html', 'products.html', 'vector-web.html', 'publications.html', 'about.html'];
 const regressionDemo = 'products/regression-demo.html';
-const regressionOrigin = 'https://azharhf-bromo-regression.hf.space';
+const regressionOrigin = 'https://azharhf-bromo-models.hf.space';
 const required = [...destinations, regressionDemo, 'products/pneumonia/index.html',
   ...['index', 'host-vector', 'temporal', 'intermittent', 'spatiotemporal']
     .map(name => 'products/dengue/' + name + '.html')];
@@ -217,8 +217,9 @@ async function checkPage(page, base, file, links, ids, warnings) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
   assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
-  const connectPolicy = 'connect-src ' + (file === regressionDemo ? "'self' " : '') + 'https://cloudflareinsights.com' +
-    (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' : '');
+  const connectPolicy = 'connect-src ' + ([regressionDemo, 'products/dengue/intermittent.html'].includes(file) ? "'self' " : '') + 'https://cloudflareinsights.com' +
+    (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' :
+      file === 'products/dengue/intermittent.html' ? ' ' + regressionOrigin + ' http://127.0.0.1:17865' : '');
   if (file === regressionDemo) {
     assert.equal(await page.locator('#regression-form').getAttribute('data-api'), regressionOrigin);
   }
@@ -340,6 +341,35 @@ async function checkPublications(page, base) {
   }
 }
 
+async function checkStudy(page, base, dir) {
+  const directory = key => JSON.parse(readFileSync(join(dir, 'assets/regions/' + key + '.json'), 'utf8'));
+  const provinces = Object.keys(directory('index'));
+  const counts = [provinces.length, 0, 0, 0];
+  for (const province of provinces) {
+    const areas = directory(province);
+    for (const [id, name] of Object.entries(areas)) {
+      const parts = id.split('.');
+      assert(parts[0] === province && name.trim() && (parts.length === 2 || areas[parts.slice(0, -1).join('.')]));
+      counts[parts.length - 1]++;
+    }
+  }
+  assert.deepEqual(counts, [38, 514, 7285, 83762]);
+  await page.goto(base + 'products/dengue/intermittent.html#workspace');
+  await page.locator('#study-village option[value="31.75.01.1003"]').waitFor({ state: 'attached' });
+  await page.selectOption('#study-province', '34');
+  await page.selectOption('#study-city', '34.04');
+  await page.selectOption('#study-district', '34.04.07');
+  await page.selectOption('#study-village', '34.04.07.2001');
+  assert.match(await page.locator('#study-place').innerText(), /Sleman.*Depok.*Caturtunggal/);
+  await page.selectOption('#study-village', '');
+  assert.equal(await page.locator('#study-place').innerText().then(s => s.endsWith('34.04.07')), true);
+  await page.setInputFiles('#study-file', { name:'bad.csv', mimeType:'text/csv', buffer:Buffer.from('invalid') });
+  await page.getByText(/Match the sample headers/).waitFor();
+  assert(await page.locator('[data-method="BIIM"]').isDisabled());
+  await page.click('#study-reset');
+  assert(await page.locator('[data-method="BIIM"]').isEnabled());
+}
+
 async function checkPublicationFilters(page, base) {
   await page.goto(base + 'publications.html');
   const search = page.getByRole('searchbox');
@@ -351,6 +381,13 @@ async function checkPublicationFilters(page, base) {
   assert.equal(await results.count(), 0);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   assert.equal(await results.count(), await page.locator('.paper').count());
+  await search.fill('Fawaz working paper');
+  assert.equal(await results.count(), 1);
+  assert.equal(await results.first().getAttribute('id'), 'WP01');
+  assert.equal(await results.locator('time, a[href*="doi.org"]').count(), 0);
+  await results.locator('.publisher').click();
+  await page.locator('#research-basis a[href="../../publications.html#WP01"]').click();
+  await page.waitForURL(base + 'publications.html#WP01');
   await search.fill('P05');
   assert.equal(await results.first().getAttribute('id'), 'P05');
   await page.locator('.reference-index a[href="#P01"]').click();
@@ -840,6 +877,8 @@ async function run() {
     log('PASS mobile navigation and keyboard controls');
     stage = 'publication links';
     await checkPublications(page, base);
+    await checkStudy(page, base, dir);
+    log('PASS administrative directory, cascading filters and input reset');
     await checkPublicationFilters(page, base);
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     try {
