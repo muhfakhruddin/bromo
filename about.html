@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="assets/css/motion.css">
   <script defer src="assets/js/navigation.js"></script>
   <script defer src="assets/js/vendor/gsap-3.15.1.min.js"></script>
+  <script defer src="assets/js/about.js"></script>
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
 </head>
@@ -105,7 +106,7 @@
       </div>
 
       <h1 class="product-detail-title">
-        About BROMO
+        About <span>BROMO</span>
       </h1>
 
       <p class="product-detail-lead">
@@ -115,49 +116,40 @@
         the environment.
       </p>
 
-      <div class="product-tags">
-
-        <span class="product-tag">
-          Biomathematics
-        </span>
-
-        <span class="product-tag">
-          Modeling
-        </span>
-
-        <span class="product-tag">
-          Data
-        </span>
-
-        <span class="product-tag">
-          Computation
-        </span>
-
+      <div class="about-actions">
+        <a class="btn btn-primary" href="#research-focus">Explore research <span aria-hidden="true">↓</span></a>
+        <a class="lead-contact" href="#team">Meet the team <span aria-hidden="true">↓</span></a>
       </div>
-
     </div>
 
-    <img class="about-landscape" alt="" width="1296" height="864"
-         src="assets/images/bromo-landscape.webp"
-         srcset="assets/images/bromo-landscape-small.webp 768w, assets/images/bromo-landscape.webp 1296w"
-         sizes="(max-width: 800px) 92vw, (max-width: 1228px) 52vw, 620px"
-         fetchpriority="high">
-    <svg class="about-trace" viewBox="0 0 768 512" opacity="0" aria-hidden="true">
-      <path d="M37 415 Q56 403 90 391 C160 366 183 362 258 362
-               C312 356 362 329 400 304 C466 268 486 281 549 249
-               C586 233 590 216 625 199 C657 181 677 151 696 134 Q719 116 748 109"
-            stroke="#a61919" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <g fill="#a61919">
-        <circle r="16" fill-opacity=".14"/>
-        <circle r="6" stroke="white" stroke-width="2"/>
-      </g>
-    </svg>
-
+    <div class="landscape-plate">
+      <img class="about-landscape" alt="" width="1296" height="864"
+           src="assets/images/bromo-landscape.webp"
+           srcset="assets/images/bromo-landscape-small.webp 768w, assets/images/bromo-landscape.webp 1296w"
+           sizes="(max-width: 800px) 92vw, (max-width: 1228px) 52vw, 620px"
+           fetchpriority="high">
+      <svg class="about-trace" viewBox="0 0 768 512" opacity="0" aria-hidden="true">
+        <path d="M37 415 Q56 403 90 391 C160 366 183 362 258 362
+                 C312 356 362 329 400 304 C466 268 486 281 549 249
+                 C586 233 590 216 625 199 C657 181 677 151 696 134 Q719 116 748 109"
+              stroke="#a61919" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g fill="#a61919">
+          <circle r="16" fill-opacity=".14"/>
+          <circle r="6" stroke="white" stroke-width="2"/>
+        </g>
+      </svg>
+      <nav class="landscape-points" aria-label="Research topics">
+        <a href="#overview">Biomathematics</a>
+        <a href="#focus-modeling">Modeling</a>
+        <a href="#focus-data">Data</a>
+        <a href="#focus-computation">Computation</a>
+      </nav>
+    </div>
   </div>
 
 </section>
 
-<section class="model-section">
+<section class="model-section model-section-dark" id="overview">
 
   <div class="container">
 
@@ -175,7 +167,7 @@
 
         <h2 class="model-section-title">
           From mathematical research
-          to computational exploration.
+          to <span>computational exploration.</span>
         </h2>
 
       </div>
@@ -213,7 +205,7 @@
 
 </section>
 
-<section class="model-section model-section-soft">
+<section class="model-section" id="research-focus">
 
   <div class="container">
 
@@ -249,9 +241,9 @@
 
     </div>
 
-    <div class="focus-areas">
+    <div class="focus-areas" id="focus-explorer">
 
-      <div class="focus-area">
+      <div class="focus-entry" id="focus-modeling">
         <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 6v30h31M8 30C15 30 14 12 23 12h12"/>
@@ -274,7 +266,7 @@
         </p>
       </div>
 
-      <div class="focus-area">
+      <div class="focus-entry" id="focus-data">
         <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 35h31M9 30v-6m8 6V17m8 13V20m8 10V10"/>
@@ -297,7 +289,7 @@
         </p>
       </div>
 
-      <div class="focus-area">
+      <div class="focus-entry" id="focus-computation">
         <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="6" width="32" height="24" rx="3"/>
@@ -318,7 +310,7 @@
         </p>
       </div>
 
-      <div class="focus-area">
+      <div class="focus-entry" id="focus-optimization">
         <svg class="about-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="22" r="15"/>
@@ -348,7 +340,7 @@
 
 </section>
 
-<section class="model-section" id="research-lead" aria-labelledby="lead-name">
+<section class="model-section model-section-soft" id="research-lead" aria-labelledby="lead-name">
 
   <div class="container lead-profile">
 
@@ -401,7 +393,7 @@
 
 </section>
 
-<section class="model-section model-section-soft" id="team" aria-labelledby="team-title">
+<section class="model-section" id="team" aria-labelledby="team-title">
 
   <div class="container team-directory">
 
@@ -419,14 +411,24 @@
         computation, epidemiology, environmental science,
         climate, and public health.
       </p>
+      <div class="team-search" hidden>
+        <label for="team-filter">Find a collaborator</label>
+        <div>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+          <input type="search" id="team-filter" placeholder="Name or institution" aria-controls="institutions" autocomplete="off">
+        </div>
+        <p role="status"></p>
+      </div>
     </div>
 
-    <ul class="team-institutions" role="list">
+    <ul class="team-institutions" role="list" id="institutions">
       <li>
         <img src="assets/images/institutions/uii.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>Universitas Islam Indonesia</h3>
+          <h3 data-alias="UII">Universitas Islam Indonesia</h3>
           <ul class="team-members" role="list">
             <li>Atina Ahdika</li>
             <li>Ahmad Saiful Jamil</li>
@@ -441,7 +443,7 @@
         <img src="assets/images/institutions/itb.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>Institut Teknologi Bandung</h3>
+          <h3 data-alias="ITB">Institut Teknologi Bandung</h3>
           <ul class="team-members" role="list">
             <li>Edy Soewono</li>
             <li>Nuning Nuraini</li>
@@ -466,7 +468,7 @@
         <img src="assets/images/institutions/dinkes-jakarta.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>Dinas Kesehatan Pemerintah Provinsi DKI Jakarta</h3>
+          <h3 data-alias="Dinkes Jakarta">Dinas Kesehatan Pemerintah Provinsi DKI Jakarta</h3>
           <ul class="team-members" role="list">
             <li>Sumiati</li>
           </ul>
@@ -488,7 +490,7 @@
         <img src="assets/images/institutions/unpad.webp" alt=""
              width="104" height="86" loading="lazy" decoding="async">
         <div>
-          <h3>Universitas Padjadjaran</h3>
+          <h3 data-alias="Unpad">Universitas Padjadjaran</h3>
           <ul class="team-members" role="list">
             <li>Asep K. Supriatna</li>
           </ul>
@@ -512,7 +514,7 @@
 
 </section>
 
-<section class="model-section">
+<section class="model-section model-section-soft" id="support">
 
   <div class="container">
 
@@ -558,7 +560,7 @@
 
 </section>
 
-<section class="model-section model-section-dark">
+<section class="model-section model-section-dark" id="collaboration">
 
   <div class="container">
 
@@ -668,9 +670,15 @@
           Indonesia
         </p>
 
-        <p>
-          muha356@brin.go.id
-        </p>
+        <div class="contact-actions">
+          <a href="mailto:muha356@brin.go.id">muha356@brin.go.id</a>
+          <button type="button" hidden aria-label="Copy email address">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/>
+            </svg>
+          </button>
+          <span role="status"></span>
+        </div>
 
       </div>
 
