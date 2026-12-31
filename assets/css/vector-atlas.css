@@ -365,3 +365,26 @@
   .atlas .vector-field-wide { grid-column: auto; }
   .field-guide .model-section-title { font-size: clamp(28px,7.7vw,36px); }
 }
+
+.period-track:not([hidden]) {
+  display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin:12px 0;
+  color:#702231; font:600 14px var(--sans);
+}
+.period-track button {
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  background:none; border:0; color:inherit; font:inherit; cursor:pointer;
+}
+.period-track svg {width:16px;height:16px;fill:currentColor;}
+.period-track button[aria-pressed=true] .start,
+.period-track button[aria-pressed=false] .pause {display:none}
+.period-track input {flex:1 0 120px;accent-color:#902435;cursor:pointer;}
+.period-track output {min-width:108px;font-variant-numeric:tabular-nums}
+.atlas-key span.emphasis {outline:1px solid #621424;outline-offset:2px;border-radius:2px;}
+#vectorMap path.emphasis {stroke:#491320;stroke-width:2.5;fill-opacity:1;}
+#ranking-list button.emphasis {background:#f7ede8;box-shadow:inset 3px 0 #912231}
+@media(prefers-reduced-motion:no-preference) {
+  #ranking-list meter {animation:rank-in .5s cubic-bezier(.2,.7,.2,1) backwards;transform-origin:left;}
+  @keyframes rank-in {from {transform:scaleX(.04)}}
+  #vectorMap path.leaflet-interactive { transition:fill-opacity .2s,stroke .2s; }
+  #ranking-list button {transition:background-color .22s}
+}
