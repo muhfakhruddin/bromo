@@ -33,9 +33,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/climate-qa"
           source "$RUNNER_TEMP/climate-qa/bin/activate"
-          grep -E '^(numpy|scipy)==' space/regression/requirements.txt > "$RUNNER_TEMP/climate.txt"
+          grep -E '^(numpy|scipy|scikit-learn)==' space/regression/requirements.txt > "$RUNNER_TEMP/climate.txt"
           python -m pip install --only-binary=:all: -r "$RUNNER_TEMP/climate.txt"
           python -B .github/qa/test_climate.py
+          python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0
+          python -B .github/qa/test_study.py
       - name: Test the release candidate in Chrome
         id: test
         working-directory: .github/qa

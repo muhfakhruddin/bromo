@@ -1,12 +1,51 @@
 ---
-title: BROMO Climate Regression
+title: BROMO Research Models
 sdk: gradio
 sdk_version: 6.23.1
 python_version: "3.12"
 app_file: app.py
 ---
 
-# Dengue & Climate Regression
+# BROMO Research Models
+
+[Regional workspace](https://muhfakhruddin.github.io/bromo/products/dengue/intermittent.html#workspace) · [Climate regression](https://muhfakhruddin.github.io/bromo/products/regression-demo.html)
+
+## Intermittent weekly counts
+
+Choose BIIM or RLSIM. Paste the example or supply one aggregate series.
+The public API processes weekly inputs in memory. Do not submit confidential
+records or identifiers. Area names and codes stay in the website and its export.
+
+Use `POST /api/v1/intermittent?method=BIIM&lag=1` with `Content-Type: text/csv`.
+Choose a climate lag of 1 to 8 weeks. The CSV contains 24 to 256 consecutive
+study weeks, up to 12,000 bytes. See [the sample](study-sample.csv).
+Keep zero weeks and fill all four columns.
+
+| Column | Weekly value |
+| --- | --- |
+| study_week | Positive sequential index |
+| cases | Nonnegative integer |
+| humidity_pct | Mean relative humidity (%) |
+| rainfall_mm | Total rainfall (mm) |
+
+Each request fits a small teaching model on CPU and estimates the next week.
+Features are the last case count and lagged climate observations. After the
+climate lag and three warm-up rows, include at least four positive and four
+zero observations.
+
+* BIIM uses a balanced support vector classifier. Its score is a signed
+  decision value, with zero as the cutoff.
+* RLSIM estimates the duration of the current state. A random forest uses
+  the last three completed same-state runs. With one to four completed runs
+  the estimate uses their median duration. An unseen state needs more data.
+* Both methods train an eight-unit LSTM on positive counts with four-step
+  windows and a log transform. The final estimate equals occurrence times
+  the positive count estimate.
+
+The demo uses simplified settings. It does not include study weights,
+training records or an evaluation of accuracy in a new area.
+
+## Dengue & Climate Regression
 
 Fit weekly case counts to one or more weekly climate predictors. This public
 demo accepts synthetic data only. Do not submit private or unpublished records.
@@ -58,14 +97,21 @@ convention. The two-column endpoint and health check are unchanged.
 
 ## Development
 
-Install requirements in a Python 3.12 virtual environment. From the BROMO root,
+Use Python 3.12 with PyTorch 2.11 and install requirements.txt. From the BROMO root,
 serve the website with `python -m http.server 8371 --bind 127.0.0.1`. In another
 PowerShell session set `$env:BROMO_BIND='127.0.0.1'` and
 `$env:BROMO_LOCAL_PREVIEW='1'`, then run `python space/regression/app.py`.
 Open [the local demo](http://127.0.0.1:8371/products/regression-demo.html).
 Local execution uses CPU.
 
-Deploy app.py, climate.py, requirements.txt, README.md and
+Deploy app.py, climate.py, study.py, study-sample.csv, requirements.txt, README.md and
 `assets/data/climate-sample.csv` at the root of the Gradio Space.
 Check the live endpoint with the optional browser test in the website QA guide.
 The public API checks browser origins but does not authenticate callers.
+
+The CPU API admits 24 jobs per process, with two running concurrently.
+A full queue returns HTTP 429 with a five-second retry hint. Gradio has a
+separate queue with two concurrent analyses. The website can be tested on
+port 18371 with the intermittent API bound to 127.0.0.1 on port 17865.
+Run `python .github/qa/study_load.py` from the website repository to compare
+20 simultaneous loopback requests with serial results for each service.
