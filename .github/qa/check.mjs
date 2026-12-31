@@ -68,6 +68,35 @@ async function checkScrollReplay(page, base) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+async function checkAbout(page, base) {
+  await page.goto(base + 'about.html');
+  const options = page.locator('.focus-area');
+  const topic = page.locator('.focus-entry.active');
+  await page.locator('.landscape-points a[href="#focus-data"]').click();
+  assert.equal(await topic.locator('h3').innerText(), 'Data-Driven Modeling');
+  for (const option of await options.all()) {
+    await option.press('Enter');
+    assert.equal(await option.getAttribute('aria-pressed'), 'true');
+    assert.equal(await topic.count(), 1);
+    assert(await topic.isVisible());
+    assert(await page.locator('.focus-plot path').count() > 0);
+  }
+  const input = page.locator('#team-filter');
+  const members = page.locator('.team-members li:visible');
+  const total = await members.count();
+  await input.fill('uii');
+  const institution = page.locator('.team-institutions > li:visible h3');
+  assert.equal(await institution.textContent(), 'Universitas Islam Indonesia');
+  assert(await members.count() > 0);
+  const name = await members.first().textContent();
+  await input.fill(name);
+  assert.equal(await members.first().textContent(), name);
+  await input.fill('no-matching-institution');
+  assert.equal(await members.count(), 0);
+  await input.clear();
+  assert.equal(await members.count(), total);
+}
+
 async function checkTerrain(page, base) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + 'index.html');
@@ -859,6 +888,9 @@ async function run() {
       }
     }
     log('PASS product menu clicks');
+    stage = 'About navigation and search';
+    await checkAbout(page, base);
+    log('PASS About research topics and team search');
     stage = 'interactive mountain';
     await checkTerrain(page, base);
     log('PASS mountain rotation and keyboard reset');
