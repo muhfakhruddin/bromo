@@ -57,14 +57,24 @@ async function checkScrollReplay(page, base) {
   const card = page.locator('.focus-area').first();
   for (let visit = 0; visit < 2; visit++) {
     await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
-    await page.waitForFunction(() => gsap.isTweening(document.querySelector('.focus-area')));
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('.focus-area .about-icon');
+      return gsap.isTweening(icon) && gsap.getProperty(icon, 'y') > 0;
+    });
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(() => !gsap.isTweening(document.querySelector('.focus-area')));
+    await page.waitForFunction(() => !gsap.isTweening(document.querySelector('.focus-area .about-icon')));
   }
+  log('PASS reverse scroll and repeated icon animation');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
+  assert(await page.locator('h1').evaluate(el =>
+    getComputedStyle(el).clipPath === 'none' && !el.getAnimations().length), 'Heading still masked');
   await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  assert(!await card.evaluate(el => gsap.isTweening(el)), 'Unexpected motion with reduced motion enabled');
+  assert(await card.evaluate(el =>
+    !gsap.isTweening(el.querySelector('.about-icon')) && !el.getAnimations({ subtree: true }).length),
+  'Unexpected motion with reduced motion enabled');
   await page.emulateMedia({ reducedMotion: null });
 }
 

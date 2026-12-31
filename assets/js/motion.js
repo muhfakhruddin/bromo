@@ -27,18 +27,58 @@
   }
 
   function play(element, frames, duration, delay = 0) {
+    if (reduce.matches || document.hidden || performance.now() < skipUntil) return;
     const animation = element.animate(frames, { duration, delay, easing: ease, fill: 'backwards' });
     running.add(animation);
     animation.onfinish = animation.oncancel = () => running.delete(animation);
   }
 
-  function enter(element, elements, delay = 0) {
-    const targets = [].concat(elements).filter(el =>
-      el && !el.matches(':focus-within, :target') && !el.closest(':target:not(main)'));
-    if (!targets.length) return;
-    sequence(element).from(targets, {
-      y: 12, duration: .48, stagger: .065, clearProps: 'transform'
-    }, delay / 1000);
+  const plates = new Map();
+  document.addEventListener('bromo:plate', ({ target, detail }) => {
+    plates.set(target, detail);
+    if (!reduce.matches && !document.hidden) entrance?.observe(target);
+  });
+
+  function drawPlate(canvas) {
+    const draw = plates.get(canvas);
+    const timeline = sequence(canvas);
+    const state = { progress: 0 };
+    timeline.to(state, {
+      progress: 1, duration: 1.4, ease: 'sine.inOut',
+      onUpdate: () => draw(state.progress)
+    });
+  }
+
+  function lift(element, distance, delay = 0) {
+    play(element, [{ translate: '0 ' + distance + 'px' }, { translate: '0 0' }], 620, delay);
+  }
+
+  function revealTitle(title) {
+    const hero = title.matches('h1');
+    const label = title.previousElementSibling;
+    if (label?.matches('.hero-eyebrow, .section-label, .product-code, .climate-label')) {
+      play(label, [{ translate: '-20px 0' }, { translate: '0 0' }], 480);
+    }
+    if (hero) lift(title, 32);
+    else play(title, [
+      { translate: '0 24px', clipPath: 'inset(-10% -5% 76% -5%)' },
+      { translate: '0 0', clipPath: 'inset(-10% -5% -12% -5%)' }
+    ], 640);
+    if (!hero) return;
+
+    const support = title.closest('section').querySelectorAll(
+      '.hero-subtitle, .hero-description, .product-detail-lead, .products-intro'
+    );
+    support.forEach((el, i) => lift(el, 22, 90 + i * 85));
+    const tags = title.closest('.product-detail-hero')?.querySelectorAll('.product-tags .product-tag');
+    tags?.forEach((el, i) => lift(el, 15, 140 + i * 55));
+  }
+
+  function revealFigure(figure, delay = 0) {
+    play(figure, [
+      { clipPath: 'inset(0 100% 0 0)' },
+      { clipPath: 'inset(0 0% 0 0)' }
+    ], 950, delay);
   }
 
   function drawNetwork(network) {
@@ -55,6 +95,7 @@
   }
 
   function reveal(element) {
+    if (element.matches(':focus-within, :target') || element.closest(':target:not(main)')) return;
     if (element.matches('.about-trace')) return trace?.start();
     if (element.matches('.about-network')) return drawNetwork(element);
     if (element.matches('.model-step')) {
@@ -62,17 +103,44 @@
       return;
     }
 
-    if (element.matches('h1')) {
-      const hero = element.closest('section');
-      const titles = hero.querySelectorAll('.hero-eyebrow, h1, .hero-subtitle, .hero-description, .product-detail-lead, .hero-actions, .products-intro');
-      enter(element, [...titles]);
+    if (plates.has(element)) return drawPlate(element);
+    if (element.matches('h1, h2')) return revealTitle(element);
+    if (element.matches('.library-cover > img, .research-figure > img, .atlas-chart')) {
+      play(element, [
+        { translate: '0 20px', scale: '.96' },
+        { translate: '0 0', scale: '1' }
+      ], 850);
       return;
     }
-    if (element.matches('h2')) return enter(element, element, 45);
-    const peers = [...element.parentElement.children];
-    const index = peers.indexOf(element);
-    const inRow = index > 0 && peers[index - 1].offsetTop === element.offsetTop;
-    enter(element, element, inRow ? Math.min(index, 3) * 70 : 0);
+
+    if (element.matches('.model-placeholder, .paper')) {
+      element.classList.add('motion-draw');
+      const label = element.querySelector('.model-placeholder-label');
+      if (label) lift(label, 14);
+      return;
+    }
+
+    if (element.matches('.contact-details')) return animateIcon(element);
+    if (element.matches('.lead-person img, .team-institutions > li')) return lift(element, 20);
+
+    const previous = element.previousElementSibling;
+    const delay = previous && previous.offsetTop === element.offsetTop
+      ? Math.min([...element.parentElement.children].indexOf(element), 3) * 100 : 0;
+    if (element.matches('.product-card')) {
+      element.classList.add('motion-draw');
+      return;
+    }
+    const art = element.querySelector('.method-art');
+    if (art) return revealFigure(art, delay);
+    if (element.matches('.focus-area')) {
+      const icon = element.querySelector('.about-icon');
+      if (icon) sequence(element).from(icon, {
+        y: 22, duration: .64, clearProps: 'transform'
+      }, delay / 1000);
+      animateIcon(element);
+      return;
+    }
+    lift(element, 22, delay);
   }
 
   // Coordinates follow the decorative illustration.
@@ -113,7 +181,8 @@
 
     line.setAttribute('stroke-dasharray', length);
     image.addEventListener('pointermove', event => {
-      if (reduce.matches || event.pointerType === 'touch' || !image.naturalWidth) return;
+      if (reduce.matches || event.pointerType === 'touch' || !image.naturalWidth ||
+          performance.now() < skipUntil) return;
       const rect = image.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width * 768;
       samples ??= Array.from({ length: 201 }, (_, i) => line.getPointAtLength(length * i / 200).x);
@@ -154,8 +223,10 @@
   let lastY = scrollY, lastTime = -Infinity, direction = 0, skipUntil = 0;
 
   function pauseReveals(now) {
-    if (now >= skipUntil) {
+    if (now >= skipUntil || document.hidden) {
       timelines.forEach(timeline => timeline.progress(1));
+      running.forEach(animation => animation.cancel());
+      document.querySelectorAll('.product-card.motion-draw').forEach(el => el.classList.remove('motion-draw'));
       trace?.reset();
     }
     skipUntil = now + 180;
@@ -176,7 +247,7 @@
     const delta = scrollY - lastY;
     const elapsed = now - lastTime;
     if (nearEnd || (Math.sign(delta) === direction && elapsed < 120 &&
-        Math.abs(delta) > Math.max(24, elapsed * 1.5))) {
+        Math.abs(delta) > Math.max(32, elapsed * 2))) {
       pauseReveals(now);
     }
     lastY = scrollY;
@@ -187,28 +258,33 @@
   function init() {
     entrance?.disconnect();
     exit?.disconnect();
+    entrance = exit = null;
     document.querySelectorAll('.motion-draw').forEach(el => el.classList.remove('motion-draw'));
     trace?.reset();
     running.forEach(animation => animation.cancel());
-    timelines.forEach(timeline => timeline.revert());
+    timelines.forEach(timeline => timeline.progress(1));
     timelines.clear();
     if (reduce.matches || document.hidden) return;
 
-    // The 20px threshold exceeds the 12px animation to prevent edge flicker.
+    // Keep the entry margin larger than the vertical travel to avoid edge flicker.
     const header = document.querySelector('.site-header').offsetHeight;
     entrance = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         entrance.unobserve(target);
         exit.observe(target);
-        if (performance.now() >= skipUntil) reveal(target);
+        if (performance.now() >= skipUntil && !document.hidden) reveal(target);
       }
-    }, { rootMargin: `-${header + 20}px 0px -20px 0px` });
+    }, { rootMargin: `-${header + 44}px 0px -44px 0px` });
     exit = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) continue;
         exit.unobserve(target);
         timelines.get(target)?.progress(1);
+        for (const animation of running) {
+          if (target.contains(animation.effect.target)) animation.cancel();
+        }
+        target.classList.remove('motion-draw');
         if (target.matches('.model-step')) target.parentElement.classList.remove('motion-draw');
         if (target.matches('.about-trace')) trace.reset();
         entrance.observe(target);
@@ -216,10 +292,12 @@
     }, { rootMargin: `-${header}px 0px 0px 0px` });
 
     document.querySelectorAll([
-      'main h1', 'main > section:not(:first-child) h2', '.model-step', '.product-card',
+      'main h1', 'main > section:not(:first-child) h2', '.paper-group h2', '.paper', '.model-placeholder',
+      '.library-cover > img', '.research-figure > img', '.atlas-chart', '.model-step', '.product-card',
       '.approach-card', '.focus-area', '.team-institutions > li',
       '.about-network', '.contact-details', '.lead-person img'
     ].join(',')).forEach(element => entrance.observe(element));
+    plates.forEach((_, canvas) => entrance.observe(canvas));
     const image = document.querySelector('.about-landscape');
     if (image && trace) {
       const watch = () => {
@@ -233,6 +311,9 @@
   function animateIcon(card) {
     const icon = card.querySelector('.about-icon');
     if (!icon) return;
+    for (const animation of running) {
+      if (icon.contains(animation.effect.target)) animation.cancel();
+    }
     const stroke = icon.querySelector('path:not([stroke-dasharray]):not([fill])');
     if (stroke) {
       const length = stroke.getTotalLength();
@@ -249,9 +330,10 @@
   function illuminate(element) {
     let frame, timer;
     function move(event) {
-      if (reduce.matches || event.pointerType === 'touch' && event.type !== 'pointerdown') return;
-      cancelAnimationFrame(frame);
+      if (reduce.matches || performance.now() < skipUntil || frame ||
+          event.pointerType === 'touch' && event.type !== 'pointerdown') return;
       frame = requestAnimationFrame(() => {
+        frame = 0;
         const box = element.getBoundingClientRect();
         const x = event.clientX - box.left;
         const y = event.clientY - box.top;
@@ -263,6 +345,7 @@
     function clear() {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
+      frame = 0;
       element.classList.remove('motion-lit');
     }
     element.addEventListener('pointerenter', event => {
@@ -270,7 +353,7 @@
       move(event);
       animateIcon(element);
     });
-    element.addEventListener('pointermove', move);
+    element.addEventListener('pointermove', move, { passive: true });
     element.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'touch') clear();
     });
@@ -285,7 +368,7 @@
     reduce.addEventListener('change', clear);
   }
 
-  document.querySelectorAll('.focus-area, .product-card, .approach-link').forEach(illuminate);
+  document.querySelectorAll('.focus-area, .product-card, .approach-card').forEach(illuminate);
 
   const network = document.querySelector('.about-network');
   if (network) {
@@ -303,7 +386,7 @@
       overlay.removeAttribute('d');
     }
     network.addEventListener('pointermove', event => {
-      if (reduce.matches || event.pointerType === 'touch') return;
+      if (reduce.matches || event.pointerType === 'touch' || performance.now() < skipUntil) return;
       const position = new DOMPoint(event.clientX, event.clientY).matrixTransform(network.getScreenCTM().inverse());
       const distances = nodes.map(n => Math.hypot(n.cx.baseVal.value - position.x, n.cy.baseVal.value - position.y));
       const nearest = distances.indexOf(Math.min(...distances));
@@ -327,18 +410,19 @@
   });
 
   document.addEventListener('focusin', event => {
-    // Stop motion on keyboard focus.
     for (const timeline of timelines.values()) {
-      if (timeline.getChildren().some(tween => tween.targets().some(el => el.contains(event.target)))) {
+      if (timeline.getChildren().some(tween => tween.targets().some(el => el.contains?.(event.target)))) {
         timeline.progress(1);
       }
     }
     for (const animation of running) {
-      if (animation.effect.target.contains(event.target)) animation.cancel();
+      if (animation.effect.target.contains(event.target) || event.target.contains(animation.effect.target)) animation.cancel();
     }
   });
   reduce.addEventListener('change', init);
-  if (document.hidden) {
-    document.addEventListener('visibilitychange', init, { once: true });
-  } else init();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseReveals(performance.now());
+    else if (!entrance) init();
+  });
+  init();
 })();
