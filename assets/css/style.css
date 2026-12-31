@@ -2346,3 +2346,24 @@ main > :is(.product-detail-hero, .products-section):first-child {
   @keyframes trace-route { 0% { stroke-dashoffset: 1; } 65%,78% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
   @keyframes marker { 0%,45%,100% {opacity:.35} 22% {opacity:1} }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .site-header { view-transition-name: masthead; }
+  .research-figure img[src$="dengue-plate.svg"],
+  .product-card[data-departing] img[src$="dengue-plate.svg"] { view-transition-name: dengue-art; }
+  .research-figure img[src$="pneumonia-plate.svg"],
+  .product-card[data-departing] img[src$="pneumonia-plate.svg"] { view-transition-name: pneumonia-art; }
+
+  ::view-transition-group(root), ::view-transition-group(masthead) { animation-duration: .23s; }
+  ::view-transition-group(masthead) { z-index: 2; }
+  ::view-transition-old(root) { animation: page-out .18s ease-out both; }
+  ::view-transition-new(root) { animation: page-in .32s cubic-bezier(.2,.75,.25,1) both; }
+  ::view-transition-group(dengue-art), ::view-transition-group(pneumonia-art) {
+    animation-duration: .48s;
+    animation-timing-function: cubic-bezier(.22,.7,.16,1);
+  }
+  @keyframes page-out {to {opacity:0;}}
+  @keyframes page-in {from {opacity:0;transform:translateY(12px);}}
+}

@@ -129,3 +129,17 @@
   beacon.dataset.cfBeacon = JSON.stringify({ token: '65ed3c2e76304097a3ab62ca8cf01c15' });
   document.body.append(beacon);
 })();
+
+if ('onpageswap' in window) {
+  window.addEventListener('pageswap', event => {
+    if (!event.viewTransition || !event.activation) return;
+    const card = [...document.querySelectorAll('a.product-card')].find(
+      link => link.href === event.activation.entry?.url
+    );
+    if (!card) return;
+    const box = card.querySelector('img')?.getBoundingClientRect();
+    if (!box || box.bottom <= 0 || box.top >= innerHeight) return;
+    card.dataset.departing = '';
+    event.viewTransition.finished.finally(() => delete card.dataset.departing);
+  });
+}

@@ -928,6 +928,19 @@ async function run() {
     stage = 'interactive mountain';
     await checkTerrain(page, base);
     log('PASS mountain rotation and keyboard reset');
+    stage = 'native page transitions';
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(base + 'products.html');
+    assert.equal(await page.locator('.site-header').evaluate(el =>
+      getComputedStyle(el).viewTransitionName || 'none'), 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.locator('a.product-card').first().click();
+    await page.waitForURL(base + 'products/dengue/');
+    await page.locator('h1').waitFor();
+    assert.equal(await page.locator('.loading-view').count(), 0);
+    await page.goBack();
+    assert.equal(await page.locator('[data-departing]').count(), 0);
+    log('PASS product navigation, back and reduced motion');
     stage = 'reading position';
     await checkReadingPosition(page, base);
     log('PASS stable labels at the viewport edge');
