@@ -15,13 +15,13 @@
   <link rel="icon" type="image/x-icon" href="../assets/images/fav.ico">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
-  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=6">
+  <link rel="stylesheet" href="../assets/css/regression-demo.css?v=7">
   <script defer src="../assets/js/navigation.js"></script>
   <script defer src="../assets/js/vendor/gsap-3.15.1.min.js"></script>
   <script defer src="../assets/js/motion.js"></script>
   <script defer src="../assets/js/footer.js"></script>
   <script defer src="../assets/js/climate-lags.js?v=1"></script>
-  <script defer src="../assets/js/regression-demo.js?v=6"></script>
+  <script defer src="../assets/js/regression-demo.js?v=7"></script>
 </head>
 <body>
 
@@ -132,13 +132,30 @@
           </select>
           <p class="demo-note" id="horizon-help">Choose a horizon before reviewing climate lags.</p>
         </fieldset>
+        <fieldset id="lag-mode" aria-describedby="mode-description">
+          <legend>Lag selection</legend>
+          <div class="mode-switch">
+            <label>
+              <input type="radio" name="lagMode" id="mode-auto" value="automatic" checked>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M5 12V8m5 8V5m5 11v-5"/><circle cx="10" cy="4" r="2"/></svg>
+              Automatic
+            </label>
+            <label>
+              <input type="radio" name="lagMode" id="mode-custom" value="custom">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+              Custom
+            </label>
+          </div>
+          <p class="demo-note" id="mode-description" aria-live="polite"></p>
+        </fieldset>
         <fieldset id="predictors">
           <legend>Climate predictors</legend>
-          <p class="demo-note">Lags count back from each case week. Review the suggested values or choose your own. Only complete, varying predictors are available.</p>
-          <label><input type="checkbox" value="temperature" checked> Temperature <span>°C</span></label>
-          <label><input type="checkbox" value="rainfall" checked> Rainfall <span>mm</span></label>
-          <label><input type="checkbox" value="humidity" checked> Relative humidity <span>%</span></label>
-          <label><input type="checkbox" value="sunshine" checked> Sunshine <span>h/day</span></label>
+          <div class="predictor-heading" aria-hidden="true"><span>Variable</span><span id="lag-column">Suggested lag</span></div>
+          <label><input type="checkbox" value="temperature" checked> <span>Temperature&nbsp;<small>°C</small></span></label>
+          <label><input type="checkbox" value="rainfall" checked> <span>Rainfall&nbsp;<small>mm</small></span></label>
+          <label><input type="checkbox" value="humidity" checked> <span>Relative humidity&nbsp;<small>%</small></span></label>
+          <label><input type="checkbox" value="sunshine" checked> <span>Sunshine&nbsp;<small>h/day</small></span></label>
+          <button id="reset-lags" class="download" type="button" hidden>Restore suggested lags</button>
           <p id="sunshine-help">Mean daily sunshine duration for the week.</p>
         </fieldset>
         <p id="model-type"></p>
