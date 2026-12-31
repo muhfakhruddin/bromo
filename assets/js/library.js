@@ -18,8 +18,9 @@
   route.innerHTML = '<div class="paper-stops" role="group" aria-label="Preview a paper"></div><div aria-live="polite"></div>';
   tools.after(route);
   const stops = route.firstElementChild, summary = route.lastElementChild;
-  const ordered = [...index].sort((a,b) =>
-    (a.paper.querySelector('time')?.textContent || '9999').localeCompare(b.paper.querySelector('time')?.textContent || '9999'));
+  const year = item => Number(item.paper.querySelector('time')?.textContent) || Infinity;
+  const ordered = [...index].sort((a, b) => year(a) - year(b));
+  let entrance;
   function preview(item) {
     for (const entry of ordered) entry.stop.setAttribute('aria-pressed', entry === item);
     const paper = item.paper;
@@ -36,9 +37,9 @@
       link.textContent = product.textContent.trim();
       summary.append(link);
     }
-    if (summary.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      summary.getAnimations().forEach(animation => animation.cancel());
-      summary.animate([{opacity:.5,translate:'0 7px'}, {opacity:1,translate:'0 0'}],
+    if (!tools.hidden && summary.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      entrance?.cancel();
+      entrance = summary.animate([{opacity:.5,translate:'0 7px'}, {opacity:1,translate:'0 0'}],
         {duration:320, easing:'ease-out'});
     }
   }
@@ -111,6 +112,6 @@
     });
   }
 
-  tools.hidden = false;
   filter('all');
+  tools.hidden = false;
 })();

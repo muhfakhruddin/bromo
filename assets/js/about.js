@@ -136,7 +136,9 @@
   const hub = document.createElement('button');
   hub.type = 'button';
   hub.setAttribute('aria-label', 'Show all institutions');
-  hub.append(document.querySelector('.footer-brand img').cloneNode());
+  const emblem = document.querySelector('.footer-brand img').cloneNode();
+  emblem.loading = 'lazy';
+  hub.append(emblem);
   hub.onclick = () => { input.value = ''; filterTeam(); };
   orbit.append(hub);
   const caption = document.createElement('p');
