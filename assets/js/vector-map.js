@@ -612,8 +612,12 @@ for (const code of Object.keys(areas).sort((a,b) => getProvinceName(a).localeCom
 function scheduleMap() {
   const container = document.getElementById('vectorMap');
   const dashboard = document.getElementById('vector-dashboard');
-  let observer;
+  let observer, started = false, finish;
+  const ready = new Promise(resolve => { finish = resolve; });
+  window.vectorMapReady = () => { load(); return ready; };
   function load() {
+    if (started) return;
+    started = true;
     observer?.disconnect();
     dashboard.removeEventListener('focusin', load);
     window.removeEventListener('beforeprint', load);
@@ -624,6 +628,7 @@ function scheduleMap() {
     container.setAttribute('aria-busy', 'true');
     script.onload = script.onerror = () => {
       container.removeAttribute('aria-busy');
+      finish();
       map = initializeMap();
       if (!map) return;
       boundaries = L.featureGroup().addTo(map);

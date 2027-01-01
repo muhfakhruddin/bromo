@@ -40,6 +40,7 @@ if(config && typeof indonesia!=='undefined'){
     let panel=form.lastChild;
     const title=side.querySelector('h2'),originalTitle=title.textContent,originalIntro=intro.textContent;
     function open(tab) {
+      if (!draft) app.dispose?.();
       const review=app.user?.reviewer;
       title.textContent=review?'Review community observations.':originalTitle;
       intro.textContent=review?'Check the location and supporting evidence before confirming or rejecting a report.':originalIntro;
@@ -61,7 +62,7 @@ if(config && typeof indonesia!=='undefined'){
         action(preview?'Switch role':'Sign out','out',()=>{app.user=null;api.clear();open('login');});
       }else action(preview?'Try a role':'Sign in','login',()=>open('login'));
       if(tab==='login')access(panel,app);
-      else if(tab==='new')composer(panel,app);
+      else if(tab==='new'){if(!draft)composer(panel,app);}
       else records(panel,app);
     }
     app.open=open;
