@@ -64,7 +64,7 @@
     cy = 337;
   const state = { yaw: 0, pitch: 0.455, n: 250 };
   const basePitch = state.pitch;
-  const panel = summit.parentElement;
+  const panel = summit.closest('.terrain');
   const { round } = Math;
   function wave(t) {
     return (
@@ -175,11 +175,11 @@
     );
     ink(g, [plane(0, 319), plane(PI, 319)], '#b68978', 0.6);
     g.restore();
-    for (let i = 0; i < 144; i++) {
+    for (let i = 0; i < 144; i += moving ? 2 : 1) {
       const a = (tau * i) / 144;
       ink(g, [plane(a, 312), plane(a, i % 6 ? 316 : 324)], i % 6 ? '#cfbdb2' : '#935b50', 0.8);
     }
-    const step = moving ? 3 : 1;
+    const step = moving ? 5 : 1;
     const projectRing = (ring) => {
       g.beginPath();
       for (let i = 0; i <= cols; i += step) {
@@ -192,11 +192,12 @@
       if (sin((tau * i) / cols + state.yaw) >= 0) near.push(i);
     }
     for (let k = 0; k <= rows; k++) {
+      if (moving && k % 2) continue;
       const h = k / rows;
       const span = 262 - 196 * h;
-      const grad = g.createLinearGradient(cx - span, 0, cx + span, 0);
+      const grad = moving ? null : g.createLinearGradient(cx - span, 0, cx + span, 0);
       const opacity = 0.4 + 0.58 * pow(h, 0.58);
-      for (const [pos, rgb] of [
+      if (grad) for (const [pos, rgb] of [
         [0, '167,58,41'],
         [0.25, '201,88,66'],
         [0.5, '171,43,33'],
@@ -208,7 +209,7 @@
       g.fillStyle = paper;
       g.fill();
       g.lineWidth = k % 5 === 0 ? 1.42 : 0.84;
-      g.strokeStyle = grad;
+      g.strokeStyle = grad || 'rgba(155,47,39,' + opacity + ')';
       g.stroke();
       if (k && !moving) {
         g.beginPath();
@@ -221,7 +222,7 @@
         g.stroke();
       }
     }
-    for (const ringPoints of crater) {
+    for (const ringPoints of (moving ? crater.filter((_, i) => i%3===0) : crater)) {
       projectRing(ringPoints);
       g.fillStyle = '#f8eee7';
       g.fill();
@@ -254,8 +255,133 @@
     g.restore();
   }
 
+  // Weekly rainfall and cases from climate-sample.csv, checked against the CSV in QA.
+  const samples = [[86.8,33],[60.1,28],[86.1,32],[63.7,24],[129.3,35],[135.4,50],[84.8,37],[65.3,28],[56.4,27],[79.1,27],[118.2,35],[83.0,35],[95.6,30],[103.7,33],[48.5,26],[36.0,33],[62.3,32],[92.6,40],[86.1,40],[70.2,40],[61.1,29],[55.6,34],[15.5,27],[29.6,24],[39.1,35],[9.8,21],[7.0,24],[7.0,23],[7.0,19],[24.8,19],[25.2,16],[7.0,10],[22.7,14],[21.8,23],[7.0,19],[7.0,13],[32.2,26],[7.0,25],[7.0,12],[7.0,24],[37.9,19],[7.0,14],[50.5,23],[77.0,24],[43.3,16],[64.6,17],[84.7,27],[90.8,27],[87.0,26],[52.9,21],[53.6,17],[110.9,39],[126.6,32],[82.1,35],[107.0,39],[111.0,34],[85.7,38],[74.4,30],[56.4,20],[96.9,37],[64.8,28],[130.6,37],[77.5,34],[71.0,30],[59.8,29],[84.3,32],[100.4,40],[78.3,24],[90.1,35],[39.6,29],[19.8,29],[7.0,22],[7.0,19],[7.0,30],[67.7,35],[40.8,25],[7.0,26],[29.1,21],[38.6,24],[7.0,21],[7.0,25],[7.0,14],[7.0,11],[7.0,12],[7.0,21],[26.9,19],[44.6,31],[7.0,24],[28.7,28],[7.0,26],[19.9,29],[7.0,24],[7.0,13],[49.1,28],[54.8,29],[19.4,20],[71.2,33],[67.9,23],[79.0,19],[35.6,12],[67.1,17],[110.7,28],[106.9,35],[64.9,26]];
+  const choices = [...panel.querySelectorAll('.ux-controls button')];
+  const pick = panel.querySelector('#week-picker');
+  const readout = panel.querySelector('.dataset');
+  const hint = panel.querySelector('.fig-hint');
+  let view = 0, transition = 0, index = 68;
+  const graphX = i => 86 + 596 * i / 103;
+  const graphY = (v,i) => 456 - 262 * samples[i][v - 1] / (v === 1 ? 150 : 60);
+  const hue = v => v === 1 ? '#176564' : '#a91c2a';
+  const sampleName = i => (2024+Math.floor(i/52))+' · Week '+String(i%52+1).padStart(2,'0');
+  function update() {
+    if(!view)return;
+    const value = samples[index][view-1] + (view===1?' mm':' cases');
+    panel.querySelector('#period').textContent=sampleName(index);
+    panel.querySelector('#reading').textContent=value;
+    pick.value=index;
+    pick.setAttribute('aria-valuetext', sampleName(index)+', '+value);
+  }
+  function axes(v,opacity){
+    c.save();
+    c.globalAlpha=opacity;
+    c.fillStyle='#6c5850';
+    c.font='500 '+(innerWidth<700?22:15)+'px "IBM Plex Sans"';
+    c.textAlign='right';
+    for(let j=0;j<=3;j++){
+      const y=456-262*j/3;
+      ink(c,[[86,y],[682,y]],'#d7c8bf',1);
+      c.fillText(String(j*(v===1?50:20)),70,y+5);
+    }
+    c.textAlign='center';
+    for (const [i,label] of [[0,'2024'],[26,'Jul'],[52,'2025'],[78,'Jul'],[103,'Dec']]){
+      const x=graphX(i);
+      ink(c,[[x,194],[x,461]],i===52?'#b79485':'#eadfd6',1);
+      c.fillText(label,x,489);
+    }
+    c.restore();
+  }
+  function drawSeries(v){
+    c.clearRect(0,0,720,576);
+    axes(v,1);
+    const color=hue(v);
+    const path=new Path2D();
+    for(let i=0;i<104;i++)path.lineTo(graphX(i),graphY(v,i));
+    c.lineWidth=2.55;c.strokeStyle=color;c.stroke(path);
+    path.lineTo(682,456);path.lineTo(86,456);path.closePath();
+    const area=c.createLinearGradient(0,194,0,456);
+    area.addColorStop(0,color+'4c');area.addColorStop(1,color+'03');
+    c.fillStyle=area;c.fill(path);
+    const x=graphX(index),y=graphY(v,index);
+    c.setLineDash([4,4]);ink(c,[[x,180],[x,456]],color,1.3);c.setLineDash([]);
+    dot(c,x,y,17,color+'26');pin(c,x,y,7,color);
+  }
+  function morph(from,to,t) {
+    c.clearRect(0,0,720,576);
+    const a=cos(state.yaw),b=sin(state.yaw),ct=cos(state.pitch),st=sin(state.pitch);
+    const flat=from===0?t:to===0?1-t:1;
+    axes(to||from,flat*flat);
+    const count=from&&to?1:26;
+    for(let k=0;k<count;k++){
+      const ring=layers[round(k*rows/25)];
+      c.beginPath();
+      for(let j=0;j<104;j++){
+        const [x,y,z]=ring[round(j*cols/103)];
+        const sx=cx+a*x-b*y,sy=cy+(b*x+a*y)*st-z*ct;
+        const start=from?graphY(from,j):sy,end=to?graphY(to,j):sy;
+        const offset=sin(PI*t)*sin(j*.077+2*k/count)*27;
+        c.lineTo(sx+(graphX(j)-sx)*flat,start+(end-start)*t+offset);
+      }
+      if (count>1) {
+        c.globalAlpha=(1-flat)*.93;
+        c.fillStyle=paper;c.fill();
+      }
+      c.strokeStyle=k%3===0?hue(to||from):'#9f503f';
+      c.globalAlpha=count===1?1:.34+.5*k/count;
+      c.lineWidth=count===1?2.7:1.25;
+      c.stroke();
+    }
+    c.globalAlpha=1;
+  }
+  function finishView(){
+    cancelAnimationFrame(transition);transition=0;
+    if(view)drawSeries(view);
+    else {lastYaw=undefined;render()}
+  }
+  function select(v){
+    if(v===view)return;
+    const from=view;
+    if(drag && summit.hasPointerCapture(drag.id))summit.releasePointerCapture(drag.id);
+    summit.classList.remove('dragging');
+    window.gsap?.killTweensOf(state);drag=null;moving=false;
+    cancelAnimationFrame(frame);frame=0;cancelAnimationFrame(transition);
+    if(summit.width!==1440){summit.width=1440;summit.height=1152;c.scale(2,2)}
+    view=v;
+    choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(v===i)));
+    panel.classList.toggle('exploring',!!v);
+    panel.querySelector('.fig-no span').textContent='0'+(v+1);
+    hint.textContent=v?(v===1?'Weekly rainfall · mm':'Weekly dengue cases'):'Drag to rotate';
+    readout.hidden=pick.hidden=!v;
+    summit.tabIndex=v?-1:0;
+    summit.setAttribute('aria-label',v?hint.textContent+' in synthetic data. Use the slider to inspect each week.':'Mountain model. Drag or use arrow keys to rotate. Home resets the view.');
+    update();
+    if(reduce.matches)return finishView();
+    let start;
+    function tick(now){
+      start??=now;
+      const p=min(1,(now-start)/790);
+      if(p===1 || document.hidden || reduce.matches)return finishView();
+      morph(from,v,p*p*(3-2*p));
+      transition=requestAnimationFrame(tick);
+    }
+    transition=requestAnimationFrame(tick);
+  }
+  choices.forEach((button,i)=>button.onclick=()=>select(i));
+  pick.oninput=()=>{index=Number(pick.value);update();finishView()};
+  function inspect(e){
+    if(!view||transition)return;
+    const b=summit.getBoundingClientRect();
+    const i=max(0,min(103,round(((e.clientX-b.left)/b.width*720-86)*103/596)));
+    if(index!==i){index=i;update();refresh()}
+  }
+  summit.addEventListener('pointermove',inspect);
+  summit.addEventListener('pointerdown',inspect);
+  reduce.addEventListener('change',()=>{if(transition)finishView()});
   function render() {
     frame = 0;
+    if (view) { if(!transition)drawSeries(view);return; }
     const scale = moving ? 1 : 2;
     if (summit.width !== 720 * scale) {
       summit.width = 720 * scale;
@@ -317,6 +443,7 @@
     }
   }
   function command(action) {
+    if(transition)finishView();
     if (action === 'reset') {
       state.n = 250;
       state.yaw = Math.atan2(sin(state.yaw), cos(state.yaw));
@@ -328,6 +455,8 @@
       adjust(state.yaw, state.pitch + (action === 'up' ? 0.06 : -0.06));
   }
   summit.addEventListener('pointerdown', (e) => {
+    if (view) return;
+    if (transition) finishView();
     if (!e.isPrimary || e.button !== 0) return;
     window.gsap?.killTweensOf(state);
     drag = { x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch, id: e.pointerId, width: summit.clientWidth };
@@ -335,6 +464,7 @@
     summit.classList.add('dragging');
   });
   summit.addEventListener('pointermove', (e) => {
+    if(view)return;
     if (!drag && routePixels && !reduce.matches && e.pointerType !== 'touch') {
       const rect = summit.getBoundingClientRect();
       const x = (720 * (e.clientX - rect.left)) / rect.width,
@@ -373,6 +503,7 @@
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
     summit.addEventListener(event, release);
   summit.addEventListener('keydown', (e) => {
+    if(view)return;
     const action = {
       ArrowLeft: 'left',
       ArrowRight: 'right',
@@ -386,7 +517,7 @@
     }
   });
   panel
-    .querySelectorAll('button')
+    .querySelectorAll('[data-turn]')
     .forEach((b) => b.addEventListener('click', () => command(b.dataset.turn)));
   reduce.addEventListener('change', () => {
     window.gsap?.killTweensOf(state);
@@ -399,8 +530,11 @@
     const observer = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (!e.isIntersecting) gsap.killTweensOf(state, 'n');
-          if (e.isIntersecting && !reduce.matches && !drag) {
+          if (!e.isIntersecting) {
+            gsap.killTweensOf(state, 'n');
+            if (transition) finishView();
+          }
+          if (e.isIntersecting && !reduce.matches && !drag && !view) {
             const finish = () => marker.progress(1);
             const detach = () => window.removeEventListener('scroll', finish);
             const marker = gsap.fromTo(state, { n: 0 }, {

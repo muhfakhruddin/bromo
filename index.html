@@ -92,18 +92,34 @@
 
 <section class="hero">
   <div class="terrain" hidden>
-    <canvas class="summit" role="img" tabindex="0" aria-label="Mountain model. Drag to rotate or use arrow keys. Home resets the view." width="1440" height="1152"></canvas>
-    <div class="rotor" role="group" aria-label="Rotate mountain">
-      <button type="button" data-turn="left" aria-label="Rotate left" title="Rotate left">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 2 11l5 5M3 11h11c9 0 9 9-1 9"/></svg>
-      </button>
-      <button type="button" data-turn="reset" aria-label="Reset view" title="Reset view">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
-      </button>
-      <button type="button" data-turn="right" aria-label="Rotate right" title="Rotate right">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 6 5 5-5 5M21 11H10c-9 0-9 9 1 9"/></svg>
-      </button>
+    <div class="study-head">
+      <span class="fig-no">FIG. <span>01</span> &nbsp;/&nbsp; 03</span>
+      <span class="fig-hint">Drag to rotate</span>
     </div>
+    <div class="stage-ux">
+      <canvas class="summit" role="img" tabindex="0" aria-label="Mountain model. Drag to rotate or use arrow keys. Home resets the view." width="1440" height="1152"></canvas>
+      <div class="rotor" role="group" aria-label="Rotate mountain">
+        <button type="button" data-turn="left" aria-label="Rotate left" title="Rotate left">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 2 11l5 5M3 11h11c9 0 9 9-1 9"/></svg>
+        </button>
+        <button type="button" data-turn="reset" aria-label="Reset view" title="Reset view">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+        </button>
+        <button type="button" data-turn="right" aria-label="Rotate right" title="Rotate right">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 6 5 5-5 5M21 11H10c-9 0-9 9 1 9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ux-controls" role="group" aria-label="Explore BROMO">
+      <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m2 18 8-13 4 6 3-4 6 11zM6 12l4-1 2 2 2-2"/></svg>Terrain</button>
+      <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 13a4 4 0 0 1 2-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6M8 12l-3 7m8-7-4 9m9-9-3 7"/></svg>Rainfall</button>
+      <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 18h20M4 14l4-6 5 4 7-8M16 4h4v4"/></svg>Cases</button>
+    </div>
+    <div class="dataset" hidden>
+       <div><span id="period"></span><strong id="reading"></strong></div>
+       <span>Synthetic data<br>104 weeks</span>
+    </div>
+    <input type="range" min="0" max="103" id="week-picker" value="68" aria-label="Explore sample weeks" hidden>
   </div>
 
   <div class="container">
@@ -139,10 +155,10 @@
         </a>
 
         <a
-          href="#publications"
+          href="products/regression-demo.html"
           class="btn btn-secondary"
         >
-          Publications
+          Try regression
         </a>
 
       </div>
