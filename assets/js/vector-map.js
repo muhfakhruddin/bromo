@@ -365,13 +365,16 @@ function renderRanking(filtered) {
     list.textContent = 'Choose another area or reset the filters.';
     return;
   }
-  for (const report of sorted) {
+  const max = byShare ? 100 : Math.max(...reports.map(r => r.total));
+  if (sorted.length > 10) document.querySelector('.rank-heading p').textContent =
+    'Top 10 of ' + sorted.length + ' areas. See the full table below.';
+  for (const report of sorted.slice(0, 10)) {
     const button = document.createElement('button');
     button.type = 'button';
     const name = document.createElement('span');
     name.textContent = getCityName(report.province, report.city);
     const bar = document.createElement('meter');
-    bar.max = byShare ? 100 : Math.max(...reports.map(r => r.total));
+    bar.max = max;
     bar.value = value(report);
     bar.setAttribute('aria-hidden', 'true');
     const amount = document.createElement('strong');
