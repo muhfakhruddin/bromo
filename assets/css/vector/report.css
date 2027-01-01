@@ -24,7 +24,7 @@
 @media (prefers-reduced-motion:no-preference) {
  .vw-kinds label:hover svg {transform:translateY(-3px) rotate(-5deg)}
  .vw-form fieldset:not([hidden]) {animation:vw-in .32s ease both}
- @keyframes vw-in {from {opacity:.3;transform:translateY(7px)}}
+ @keyframes vw-in {from {transform:translateY(7px)}}
 }
 @media(max-width:580px){
  .vw-pair {grid-template-columns:1fr}
