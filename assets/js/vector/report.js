@@ -62,7 +62,8 @@ export function composer(panel, app) {
     clearPin();
   };
   const picker=locationPicker(form,app.preview,()=>{gps++;message.textContent='';});
-  app.dispose=picker.dispose;
+  const intake=app.intake?.(form);
+  app.dispose=()=>{picker.dispose();intake?.dispose();};
   const clearPin=()=>{gps++; f.lat.value=f.lng.value='';message.textContent='';picker.sync();};
   f.city.onchange=()=>{clearPin();picker.draw();};
   form.querySelector('[data-clear]').onclick=clearPin;
@@ -86,6 +87,7 @@ export function composer(panel, app) {
     back.hidden=!n;next.textContent=n===2?'Submit report →':'Continue →';
     if(n===1)requestAnimationFrame(picker.resize);
     if(n===2) {
+      intake?.show();
       f.consent.checked=false;
       const recap=form.querySelector('dl');
       recap.replaceChildren();
@@ -105,19 +107,21 @@ export function composer(panel, app) {
     if(page===0 && photo.busy())return;
     if(page===1 && !!f.lat.value!==!!f.lng.value){message.textContent='Enter both coordinates or clear the pin.';return;}
     if(page<2)return show(page+1);
-    if(!app.user)return app.signIn();
+    if(!app.user&&!app.guest)return app.signIn();
     if(!f.consent.checked||next.disabled)return;
     next.disabled=back.disabled=true;
     message.textContent='Saving observation…';
     try{
-      const saved=await app.api.post('/observations',{key,kind:f.kind.value,date:f.observed.value,city:f.city.value,
+      const send=intake?intake.send:data=>app.api.post('/observations',data);
+      const saved=await send({key,kind:f.kind.value,date:f.observed.value,city:f.city.value,
         lat:f.lat.value?Number(f.lat.value):null,lng:f.lng.value?Number(f.lng.value):null,
         notes:f.notes.value,photo:photo.value(),consent:true});
       if(!form.isConnected)return;
-      picker.dispose();
+      app.dispose();
       panel.innerHTML='<div class="vw-complete" role="status"><small>Reported</small><h3>Observation received</h3><p></p><button class="vw-primary">My reports →</button></div>';
       panel.querySelector('p').textContent='Reference '+saved.id.slice(0,8).toUpperCase()+' · Awaiting review';
-      panel.querySelector('button').onclick=()=>app.open('mine');
+      if(intake)panel.querySelector('button').textContent='New report →';
+      panel.querySelector('button').onclick=()=>app.open(intake?'new':'mine');
       app.refresh();
     }catch(error){message.textContent=error.message;next.disabled=back.disabled=false;}
   };

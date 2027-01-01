@@ -1,3 +1,4 @@
+import {guestIntake} from './guest.js';
 import {client,access} from './access.js';
 import {dashboard} from './dashboard.js';
 import {scheduleRefresh} from './refresh.js';
@@ -9,8 +10,10 @@ const config=document.querySelector('meta[name="vector-api"]');
 if(config && typeof indonesia!=='undefined'){
   const root=document.querySelector('#submit-observation .form-columns');
   const preview=config.dataset.mode==='preview' && location.hostname==='127.0.0.1';
+  const intake=config.dataset.intake?guestIntake(config,preview):null;
+  const guest=!!intake;
   const api=client(config.content,preview);
-  const app={api,preview,areas:indonesia.provinces,photo:attachPhoto,user:null};
+  const app={api,preview,guest,intake,areas:indonesia.provinces,photo:attachPhoto,user:null};
   await init();
 
   async function init(){
@@ -59,10 +62,12 @@ if(config && typeof indonesia!=='undefined'){
       if(!app.user?.reviewer)action('New report','new',()=>{if(tab!=='new')open('new');});
       if(app.user){
         action(app.user.reviewer?'Review queue':'My reports','mine',()=>open('mine'));
-        action(preview?'Switch role':'Sign out','out',()=>{app.user=null;api.clear();open('login');});
-      }else action(preview?'Try a role':'Sign in','login',()=>open('login'));
+        if(!guest)action(preview?'Switch role':'Sign out','out',()=>{app.user=null;api.clear();open('login');});
+      }else if(!guest)action(preview?'Try a role':'Sign in','login',()=>open('login'));
       if(tab==='login')access(panel,app);
-      else if(tab==='new'){if(!draft)composer(panel,app);}
+      else if(tab==='new'){
+        if(!draft)composer(panel,app);
+      }
       else records(panel,app);
     }
     app.open=open;
@@ -90,7 +95,7 @@ if(config && typeof indonesia!=='undefined'){
       access(holder,entry);
       dialog.showModal();
     };
-    api.expired=()=>{app.user=null;api.clear();open('login');};
+    api.expired=()=>{app.user=null;api.clear();open(guest?'new':'login');};
     window.addEventListener('pagehide',()=>{api.clear();app.user=null;open('new');});
     open('new');
     document.querySelectorAll('a[href="#submit-observation"]').forEach(a=>a.textContent='Report an observation');

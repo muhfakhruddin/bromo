@@ -1,0 +1,45 @@
+export function guestIntake(config,preview){
+  const endpoint=new URL(config.dataset.intake);
+  if(endpoint.pathname!=='/api/report'||endpoint.search||endpoint.hash||
+    (preview?endpoint.hostname!=='127.0.0.1':endpoint.protocol!=='https:'))throw Error('Invalid intake');
+  let loaded;
+  function load(){
+    if(!loaded)loaded=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload=resolve;
+      script.onerror=()=>{loaded=null;reject(Error());};
+      document.head.append(script);
+    });
+    return loaded;
+  }
+  return function mount(form){
+    const slot=document.createElement('div');
+    form.querySelector('.vw-consent').after(slot);
+    let widget;
+    async function show(){
+      if(preview){slot.textContent='Local security check · Simulation only';return;}
+      if(widget!==undefined)return;
+      slot.textContent='Loading security check…';
+      try{
+        await load();
+        if(!slot.isConnected||widget!==undefined)return;
+        slot.replaceChildren();
+        widget=window.turnstile.render(slot,{sitekey:config.dataset.sitekey,action:'vector_report',size:'flexible'});
+      }catch{slot.textContent='Security check unavailable. Return to the previous step and retry.';}
+    }
+    function dispose(){if(widget!==undefined)window.turnstile.remove(widget);widget=undefined;}
+    async function send(data){
+      const token=preview?'local-'+crypto.randomUUID():widget!==undefined&&window.turnstile.getResponse(widget);
+      if(!token)throw Error('Complete the security check before submitting.');
+      try{
+        const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal:AbortSignal.timeout(30000)});
+        const result=await response.json();
+        if(!response.ok)throw Error(result.error||'Report unavailable.');
+        return result;
+      }finally{if(widget!==undefined)window.turnstile.reset(widget);}
+    }
+    return {show,send,dispose};
+  };
+}
