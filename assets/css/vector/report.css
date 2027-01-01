@@ -33,3 +33,13 @@
  .vw-kinds {gap:5px}
  .vw-kinds svg {width:36px}
 }
+.vw-picker {margin:10px 0 16px}
+.vw-pin-map {height:clamp(240px,33vh,340px);position:relative;isolation:isolate;border:1px solid #acbfbb;border-radius:10px;background:#ecf4f1}
+.vw-pin-map::after {content:"";position:absolute;z-index:450;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;pointer-events:none;background:linear-gradient(#472433,#472433) center/1px 100% no-repeat,linear-gradient(#472433,#472433) center/100% 1px no-repeat}
+.vw-pin-map:focus-visible {outline:3px solid #11635f}
+.vw-picker small {font-size:12px;color:#635752}
+.vw-picker a {text-decoration:underline}
+.vw-pin-actions {display:flex;gap:0 16px;flex-wrap:wrap}
+.vw-panel .vw-pin-actions button+button {margin:0}
+.vw-panel .vw-picker p[role=status] {margin:0;font-weight:600;color:#11635f}
+.vw-panel [data-roads] {font-size:13px;text-align:left}

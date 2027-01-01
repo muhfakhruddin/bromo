@@ -1,3 +1,5 @@
+import {locationPicker} from './picker.js';
+
 const icons = [
   '<path d="M8 35 32 11M20 22Q0 1 7 20L20 22Q45 43 27 24ZM20 22 10 29 9 42M19 22 29 16 41 18M22 21 19 8 7 6M20 23 35 27 41 40M30 13 41 4"/><circle cx="29" cy="14" r="2.5"/>',
   '<path d="M3 12 Q9 7 16 12T30 12T45 12M12 12C3 23 28 14 22 29Q18 40 31 38M16 18 15 22M22 22 19 24M23 29 19 28M24 36 26 32"/><circle cx="34" cy="37" r="4"/>',
@@ -19,12 +21,22 @@ export function composer(panel, app) {
     <fieldset hidden><legend>Where was it?</legend>
       <div class="vw-pair"><label>Province<select name="province" required><option value="">Select province</option></select></label>
       <label>City or regency<select name="city" required><option value="">Select city</option></select></label></div>
-      <details><summary>Pin a more precise location (optional)</summary>
-       <p>Coordinates stay private. Avoid identifying a home or person.</p>
+      <div class="vw-picker" hidden>
+        <strong>Mark the spot (optional)</strong>
+        <p>Tap the map or move it with the arrow keys and use the center. Avoid identifying a home.</p>
+        <div class="vw-pin-map" role="region" aria-label="Observation location"></div>
+        <small>Boundaries © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
+        <div class="vw-pin-actions">
+          <button type="button" data-center>Use map center</button>
+          <button type="button" data-gps ${app.preview?'hidden':''}>Use my location</button>
+          <button type="button" data-clear>Clear pin</button>
+        </div>
+        <p role="status"></p>
+        <button type="button" data-roads>Show streets · Share the map area with OpenStreetMap</button>
+      </div>
+      <details><summary>Enter coordinates manually (optional)</summary>
        <div class="vw-pair"><label>Latitude<input type="number" name="lat" min="-12" max="7" step="any"></label>
        <label>Longitude<input type="number" name="lng" min="94" max="142" step="any"></label></div>
-       <button type="button" data-gps>Use my location</button>
-       <button type="button" data-clear>Clear pin</button>
       </details>
       <label>Field notes (optional)<textarea rows="3" name="notes" maxlength="1000" placeholder="Describe the surroundings. Omit names and contact details."></textarea></label>
     </fieldset>
@@ -43,13 +55,16 @@ export function composer(panel, app) {
   for(const [code,row] of Object.entries(app.areas).sort((a,b)=>a[1].name.localeCompare(b[1].name)))
     f.province.add(new Option(row.name,code));
   f.province.onchange=()=>{
+    picker.dispose();
     f.city.length=1;
     for(const [code,name] of Object.entries(app.areas[f.province.value]?.cities || {}))
       f.city.add(new Option(name,code));
     clearPin();
   };
-  const clearPin=()=>{gps++; f.lat.value=f.lng.value='';message.textContent='';};
-  f.city.onchange=clearPin;
+  const picker=locationPicker(form,app.preview,()=>{gps++;message.textContent='';});
+  app.dispose=picker.dispose;
+  const clearPin=()=>{gps++; f.lat.value=f.lng.value='';message.textContent='';picker.sync();};
+  f.city.onchange=()=>{clearPin();picker.draw();};
   form.querySelector('[data-clear]').onclick=clearPin;
   form.querySelector('[data-gps]').onclick=()=>{
     if(!navigator.geolocation || app.preview) {
@@ -61,6 +76,7 @@ export function composer(panel, app) {
     navigator.geolocation.getCurrentPosition(({coords})=>{
       if(id!==gps)return;
       f.lat.value=coords.latitude.toFixed(5);f.lng.value=coords.longitude.toFixed(5);message.textContent='';
+      picker.sync(true);
     },()=>{if(id===gps)message.textContent='Location unavailable. You can continue without a pin.';},{timeout:8000});
   };
   function show(n,focus=true){
@@ -68,6 +84,7 @@ export function composer(panel, app) {
     fields.forEach((el,i)=>{el.hidden=el.disabled=n!==i;});
     form.querySelectorAll('li').forEach((el,i)=>el.setAttribute('aria-current',n===i?'step':'false'));
     back.hidden=!n;next.textContent=n===2?'Submit report →':'Continue →';
+    if(n===1)requestAnimationFrame(picker.resize);
     if(n===2) {
       f.consent.checked=false;
       const recap=form.querySelector('dl');
@@ -97,6 +114,7 @@ export function composer(panel, app) {
         lat:f.lat.value?Number(f.lat.value):null,lng:f.lng.value?Number(f.lng.value):null,
         notes:f.notes.value,photo:photo.value(),consent:true});
       if(!form.isConnected)return;
+      picker.dispose();
       panel.innerHTML='<div class="vw-complete" role="status"><small>Reported</small><h3>Observation received</h3><p></p><button class="vw-primary">My reports →</button></div>';
       panel.querySelector('p').textContent='Reference '+saved.id.slice(0,8).toUpperCase()+' · Awaiting review';
       panel.querySelector('button').onclick=()=>app.open('mine');
