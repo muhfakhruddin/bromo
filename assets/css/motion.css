@@ -303,3 +303,21 @@
   .btn:hover { transform: none; }
   .focus-area .about-icon { transition: none; }
 }
+
+.product-card :is(.product-art, .plate) { position: relative; }
+.specimen-lens {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  border-radius: 50%;
+  outline: 1px solid #942127;
+  box-shadow: 0 0 0 5px #fff9, 0 6px 24px #54151a24;
+  background: #faf6f1;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .specimen-lens { transition: opacity 170ms; }
+  .product-card .specimen-lens.active { opacity: 1; }
+  .product-card:has(.specimen-lens) :is(.plate, .product-art) img { transform: none; }
+  .product-card :is(.plate, .product-art) img { transform-origin: center; }
+}
