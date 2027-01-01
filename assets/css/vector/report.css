@@ -1,0 +1,35 @@
+.vw-form {margin:0}
+.vw-form fieldset {margin:0; padding:0; border:0; min-width:0}
+.vw-form legend,.vw-complete h3 {font:520 clamp(27px,3vw,38px)/1.1 var(--serif); letter-spacing:-.025em; padding:0; margin-bottom:22px}
+.vw-steps {display:flex; padding:0; margin:0 0 28px; gap:8px; list-style:none}
+.vw-steps li {flex:1; font-size:13px; font-weight:600; color:#716865; border-top:2px solid #ded6d2; padding-top:10px}
+.vw-steps li[aria-current=step] {color:#9e1721; border-color:currentColor}
+.vw-steps span {margin-right:6px; font-variant-numeric:tabular-nums}
+.vw-kinds {display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px}
+.vw-kinds label {position:relative; cursor:pointer; display:grid; justify-items:center; text-align:center; font-size:14px; gap:10px; border:1px solid #dbd2cd; border-radius:8px; padding:14px 5px; background:#fff; transition:background .18s}
+.vw-kinds input {appearance:none; position:absolute; width:100%; height:100%; inset:0; cursor:pointer; margin:0; opacity:0}
+.vw-kinds svg {width:46px; stroke:#842331; fill:none; stroke-width:1.5; stroke-linecap:round; transition:transform .28s}
+.vw-kinds label:has(:checked) {color:#9b1522; border-color:#a61825; background:#fff5f1; box-shadow:inset 0 0 0 1px #a61825}
+.vw-kinds label:focus-within {outline:3px solid #226e72; outline-offset:3px}
+.vw-form details {border-block:1px solid #e0d9d5; padding:16px 0; margin:20px 0}
+.vw-form summary {cursor:pointer; color:#11635f; font-size:15px; font-weight:600}
+.vw-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+.vw-controls {display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:16px}
+.vw-controls .vw-primary {margin-left:auto}
+.vw-recap {display:grid; grid-template-columns:auto 1fr; gap:10px 22px; margin:0 0 24px; font-size:16px}
+.vw-recap dt {color:#70625c}
+.vw-recap dd {margin:0; overflow-wrap:anywhere}
+.vw-consent {display:flex; align-items:flex-start; gap:10px}
+.vw-consent input {flex:none; width:20px; height:20px; accent-color:#961020}
+@media (prefers-reduced-motion:no-preference) {
+ .vw-kinds label:hover svg {transform:translateY(-3px) rotate(-5deg)}
+ .vw-form fieldset:not([hidden]) {animation:vw-in .32s ease both}
+ @keyframes vw-in {from {opacity:.3;transform:translateY(7px)}}
+}
+@media(max-width:580px){
+ .vw-pair {grid-template-columns:1fr}
+ .vw-steps span {display:block}
+ .vw-steps li,.vw-kinds label {font-size:12px}
+ .vw-kinds {gap:5px}
+ .vw-kinds svg {width:36px}
+}
