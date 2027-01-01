@@ -49,7 +49,7 @@ export function composer(panel, app) {
   const form=panel.querySelector('form'), fields=[...form.querySelectorAll('fieldset')];
   const f=form.elements, message=form.querySelector('.vw-alert');
   const back=form.querySelector('[data-back]'), next=form.querySelector('[type=submit]');
-  const photo=app.photo(form.querySelector('.vw-photo'));
+  const photo=app.photo(form.querySelector('.vw-photo'),Boolean(app.intake));
   const key=crypto.randomUUID();
   let page=0, gps=0;
   for(const [code,row] of Object.entries(app.areas).sort((a,b)=>a[1].name.localeCompare(b[1].name)))
