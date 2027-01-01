@@ -53,6 +53,8 @@ export function dashboard(api, refresh, areas) {
       const demo = result.hasReleases === false && !seenRelease;
       const label = demo ? 'National demo · Synthetic data' : source;
       badge.textContent = label;
+      document.querySelector('.rank-heading .section-label').textContent =
+        demo ? 'National demo · Synthetic data' : sandbox ? 'Local preview' : 'Selected area';
       document.querySelector('.report-table caption').textContent = label + ' · Selected area';
       document.querySelector('#vector-dashboard p.vector-demo-note:not(#map-unavailable)').textContent = demo
         ? 'Simulated counts for all 38 provinces and 514 cities and regencies. These are examples only.'

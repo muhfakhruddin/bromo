@@ -280,7 +280,18 @@ async function checkPage(page, base, file, links, ids, warnings) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
   assert.equal(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"),file!=='vector-web.html');
-  const connectPolicy = file==='vector-web.html' ? 'connect-src https://edzansecbaipcmdstupo.supabase.co/functions/v1/vector-api/' : 'connect-src ' + ([regressionDemo, 'products/dengue/intermittent.html'].includes(file) ? "'self' " : '') + 'https://cloudflareinsights.com' +
+  const intakeOrigin = null;
+  if (file === 'vector-web.html') {
+    const intake = page.locator('meta[name="vector-intake"]');
+    assert.equal(await intake.count(), intakeOrigin ? 1 : 0);
+    if (intakeOrigin) {
+      assert.equal(await intake.getAttribute('content'), intakeOrigin + '/api/report');
+      assert.match(await intake.getAttribute('data-sitekey'), /^0x[\w-]{15,80}$/);
+      assert(policy.includes('frame-src https://challenges.cloudflare.com;'));
+      assert(policy.includes("script-src 'self' https://challenges.cloudflare.com "));
+    }
+  }
+  const connectPolicy = file==='vector-web.html' ? 'connect-src ' + (intakeOrigin ? intakeOrigin + '/api/report ' : '') + 'https://edzansecbaipcmdstupo.supabase.co/functions/v1/vector-api/' : 'connect-src ' + ([regressionDemo, 'products/dengue/intermittent.html'].includes(file) ? "'self' " : '') + 'https://cloudflareinsights.com' +
     (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' :
       file === 'products/dengue/intermittent.html' ? ' ' + regressionOrigin + ' http://127.0.0.1:17865' : '');
   if (file === regressionDemo) {

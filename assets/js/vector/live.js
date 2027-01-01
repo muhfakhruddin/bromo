@@ -3,6 +3,11 @@
   const meta=document.createElement('meta');
   meta.name='vector-api';
   meta.content='https://edzansecbaipcmdstupo.supabase.co/functions/v1/vector-api';
+  const intake=document.querySelector('meta[name="vector-intake"]');
+  if(intake){
+    meta.dataset.intake=intake.content;
+    meta.dataset.sitekey=intake.dataset.sitekey;
+  }
   document.head.append(meta);
   const style=document.createElement('link');
   style.rel='stylesheet';
