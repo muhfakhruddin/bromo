@@ -29,6 +29,12 @@ jobs:
       - name: Install locked QA dependencies
         working-directory: .github/qa
         run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Test Vector-Web with synthetic reports
+        working-directory: services/vector
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm test
+          node ../../.github/qa/vector.mjs
       - name: Verify weekly regression
         run: |
           python3 -m venv "$RUNNER_TEMP/climate-qa"
