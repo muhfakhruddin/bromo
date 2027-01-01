@@ -109,7 +109,11 @@ export function production(env){
   if(!env.VECTOR_DB_URL||!env.VECTOR_PUBLISHABLE_KEY||!env.VECTOR_STORAGE_SECRET)
     throw Error('Missing private server configuration');
   const connection=new URL(env.VECTOR_DB_URL);
-  if(!/^vector_api_login(?:\.edzansecbaipcmdstupo)?$/.test(connection.username)||connection.search)throw Error('Use a dedicated login without URL options');
+  if(!['postgres:','postgresql:'].includes(connection.protocol) || !connection.password ||
+      !/^vector_api_login(?:\.edzansecbaipcmdstupo)?$/.test(connection.username)||connection.search)throw Error('Use a dedicated login without URL options');
+  const direct=connection.hostname==='db.edzansecbaipcmdstupo.supabase.co' && connection.username==='vector_api_login';
+  const pooled=connection.hostname.endsWith('.pooler.supabase.com') && connection.username==='vector_api_login.edzansecbaipcmdstupo';
+  if(!direct && !pooled)throw Error('Unexpected database project');
   const pool=new Pool({connectionString:connection.href,ssl:{rejectUnauthorized:true},
     max:4,connectionTimeoutMillis:4000,idleTimeoutMillis:20000});
   pool.on('error',()=>console.error('Vector connection closed'));

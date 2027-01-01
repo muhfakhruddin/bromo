@@ -18,8 +18,6 @@ create table cities (
 );
 create index cities_province_idx on cities(province);
 
--- Administrative index from BROMO assets/maps/indonesia.js, revision 5be2fa1.
--- NOTICE.txt accompanies this script. No map geometries or observations are imported.
 create table observations (
   id uuid primary key default gen_random_uuid(),
   submission_id uuid not null unique,

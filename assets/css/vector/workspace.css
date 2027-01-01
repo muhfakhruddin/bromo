@@ -39,7 +39,14 @@
 .vw-dialog.vw-panel{padding:24px 34px;width:min(92vw,490px)}
 .vw-dialog .vw-login {padding:16px 0}
 .vw-panel .vw-filters button+button {margin:0}
-.atlas-refresh{padding:0;margin-bottom:12px}
+.atlas-update {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-bottom:12px}
+.atlas-update #period-note {margin:0}
+.atlas-refresh {display:flex;align-items:center;gap:7px;padding:0 6px}
+.atlas-refresh::before {content:"";width:12px;height:12px;border-radius:100%;border:2px solid currentColor;border-right-color:transparent}
+.atlas-refresh:disabled {opacity:.6}
+.vw-panel .vw-filters button[aria-pressed=true]{padding:7px 12px}
+.vw-panel .vw-filters button:focus-visible {outline-offset:1px}
+.vw-workspace {scroll-margin-top:96px}
 @media(prefers-reduced-motion:no-preference){.vw-ripple{animation:vw-pulse 2s ease-out 2}@keyframes vw-pulse{from{transform:scale(.45)}to{opacity:0;transform:scale(1.24)}}}
 @media(max-width:900px){
  .vw-workspace{grid-template-columns:minmax(0,1fr)}
@@ -61,4 +68,9 @@
  .vw-panel .vw-kinds label{font-size:12px}
  .vw-panel .vw-primary {padding:12px 16px}
  .vw-plate {width:25%}
+}
+.atlas-workspace .ranking {min-width:0}
+@media(min-width:901px){
+ .atlas-workspace .ranking {max-height:550px;overflow:auto;scrollbar-width:thin}
+ .atlas-workspace .vector-live-map {flex:none;height:500px}
 }

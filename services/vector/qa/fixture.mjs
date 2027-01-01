@@ -17,15 +17,15 @@ export async function fixture(origin){
   await db.query('insert into bromo_vector.reviewers values($1)',[users.reviewer]);
   await db.query(`with added as (
     insert into bromo_vector.observations(submission_id,reporter_id,consent_at,city,observed_on,kind,notes,received_at)
-    select gen_random_uuid(),$1,now(),area, current_date-((n*7)%400),
+    select gen_random_uuid(),$1,now(),area, (now() at time zone 'Asia/Jakarta')::date-((n*7)%400),
       (array['adult_mosquito','larvae','breeding_site'])[1+n%3],
       'Synthetic field observation',now()-interval '1 day' * ((n*7)%400)
     from (values ('31.75',72),('31.74',58),('32.73',64),('34.71',42),('35.78',38),
       ('51.71',55),('73.71',33),('12.71',52),('64.71',24)) a(area,tally),generate_series(1,tally) n
     returning id,city,observed_on)
     insert into bromo_vector.reviews(observation_id,reviewer_id,status)
-    select id,$2,case when observed_on=current_date-14 then 'pending' else 'verified' end
-    from added where observed_on<>current_date-7`,[users.other,users.reviewer]);
+    select id,$2,case when observed_on=(now() at time zone 'Asia/Jakarta')::date-14 then 'pending' else 'verified' end
+    from added where observed_on<>(now() at time zone 'Asia/Jakarta')::date-7`,[users.other,users.reviewer]);
   const tokens=new Map(),files=new Map();
   return {
     db,users,files,preview:true,origins:[origin],

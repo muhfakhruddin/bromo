@@ -38,7 +38,11 @@ if(config && typeof indonesia!=='undefined'){
     form.innerHTML='<div class="vw-bar"></div><div class="vw-panel"></div>';
     const bar=form.firstChild;
     let panel=form.lastChild;
+    const title=side.querySelector('h2'),originalTitle=title.textContent,originalIntro=intro.textContent;
     function open(tab) {
+      const review=app.user?.reviewer;
+      title.textContent=review?'Review community observations.':originalTitle;
+      intro.textContent=review?'Check the location and supporting evidence before confirming or rejecting a report.':originalIntro;
       document.querySelectorAll('dialog.vw-dialog').forEach(d=>d.close());
       bar.replaceChildren();
       const next=document.createElement('div');
@@ -66,12 +70,13 @@ if(config && typeof indonesia!=='undefined'){
     app.signIn=()=>{
       const dialog=document.createElement('dialog');
       dialog.className='vw-dialog vw-panel';
+      dialog.setAttribute('aria-label','Sign in to submit');
       const close=document.createElement('button');
       close.textContent='Back to report';
       close.onclick=()=>dialog.close();
       const holder=document.createElement('div');
       document.body.append(dialog);dialog.append(close,holder);
-      dialog.onclose=()=>dialog.remove();
+      dialog.onclose=()=>{if(!app.user)api.clear();dialog.remove();};
       const entry={...app,signedIn(user){
         if(!dialog.open){api.clear();return;}
         dialog.close();
@@ -85,6 +90,7 @@ if(config && typeof indonesia!=='undefined'){
       dialog.showModal();
     };
     api.expired=()=>{app.user=null;api.clear();open('login');};
+    window.addEventListener('pagehide',()=>{api.clear();app.user=null;open('new');});
     open('new');
     document.querySelectorAll('a[href="#submit-observation"]').forEach(a=>a.textContent='Report an observation');
     await dashboard(api,load=>scheduleRefresh(app,load));
