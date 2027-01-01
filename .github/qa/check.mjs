@@ -280,7 +280,7 @@ async function checkPage(page, base, file, links, ids, warnings) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
   assert.equal(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"),file!=='vector-web.html');
-  const intakeOrigin = null;
+  const intakeOrigin = 'https://bromo-cms.vercel.app';
   if (file === 'vector-web.html') {
     const intake = page.locator('meta[name="vector-intake"]');
     assert.equal(await intake.count(), intakeOrigin ? 1 : 0);
