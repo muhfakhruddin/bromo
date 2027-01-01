@@ -1,0 +1,14 @@
+.vw-panel header,.vw-item-meta,.vw-actions,.vw-filters {display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.vw-panel .vw-filters,.vw-actions {justify-content:flex-start}
+.vw-panel .vw-filters button {text-transform:capitalize; font-size:13px; min-height:40px; padding:7px 10px}
+.vw-list {display:grid; gap:14px; max-height:650px; overflow:auto; overscroll-behavior:contain}
+.vw-list article {border:1px solid #e4dcda; border-left:3px solid #a71821; padding:20px; border-radius:4px; overflow-wrap:anywhere}
+.vw-list h4 {margin:14px 0 0; font:600 22px/1.15 var(--sans)}
+.vw-list details {border-top:1px solid #e8e2e0; padding:12px 0; margin-top:12px}
+.vw-list summary {font-size:14px; cursor:pointer; font-weight:600}
+.vw-item-meta {font-size:13px; color:#675b58; font-variant-numeric:tabular-nums}
+.vw-panel .vw-state {letter-spacing:.06em; padding:4px 10px; background:#eeefee; color:#424947; border-radius:4px; font-size:11px}
+.vw-panel .pending {background:#fff2d5; color:#784900}
+.vw-panel .verified {background:#e1f3ef; color:#14544c}
+.vw-panel .rejected {background:#ffedec;color:#87151a}
+.vw-actions {margin-top:12px}
