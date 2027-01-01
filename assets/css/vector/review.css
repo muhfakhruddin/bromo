@@ -1,0 +1,26 @@
+.vw-panel header,.vw-item-meta,.vw-actions,.vw-filters {display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.vw-panel .vw-filters,.vw-actions {justify-content:flex-start}
+.vw-panel .vw-filters button {text-transform:capitalize; font-size:13px; min-height:40px; padding:7px 10px}
+.vw-list {display:grid; gap:14px; max-height:650px; overflow:auto; overscroll-behavior:contain}
+.vw-list article {border:1px solid #e4dcda; border-left:3px solid #a71821; padding:20px; border-radius:4px; overflow-wrap:anywhere}
+.vw-list h4 {margin:14px 0 0; font:600 22px/1.15 var(--sans)}
+.vw-list details {border-top:1px solid #e8e2e0; padding:12px 0; margin-top:12px}
+.vw-list summary {font-size:14px; cursor:pointer; font-weight:600}
+.vw-item-meta {font-size:13px; color:#675b58; font-variant-numeric:tabular-nums}
+.vw-panel .vw-state {letter-spacing:.06em; padding:4px 10px; background:#eeefee; color:#424947; border-radius:4px; font-size:11px}
+.vw-panel .pending {background:#fff2d5; color:#784900}
+.vw-panel .verified {background:#e1f3ef; color:#14544c}
+.vw-panel .rejected {background:#ffedec;color:#87151a}
+.vw-actions {margin-top:12px}
+.vw-panel .vw-alert.vw-success {color:#12514b;background:#ecf7f3;padding:8px 14px;border-radius:5px}
+.vw-filters {margin:0 0 16px;border-bottom:1px solid #e9e0db;padding-bottom:12px}
+.vw-list {max-height:min(56vh,550px);scrollbar-width:thin;scrollbar-color:#cbb6b0 transparent;padding-right:5px}
+.vw-list .vw-state {font:600 12px/1.4 var(--sans);text-transform:capitalize}
+.vw-actions button:not(.vw-primary) {border:1px solid #b4ceca;border-radius:6px;padding:7px 18px}
+.vw-actions button:nth-child(2):not(.vw-primary){border-color:#e1c9c6;color:#8a201f}
+@media(max-width:550px){
+ .vw-panel .vw-filters{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .vw-list article {padding:14px}
+ .vw-list {max-height:62vh}
+ .vw-panel .vw-actions button {margin-left:0}
+}
