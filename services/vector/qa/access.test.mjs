@@ -86,13 +86,16 @@ test('twenty concurrent reads share one aggregate query and exclude private fiel
 });
 
 test('publication requires an explicit release',async()=>{
-  const published=()=>ctx.db.transaction(async db=>{
+  const published=(period='all')=>ctx.db.transaction(async db=>{
     await db.query('set local role vector_atlas');
-    return atlas(db,'all',false);
+    return atlas(db,period,false);
   });
   assert.deepEqual((await published()).rows,[]);
+  assert.equal((await published()).hasReleases,false);
   await ctx.db.query("insert into bromo_vector.releases(period,city,reported,pending,verified) values('all','31.75',0,0,17)");
   assert.deepEqual((await published()).rows.map(r=>r.total),[17]);
+  assert.equal((await published('30')).hasReleases,true);
+  assert.deepEqual((await published('30')).rows,[]);
 });
 
 test('reject missing consent, unknown area, invalid date, coordinate and unsafe image',async()=>{

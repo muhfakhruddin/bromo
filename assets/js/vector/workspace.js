@@ -93,6 +93,6 @@ if(config && typeof indonesia!=='undefined'){
     window.addEventListener('pagehide',()=>{api.clear();app.user=null;open('new');});
     open('new');
     document.querySelectorAll('a[href="#submit-observation"]').forEach(a=>a.textContent='Report an observation');
-    await dashboard(api,load=>scheduleRefresh(app,load));
+    await dashboard(api,load=>scheduleRefresh(app,load),app.areas);
   }
 }
