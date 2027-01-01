@@ -1,10 +1,10 @@
-# Vector-Web pilot
+# Vector-Web
 
-The standard GitHub Pages build keeps the existing demonstration. The private API, QA database and environment files are excluded from the Pages artifact. Apply the branches in order, from the atlas through the release checks.
+GitHub Pages serves the interface on /bromo/vector-web.html. The published host loads the Supabase Edge Function in edge.mjs over HTTPS. Local static copies keep the sample atlas. The local preview uses synthetic records, test roles and in-memory photos. Never expose the preview outside loopback.
 
 ## Local review
 
-Use Node 22.17 or newer and Chrome. From the repository root, run the following.
+Use Node 22.17 or newer and Chrome. From the repository root run
 
 ```sh
 npm ci --prefix services/vector --ignore-scripts
@@ -14,16 +14,20 @@ node .github/qa/vector.mjs
 node services/vector/qa/preview.mjs
 ```
 
-Open [the reporting workspace](http://127.0.0.1:18666/bromo/vector-web.html#submit-observation). Use synthetic notes and pictures. Each local role is shared between preview tabs. Restarting the preview clears records, photos and sessions. Leave the preview bound to loopback. Never expose its role selector to the network.
+Use [the local reporting workspace](http://127.0.0.1:18666/bromo/vector-web.html#submit-observation). The fixture uses PGlite and the directory supplied with the map. Never run qa/baseline.sql against the hosted database.
 
-The fixture uses PostgreSQL in PGlite, a copy of the initial schema, and the administrative directory shipped with the map. Its identity and photo services are in memory. Never apply files under qa/ to a hosted database.
+## Access and deployment
 
-## Staging checklist
+Keep the private bromo_vector schema outside the Data API. Apply atlas.sql then roles.sql once after the private baseline, in a transaction. If observations already exist, stop and map ownership and consent first. The bucket vector-photos must remain private with direct client access denied. Keep project secrets in Supabase only.
 
-1. Verify the existing private schema, private vector-photos bucket, role privileges and restrictive policies on a separate staging project. Check for existing observations before adding mandatory ownership and consent fields. Stop for an ownership migration if the table contains records.
-2. Apply atlas.sql followed by roles.sql in one transaction. Provision a dedicated NOINHERIT vector_api_login with membership in vector_gateway, without administrative privileges or BYPASSRLS. Verify the login can use SET LOCAL ROLE inside a transaction. Keep owner credentials out of the service.
-3. Set VECTOR_DB_URL, VECTOR_PUBLISHABLE_KEY and VECTOR_STORAGE_SECRET in server secrets. Require verified TLS for Postgres. Restrict storage credentials to the backend and protect access to its environment. Configure invite-only email OTP with a code template. Assign reviewers through the private registry.
-4. Serve the API behind HTTPS. Limit body size and timeouts, enforce per-client rate limits at the edge, and redact request bodies, URLs with identifiers and authorization headers from logs. The process limits apply to its socket peer and are shared behind a proxy. Validate origin and project allowlists against the intended staging environment. Use a dedicated trusted origin for any sensitive deployment.
-5. Test two real invited accounts, expired sessions, revocation of reviewer access, image upload and cleanup, unauthenticated Storage denial, concurrent decisions and provider failures. Confirm retention, disclosure controls for small counts and the release process with the research lead.
-6. Production reads only approved aggregate rows in bromo_vector.releases. Review does not automatically publish a record. Keep the release table empty until approval. The pilot shows the latest 30 submissions per reporter and up to 30 records per review status.
-7. Only after release approval, call enableWorkspace on the generated Vector-Web HTML with an HTTPS endpoint ending in /vector-api. Confirm browser security policies, map results, network requests and rollback on staging. Rebuild without this step to restore the static demo.
+Deploy edge.mjs and its imported modules as vector-api. The function accepts public aggregate reads and sign-in requests. It uses application-level authentication on private routes, requests the current user from Supabase Auth, checks the private registry and switches to the relevant database role for each transaction. Never deploy qa files. The Node adapter is for local testing and separate hosting only.
+
+Use a confirmed email account. An administrator assigns a single user ID in bromo_vector.reporters or bromo_vector.reviewers. No membership is created by the browser. The Supabase Magic Link template must include `{{ .Token }}`. Check email delivery with an invited recipient before onboarding. Ensure retention, privacy notice, review criteria and publication rules are approved before collecting real-world observations.
+
+The browser resizes the selected image to 1024 pixels and supplies a JPEG. The hosted function decodes and rewrites the pixels without the input metadata. The local Sharp adapter tests an alternate WebP encoding. Reporters see up to 30 recent reports. Reviewers see batches of 30, oldest first. Approving a report does not automatically publish it. Only explicitly released regional aggregates in bromo_vector.releases are visible on the public map.
+
+## Release checks
+
+Check authentication, cross-account isolation, review revocation, storage access, duplicate keys and stale decisions before enabling a release. Verify the deployed function source matches the reviewed revision. Inspect the Pages artifact and test an anonymous session. The local tests do not measure hosted latency, email delivery or the effectiveness of distributed rate limits. In-memory limits are per worker. Review provider limits and monitor usage before wider enrollment.
+
+To pause intake, revoke reporting memberships and disable the hosted entry point. Revert the activation PR to restore the static example. Preserve the database and review log.

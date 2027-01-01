@@ -44,6 +44,7 @@ test('production rejects preview login, untrusted endpoints and missing credenti
     VECTOR_STORAGE_SECRET:'dummy',VECTOR_PUBLISHABLE_KEY:'dummy'}),/Unexpected database/);
   assert.throws(()=>enableWorkspace('', '/vector-api'));
   await assert.rejects(supabaseAuth('https://example.invalid','').login({demo:'reviewer'}),{status:400});
+  await assert.rejects(ctx.transaction({id:crypto.randomUUID()},async()=>{}),{status:403});
   assert.equal((await call('/mine')).status,401);
   assert.equal((await call('/me','expired')).status,401);
   assert.equal((await call('/mine',reporter,null,'https://example.invalid')).status,403);
@@ -55,7 +56,7 @@ test('all regions and RLS with client roles denied by default',async()=>{
   const {rows:[stats]}=await ctx.db.query(`select (select count(*) from bromo_vector.provinces) as p,
     (select count(*) from bromo_vector.cities) as c,
     (select count(*) from pg_class where relnamespace='bromo_vector'::regnamespace and relkind='r' and relrowsecurity) as secured`);
-  assert.deepEqual(Object.values(stats).map(Number),[38,514,7]);
+  assert.deepEqual(Object.values(stats).map(Number),[38,514,8]);
   for(const role of ['anon','authenticated','service_role','vector_atlas']){
     await assert.rejects(ctx.db.transaction(async db=>{
       await db.query('set local role '+role);

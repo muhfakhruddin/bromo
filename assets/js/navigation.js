@@ -158,7 +158,7 @@
 
 (() => {
   if (location.origin !== 'https://muhfakhruddin.github.io' ||
-      !location.pathname.startsWith('/bromo/')) return;
+      !location.pathname.startsWith('/bromo/') || location.pathname==='/bromo/vector-web.html') return;
 
   const beacon = document.createElement('script');
   beacon.type = 'module';

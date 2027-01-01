@@ -26,6 +26,7 @@ export async function fixture(origin){
     insert into bromo_vector.reviews(observation_id,reviewer_id,status)
     select id,$2,case when observed_on=(now() at time zone 'Asia/Jakarta')::date-14 then 'pending' else 'verified' end
     from added where observed_on<>(now() at time zone 'Asia/Jakarta')::date-7`,[users.other,users.reviewer]);
+  await db.query('insert into bromo_vector.reporters values($1),($2)',[users.reporter,users.other]);
   const tokens=new Map(),files=new Map();
   return {
     db,users,files,preview:true,origins:[origin],

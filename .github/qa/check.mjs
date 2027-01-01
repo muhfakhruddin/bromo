@@ -279,8 +279,8 @@ async function checkPage(page, base, file, links, ids, warnings) {
   for (const rule of ["default-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
     assert(policy.split('; ').includes(rule), file + ': missing ' + rule);
   }
-  assert(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"));
-  const connectPolicy = 'connect-src ' + ([regressionDemo, 'products/dengue/intermittent.html'].includes(file) ? "'self' " : '') + 'https://cloudflareinsights.com' +
+  assert.equal(policy.includes("https://static.cloudflareinsights.com/beacon.min.js"),file!=='vector-web.html');
+  const connectPolicy = file==='vector-web.html' ? 'connect-src https://edzansecbaipcmdstupo.supabase.co/functions/v1/vector-api/' : 'connect-src ' + ([regressionDemo, 'products/dengue/intermittent.html'].includes(file) ? "'self' " : '') + 'https://cloudflareinsights.com' +
     (file === regressionDemo ? ' ' + regressionOrigin + ' http://127.0.0.1:7860' :
       file === 'products/dengue/intermittent.html' ? ' ' + regressionOrigin + ' http://127.0.0.1:17865' : '');
   if (file === regressionDemo) {
