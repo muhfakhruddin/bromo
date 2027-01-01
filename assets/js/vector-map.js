@@ -288,13 +288,15 @@ function setupAtlas(first = true) {
     return element;
   }
   const land = document.querySelector('.atlas-land');
-  land.replaceChildren();
+  if (first) land.replaceChildren();
   pins.replaceChildren();
   for (const [code, { geometry, center }] of Object.entries(national)) {
     const project = ([lng, lat]) => [(18 + (lng - 95) * 13.4).toFixed(1), (142 - lat * 13.4).toFixed(1)];
-    const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-    const d = parts.map(([ring]) => 'M' + ring.map(project).join('L') + 'Z').join('');
-    svg(land, 'path', { d, 'data-area': code });
+    if (first) {
+      const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      const d = parts.map(([ring]) => 'M' + ring.map(project).join('L') + 'Z').join('');
+      svg(land, 'path', { d, 'data-area': code });
+    }
     if (!provinces.includes(code)) continue;
     const pin = svg(pins, 'g', { 'data-area': code, transform: 'translate(' + project([...center].reverse()) + ')' });
     svg(pin, 'circle', { r: 15, class: 'outer-ring' });
@@ -540,7 +542,7 @@ function addArea(code, { center, geometry }, province) {
 }
 
 let focusAnimation;
-async function renderBoundaries(province, city) {
+async function renderBoundaries(province, city, refresh = false) {
   if (!map) return;
   const requestId = ++revision;
   extent.hidden = true;
@@ -548,7 +550,7 @@ async function renderBoundaries(province, city) {
   map.closePopup();
   document.querySelectorAll('.atlas-workspace .emphasis').forEach(el => el.classList.remove('emphasis'));
   boundaries.clearLayers();
-  if (tiles) tiles.remove();
+  if (!refresh && tiles) tiles.remove();
   statusBox.hidden = true;
   if (province !== 'all' && !districts[province]) {
     statusBox.hidden = false;
@@ -570,6 +572,10 @@ async function renderBoundaries(province, city) {
   const hasReports = code => reports.some(r => r.city === code);
   codes.sort((a,b) => Number(hasReports(b)) - Number(hasReports(a)));
   for (const code of codes) addArea(code, group[code], province);
+  if (refresh && map.getZoom() !== undefined) {
+    placeLabels();
+    return;
+  }
   changeExtent(false);
   const pane = map.getPane('mapPane');
   focusAnimation?.cancel();
@@ -580,7 +586,7 @@ async function renderBoundaries(province, city) {
   if (tiles && province !== 'all') tiles.addTo(map);
 }
 
-function selectArea(province, city = 'all') {
+function selectArea(province, city = 'all', refresh = false) {
   provinceFilter.value = province;
   updateCityOptions();
   cityFilter.value = city;
@@ -594,7 +600,7 @@ function selectArea(province, city = 'all') {
   updateReportTable(filtered);
   renderRanking(filtered);
   renderVerification(filtered);
-  renderBoundaries(province, city);
+  renderBoundaries(province, city, refresh);
 }
 
 for (const code of Object.keys(areas).sort((a,b) => getProvinceName(a).localeCompare(getProvinceName(b)))) {
@@ -618,13 +624,22 @@ function scheduleMap() {
       map = initializeMap();
       if (!map) return;
       boundaries = L.featureGroup().addTo(map);
-      if (location.protocol !== 'file:') {
+      if (location.protocol !== 'file:' && !document.querySelector('meta[name="vector-api"][data-mode="preview"]')) {
         tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           { maxZoom: 19, noWrap: true, updateWhenIdle: true });
       }
       map.on('zoomend', placeLabels);
       map.on('dragstart zoomstart', () => focusAnimation?.cancel());
-      new ResizeObserver(fitSelection).observe(container);
+      let width = container.clientWidth;
+      new ResizeObserver(() => {
+        if (connected && width === container.clientWidth) {
+          map.invalidateSize({ animate: false });
+          placeLabels();
+          return;
+        }
+        width = container.clientWidth;
+        fitSelection();
+      }).observe(container);
       renderBoundaries(provinceFilter.value, cityFilter.value);
     };
     document.head.append(script);
@@ -707,7 +722,7 @@ if (Object.keys(areas).length) {
       row.total === row.verified + row.pending + row.reported);
     provinces = [...new Set(reports.map(row => row.province))];
     setupAtlas(false);
-    selectArea(provinceFilter.value, cityFilter.value);
+    selectArea(provinceFilter.value, cityFilter.value, true);
   });
   selectArea('all');
   scheduleMap();

@@ -6,7 +6,10 @@ export function dashboard(api, refresh) {
   retry.type = 'button';
   retry.className = 'atlas-refresh';
   retry.textContent = 'Refresh';
-  note.after(retry);
+  const update = document.createElement('div');
+  update.className = 'atlas-update';
+  note.before(update);
+  update.append(note,retry);
   const sandbox = api.preview;
   const source = sandbox ? 'Local preview · Synthetic reports' : 'Published reports';
   badge.textContent = source;
@@ -18,8 +21,13 @@ export function dashboard(api, refresh) {
   document.querySelector('#map-unavailable').textContent = 'Map unavailable. Use the reports table below.';
   document.querySelector('#vector-dashboard p.vector-demo-note:not(#map-unavailable)').textContent =
     'Colors show report counts, not disease risk. Gray indicates no available data.';
-  let serial = 0, last, controller;
-  const paint = rows => document.dispatchEvent(new CustomEvent('bromo:atlas', {detail: rows}));
+  let serial = 0, last, controller, painted = '';
+  function paint(rows) {
+    const signature = JSON.stringify(rows);
+    if (painted === signature) return;
+    painted = signature;
+    document.dispatchEvent(new CustomEvent('bromo:atlas', {detail: rows}));
+  }
   async function load() {
     const id = ++serial, selected = period.value;
     controller?.abort();
@@ -34,9 +42,8 @@ export function dashboard(api, refresh) {
       const result = await api.get('/atlas?period=' + selected, controller.signal);
       if (id !== serial) return;
       if (result.period !== selected || result.source !== (sandbox ? 'sandbox' : 'published')) throw Error();
-      const body = JSON.stringify(result.rows);
-      if (last?.body !== body) paint(result.rows);
-      last = {body, period:selected};
+      paint(result.rows);
+      last = {period:selected};
       note.textContent = (result.rows.length ? 'Updated ' : 'No reports available · Checked ') +
         new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) + ' · ' + source;
     } catch {
