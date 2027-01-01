@@ -128,6 +128,52 @@
   const search = document.querySelector('.team-search');
   const input = search.querySelector('input');
   const institutions = [...document.querySelectorAll('.team-institutions > li')];
+  const orbit = document.createElement('div');
+  orbit.className = 'institution-orbit';
+  orbit.setAttribute('role', 'group');
+  orbit.setAttribute('aria-label', 'Filter by institution');
+  orbit.innerHTML = '<svg viewBox="0 0 360 206" aria-hidden="true" fill="none"><ellipse cx="180" cy="103" rx="145" ry="76" stroke="#dfcfc3"/></svg>';
+  const hub = document.createElement('button');
+  hub.type = 'button';
+  hub.setAttribute('aria-label', 'Show all institutions');
+  const emblem = document.querySelector('.footer-brand img').cloneNode();
+  emblem.loading = 'lazy';
+  hub.append(emblem);
+  hub.onclick = () => { input.value = ''; filterTeam(); };
+  orbit.append(hub);
+  const caption = document.createElement('p');
+  caption.className = 'orbit-caption';
+  caption.textContent = 'Select an institution to filter the team.';
+  const branches = institutions.map((group, i) => {
+    const angle = 2 * Math.PI * i / institutions.length - Math.PI / 2;
+    const x = 180 + Math.cos(angle) * 145, y = 103 + Math.sin(angle) * 76;
+    const path = document.createElementNS(plot.namespaceURI, 'path');
+    path.setAttribute('d', 'M180 103Q' + (180 + (x-180)*.25) + ' ' + y + ' ' + x + ' ' + y);
+    orbit.firstElementChild.append(path);
+    const node = document.createElement('button');
+    const title = group.querySelector('h3');
+    node.type = 'button';
+    node.title = title.textContent;
+    node.setAttribute('aria-label', title.textContent);
+    node.style.left = x / 3.6 + '%';
+    node.style.top = y / 2.06 + '%';
+    node.append(group.querySelector('img').cloneNode());
+    node.onclick = () => {
+      input.value = node.getAttribute('aria-pressed') === 'true' ? '' : title.dataset.alias || title.textContent;
+      filterTeam();
+    };
+    node.onpointerenter = node.onfocus = () => {
+      path.classList.add('lit');
+      caption.textContent = node.title;
+    };
+    node.onpointerleave = node.onblur = () => {
+      path.classList.toggle('lit', node.getAttribute('aria-pressed') === 'true');
+      caption.textContent = orbit.querySelector('[aria-pressed=true]')?.title || 'Select an institution to filter the team.';
+    };
+    orbit.append(node);
+    return {node, path, group};
+  });
+  search.after(orbit, caption);
   function filterTeam() {
     const query = input.value.trim().toLowerCase();
     let people = 0, groups = 0;
@@ -143,6 +189,12 @@
       group.hidden = members.every(member => member.hidden);
       if (!group.hidden) groups++;
     }
+    for (const {node, path, group} of branches) {
+      const selected = groups === 1 && !group.hidden;
+      node.setAttribute('aria-pressed', selected);
+      path.classList.toggle('lit', selected);
+    }
+    caption.textContent = orbit.querySelector('[aria-pressed=true]')?.title || 'Select an institution to filter the team.';
     search.querySelector('[role="status"]').textContent = people
       ? people + (people === 1 ? ' researcher' : ' researchers') + ' · ' +
         groups + (groups === 1 ? ' institution' : ' institutions')
