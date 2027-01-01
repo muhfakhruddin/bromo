@@ -31,6 +31,13 @@ try{
     await target.screenshot({path:join(folder,file+'.png'),animations:'disabled'});
   }
   async function audit(){
+    await loc('.vw-workspace').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await p.waitForTimeout(1100);
+    await p.waitForFunction(()=> {
+      const el=document.querySelector('.vw-panel');
+      for(let node=el;node;node=node.parentElement)if(Number(getComputedStyle(node).opacity)<.999)return false;
+      return el.getAnimations({subtree:true}).every(a=>a.playState!=='running');
+    });
     await p.evaluate(axe);
     const findings=await p.evaluate(async()=>{
       const result=await window.axe.run(document.querySelector('.vw-workspace'));
