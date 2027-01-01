@@ -81,3 +81,14 @@
   }
   @keyframes draw-path { from { stroke-dashoffset: 1; } }
 }
+
+@media(prefers-reduced-motion:no-preference) {
+  .method-art :is(ellipse, circle, use) {
+    transform-origin:center;
+    transform-box:fill-box;
+    transition:transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .approach-card:is(:hover,:focus-visible) .method-art ellipse { scale:1.12; transition:scale .65s; }
+  .approach-card:is(:hover,:focus-visible) .method-art use:nth-child(odd) { transform:translateY(-5px); }
+  .approach-card:is(:hover,:focus-visible) .method-art g circle { transform:scale(1.35); }
+}
