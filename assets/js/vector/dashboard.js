@@ -17,6 +17,8 @@ export function dashboard(api, refresh, areas) {
   update.append(note,retry);
   const sandbox = api.preview;
   const source = sandbox ? 'Local preview · Synthetic reports' : 'Published reports';
+  const explanation = document.querySelector('#vector-dashboard p.vector-demo-note:not(#map-unavailable)');
+  const neutralNote = explanation.textContent;
   let seenRelease = false;
   badge.textContent = 'Checking reports…';
   document.querySelector('.period-preview').hidden = true;
@@ -25,8 +27,6 @@ export function dashboard(api, refresh, areas) {
   document.querySelector('#vectorMap').setAttribute('aria-label','Regional observation reports');
   document.querySelector('.report-table caption').textContent = 'Reports for the selected area';
   document.querySelector('#map-unavailable').textContent = 'Map unavailable. Use the reports table below.';
-  document.querySelector('#vector-dashboard p.vector-demo-note:not(#map-unavailable)').textContent =
-    'Colors show report counts, not disease risk. Gray indicates no available data.';
   let serial = 0, last, controller, painted = '';
   function paint(rows) {
     const signature = JSON.stringify(rows);
@@ -40,6 +40,11 @@ export function dashboard(api, refresh, areas) {
     controller = new AbortController();
     if (last?.period !== selected) {
       last = null;
+      badge.textContent = 'Checking reports…';
+      document.querySelector('.rank-heading .section-label').textContent = 'Selected area';
+      document.querySelector('.report-table caption').textContent = 'Reports for the selected area';
+      explanation.textContent = neutralNote;
+      badge.removeAttribute('data-vector-demo');
       paint([]);
       note.textContent = 'Loading reports…';
     }
@@ -52,13 +57,14 @@ export function dashboard(api, refresh, areas) {
       if (result.hasReleases || result.rows.length) seenRelease = true;
       const demo = result.hasReleases === false && !seenRelease;
       const label = demo ? 'National demo · Synthetic data' : source;
+      badge.toggleAttribute('data-vector-demo',demo);
       badge.textContent = label;
       document.querySelector('.rank-heading .section-label').textContent =
         demo ? 'National demo · Synthetic data' : sandbox ? 'Local preview' : 'Selected area';
       document.querySelector('.report-table caption').textContent = label + ' · Selected area';
-      document.querySelector('#vector-dashboard p.vector-demo-note:not(#map-unavailable)').textContent = demo
+      explanation.textContent = demo
         ? 'Simulated counts for all 38 provinces and 514 cities and regencies. These are examples only.'
-        : 'Colors show report counts, not disease risk. Gray indicates no available data.';
+        : neutralNote;
       paint(demo ? nationalExample(areas, selected) : result.rows);
       last = {period:selected};
       note.textContent = demo ? label : (result.rows.length ? 'Updated ' : 'No reports available · Checked ') +

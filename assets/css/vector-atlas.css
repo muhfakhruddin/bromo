@@ -388,3 +388,22 @@
   #vectorMap path.leaflet-interactive { transition:fill-opacity .2s,stroke .2s; }
   #ranking-list button {transition:background-color .22s}
 }
+
+.atlas .form-columns > [hidden], .atlas .field-checklist[hidden] { display: none; }
+.report-loading {
+  min-height: 32rem;
+  padding: clamp(20px, 3vw, 42px);
+  color: #6b2333;
+  background: white;
+  border: 1px solid #e0d5ce;
+  border-radius: 14px;
+}
+.report-loading:not(.report-error)::after {
+  content: "";
+  display: block;
+  margin-top: 2rem;
+  height: 18rem;
+  background: linear-gradient(#f4eeeb 0 0) 0 0 / 60% 1.5rem no-repeat,
+    linear-gradient(#f6f3f0 0 0) 0 4rem / 100% 8rem no-repeat,
+    linear-gradient(#f6f3f0 0 0) 0 15rem / 100% 3rem no-repeat;
+}

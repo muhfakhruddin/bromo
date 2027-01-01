@@ -142,7 +142,63 @@ try{
   await shot('history');
   assert.deepEqual(errors,[]);
   console.log('PASS photo upload, reporter access, review, verification, mobile history and scoped accessibility');
+  await checkPublishedAtlas(browser);
 }finally{
   await browser?.close();
   server.kill();
+}
+
+async function checkPublishedAtlas(browser) {
+  const page = await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844}});
+  const site = 'https://muhfakhruddin.github.io/bromo/';
+  const api = 'https://edzansecbaipcmdstupo.supabase.co/functions/v1/vector-api/atlas';
+  const boot = Promise.withResolvers(), atlas = Promise.withResolvers();
+  const badge = page.locator('.vector-prototype-badge');
+  let state = 'offline';
+  page.setDefaultTimeout(10000);
+  await page.route('**/*', async route => {
+    const url = route.request().url();
+    if (url.startsWith(api + '?')) {
+      await atlas.promise;
+      if (state === 'offline') return route.abort();
+      return route.fulfill({
+        headers:{'access-control-allow-origin':new URL(site).origin},
+        json:{period:new URL(url).searchParams.get('period'),source:'published',rows:[],hasReleases:state === 'released'}
+      });
+    }
+    if (!url.startsWith(site)) return route.abort();
+    const file = new URL(url).pathname.slice('/bromo/'.length);
+    if (file === 'assets/js/vector/live.js') await boot.promise;
+    return route.fulfill({path:join(import.meta.dirname,'../..',file)});
+  });
+  try {
+    await page.goto(site+'vector-web.html',{waitUntil:'commit'});
+    await page.locator('.report-loading').waitFor();
+    assert.equal(await badge.innerText().then(t=>t.toLowerCase()),'checking reports…');
+    assert.equal(await page.locator('.vector-form-preview:visible,.period-preview:visible').count(),0);
+    assert.equal(await page.locator('#totalReports').innerText(),'—');
+    boot.resolve();
+    await page.locator('.vw-kinds').waitFor();
+    assert.equal(await page.locator('.atlas-refresh:disabled svg path').count(),1);
+    assert.equal(await page.locator('#totalReports').innerText(),'—');
+    atlas.resolve();
+    await badge.filter({hasText:'unavailable'}).waitFor();
+    assert.equal(await page.locator('#totalReports').innerText(),'—');
+    state = 'empty';
+    await page.locator('.atlas-refresh').click();
+    await badge.filter({hasText:'National demo'}).waitFor();
+    assert.equal(await page.locator('#report-rows tr').count(),514);
+    assert.match(await page.locator('#province-link strong').textContent(),/demo reports/);
+    state = 'released';
+    await page.locator('#periodFilter').selectOption('30');
+    await badge.filter({hasText:'Published reports'}).waitFor();
+    assert.equal(await page.locator('#totalReports').innerText(),'—');
+    assert.equal(await page.locator('[data-vector-demo]').count(),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth),false);
+    console.log('PASS delayed startup, outage, national example and empty published period');
+  } finally {
+    boot.resolve();
+    atlas.resolve();
+    await page.close();
+  }
 }
