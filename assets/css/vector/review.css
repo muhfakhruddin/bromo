@@ -12,3 +12,15 @@
 .vw-panel .verified {background:#e1f3ef; color:#14544c}
 .vw-panel .rejected {background:#ffedec;color:#87151a}
 .vw-actions {margin-top:12px}
+.vw-panel .vw-alert.vw-success {color:#12514b;background:#ecf7f3;padding:8px 14px;border-radius:5px}
+.vw-filters {margin:0 0 16px;border-bottom:1px solid #e9e0db;padding-bottom:12px}
+.vw-list {max-height:min(56vh,550px);scrollbar-width:thin;scrollbar-color:#cbb6b0 transparent;padding-right:5px}
+.vw-list .vw-state {font:600 12px/1.4 var(--sans);text-transform:capitalize}
+.vw-actions button:not(.vw-primary) {border:1px solid #b4ceca;border-radius:6px;padding:7px 18px}
+.vw-actions button:nth-child(2):not(.vw-primary){border-color:#e1c9c6;color:#8a201f}
+@media(max-width:550px){
+ .vw-panel .vw-filters{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .vw-list article {padding:14px}
+ .vw-list {max-height:62vh}
+ .vw-panel .vw-actions button {margin-left:0}
+}

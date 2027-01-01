@@ -46,7 +46,7 @@ export function records(panel,app) {
           await app.api.post('/review/'+row.id,{version:row.version,status});
           if(version!==serial||!panel.isConnected)return;
           if(status==='pending')stage='pending';
-          load(id+' · '+status);
+          load(id+' · '+status,row.id);
           app.refresh();
         }catch(e){
           note.textContent=e.message;
@@ -75,15 +75,22 @@ export function records(panel,app) {
     }
     return article;
   }
-  async function load(feedback=''){
+  async function load(feedback='',priority=null){
     const n=++serial;
+    note.classList.remove('vw-success');
     note.textContent='Loading…';list.replaceChildren();
     for(const b of filters.children)b.setAttribute('aria-pressed',String(b.textContent===stage));
     try{
       const rows=await app.api.get(review?'/review?status='+stage:'/mine');
       if(n!==serial||!panel.isConnected)return;
+      note.classList.toggle('vw-success',Boolean(feedback));
       note.textContent=feedback || (rows.length?'':'No reports here yet.');
+      if(feedback){
+        const index=rows.findIndex(row=>row.id===priority);
+        if(index>0)rows.unshift(...rows.splice(index,1));
+      }
       list.replaceChildren(...rows.map(card));
+      list.scrollTop=0;
       if(rows.length===30)list.append(item('p',review?'Showing the first 30 reports.':'Showing your latest 30 reports.'));
     }catch(e){if(n===serial)note.textContent=e.message;}
   }
