@@ -47,6 +47,8 @@ export async function identify(ctx,authorization) {
 export async function memberQuery(db,user,work) {
   await db.query('set local role vector_member');
   await db.query("select set_config('vector.actor',$1,true)",[user.id]);
+  const {rows:members}=await db.query('select user_id from bromo_vector.reporters where user_id=$1 union all select user_id from bromo_vector.reviewers where user_id=$1',[user.id]);
+  if(!members.length)fail(403,'Vector-Web invitation required.');
   if(user.reviewer) {
     const {rows}=await db.query('select user_id from bromo_vector.reviewers where user_id=$1',[user.id]);
     if(!rows.length)fail(403,'Review access required.');
