@@ -1,7 +1,7 @@
 const periods = new Set(['30', '90', '365', 'all']);
 
 export function fail(status, message) {
-  throw Object.assign(new Error(message), {status});
+  throw Object.assign(new Error(message), {status,name:'VectorError'});
 }
 
 export async function atlas(db, period, preview) {
