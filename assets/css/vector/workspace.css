@@ -1,0 +1,64 @@
+@import url('./report.css');
+@import url('./photo.css');
+@import url('./review.css');
+.vw-workspace {display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch;gap:0;border:1px solid #e0d5ce; border-radius:14px;overflow:hidden;background:white;box-shadow:0 18px 55px #40131309}
+.vw-workspace [hidden]{display:none!important}
+.vw-side,.vw-main {padding:clamp(24px,3.2vw,54px);min-width:0}
+.vw-side {background:linear-gradient(140deg,#621529,#44101b 75%);color:#fffaf6;display:flex;flex-direction:column}
+.vw-side .model-section-title {font:500 clamp(34px,3.3vw,59px)/1.05 var(--serif);letter-spacing:-.038em;color:inherit;margin:0 0 16px}
+.vw-side .model-text {font:400 clamp(16px,1.2vw,19px)/1.55 var(--sans);color:#f3dfda;margin:0}
+.vw-side .guide-label {margin-bottom:38px}
+.vw-side :is(.model-step,.section-label){color:#f6c3aa}
+.vw-side .section-label:before {background:currentColor}
+.vw-plate {margin:auto -7% 0;padding:26px 0 22px}
+.vw-plate svg {display:block;width:100%}
+.vw-privacy {display:flex;gap:12px;align-items:flex-start;border-top:1px solid #ffffff40;padding-top:24px;font-size:15px;font-weight:600}
+.vw-privacy svg {width:22px;flex:none}
+.vw-privacy small {display:block;color:#e7cdc5;font:400 14px/1.5 var(--sans);margin-top:6px}
+.vw-main {padding-top:20px}
+.vw-panel,.vw-bar {font:400 16px/1.5 var(--sans);color:#271b1a}
+.vw-bar {display:flex;gap:20px;margin-bottom:28px;flex-wrap:wrap;align-items:center}
+.vw-bar button,.vw-panel button,.atlas-refresh {border:0;background:none;color:#851623;cursor:pointer;font:600 15px var(--sans);min-height:44px;padding:8px 0}
+.vw-bar button[aria-current] {color:#241718;box-shadow:inset 0 -2px #b11925}
+.vw-bar button:last-child {margin-left:auto}
+.vw-panel button:not(.vw-primary),.atlas-refresh {color:#0a625e}
+.vw-panel button+button{margin-left:10px}
+.vw-panel .vw-primary,.vw-panel button[aria-pressed=true]{padding:13px 23px;border-radius:6px;background:#971725;color:#fff;transition:background .2s}
+.vw-panel button:hover,.vw-bar button:hover,.atlas-refresh:hover {color:#5f0c10}
+.vw-panel .vw-primary:hover,.vw-panel button[aria-pressed=true]:hover {background:#70101c;color:white}
+.vw-panel button:disabled {cursor:progress;opacity:.6}
+.vw-panel label {font:600 15px/1.4 var(--sans);color:#322526}
+.vw-panel :is(input:not([type=radio],[type=file],[type=checkbox]),select,textarea){display:block;width:100%;min-width:0;background:#fdfbf9;color:#292321;border:1px solid #d7ceca;border-radius:6px;padding:12px;margin:8px 0 14px;font:400 16px/1.35 var(--sans)}
+.vw-panel :is(input,button,select,textarea,summary):focus-visible,.vw-bar button:focus-visible {outline:3px solid #147370;outline-offset:3px}
+.vw-panel p {font:400 15px/1.55 var(--sans);color:#665854;margin:10px 0 16px}
+.vw-panel p:empty{display:none}
+.vw-panel p.vw-alert {color:#842031}
+.vw-login,.vw-complete {padding:7% 0}
+.vw-panel h3 {font:520 36px/1.1 var(--serif);letter-spacing:-.03em;margin:16px 0}
+.vw-login>small,.vw-complete>small {text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:600;color:#11635f}
+.vw-dialog.vw-panel{padding:24px 34px;width:min(92vw,490px)}
+.vw-dialog .vw-login {padding:16px 0}
+.vw-panel .vw-filters button+button {margin:0}
+.atlas-refresh{padding:0;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.vw-ripple{animation:vw-pulse 2s ease-out 2}@keyframes vw-pulse{from{transform:scale(.45)}to{opacity:0;transform:scale(1.24)}}}
+@media(max-width:900px){
+ .vw-workspace{grid-template-columns:minmax(0,1fr)}
+ .vw-side{position:relative}
+ .vw-plate {position:absolute;right:0;top:0;margin:0;width:34%;padding:0;opacity:.65;pointer-events:none}
+ .vw-side .guide-label{margin-bottom:20px}
+ .vw-side .model-section-title,.vw-side .guide-label{max-width:75%}
+ .vw-side .model-text {font-size:15px}
+ .vw-privacy{margin-top:18px;padding-top:14px}
+ .vw-bar {gap:12px}
+}
+@media(max-width:520px){
+ .vw-main,.vw-side{padding:20px 15px}
+ .vw-bar {gap:6px 12px;margin-bottom:18px}
+ .vw-bar button {font-size:13px}
+ .vw-side .model-section-title{max-width:none;font-size:30px}
+ .vw-side .guide-label {margin-bottom:12px}
+ .vw-side .model-text {display:none}
+ .vw-panel .vw-kinds label{font-size:12px}
+ .vw-panel .vw-primary {padding:12px 16px}
+ .vw-plate {width:25%}
+}
