@@ -5,7 +5,10 @@ export function dashboard(api, refresh) {
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'atlas-refresh';
-  retry.textContent = 'Refresh';
+  retry.innerHTML = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 4v6h-6M3 20v-6h6M3.6 9a9 9 0 0 1 15-3.2L21 10M3 14l2.4 4.2A9 9 0 0 0 20.4 15"/>
+  </svg>Refresh`;
   const update = document.createElement('div');
   update.className = 'atlas-update';
   note.before(update);
