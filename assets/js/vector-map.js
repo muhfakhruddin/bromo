@@ -369,6 +369,9 @@ function renderRanking(filtered) {
     const amount = document.createElement('strong');
     amount.textContent = byShare ? value(report).toFixed(1) + '%' : report.total;
     button.append(name, bar, amount);
+    const code = provinceFilter.value === 'all' ? report.province : report.city;
+    button.dataset.region = code;
+    linkRegion(button, code);
     button.addEventListener('click', () => {
       selectArea(report.province, report.city);
       cityFilter.focus();
@@ -435,6 +438,25 @@ function fitSelection() {
   placeLabels();
 }
 
+function linkRegion(node, code) {
+  const workspace = document.querySelector('.atlas-workspace');
+  function clear() {
+    workspace.querySelectorAll('.emphasis').forEach(el => el.classList.remove('emphasis'));
+  }
+  function highlight() {
+    clear();
+    const matches = workspace.querySelectorAll('[data-region="' + code + '"]');
+    for (const el of matches) {
+      el.classList.add('emphasis');
+      if (el.dataset.band) document.querySelectorAll('.atlas-key span')[el.dataset.band]?.classList.add('emphasis');
+    }
+  }
+  node.addEventListener('pointerenter', highlight);
+  node.addEventListener('focus', highlight);
+  node.addEventListener('pointerleave', clear);
+  node.addEventListener('blur', clear);
+}
+
 function addArea(code, { center, geometry }, province) {
   const overview = province === 'all';
   const name = overview ? getProvinceName(code) : getCityName(province, code);
@@ -447,6 +469,9 @@ function addArea(code, { center, geometry }, province) {
     fillOpacity: matches.length ? .86 : .74
   }).addTo(boundaries);
   const path = layer.getElement();
+  path.dataset.region = code;
+  path.dataset.band = !matches.length ? 3 : total >= 80 ? 2 : total >= 50 ? 1 : 0;
+  linkRegion(path, code);
   path.setAttribute('role', 'button');
   path.setAttribute('tabindex', '0');
   path.setAttribute('aria-label', label);
@@ -508,12 +533,14 @@ function addArea(code, { center, geometry }, province) {
   });
 }
 
+let focusAnimation;
 async function renderBoundaries(province, city) {
   if (!map) return;
   const requestId = ++revision;
   extent.hidden = true;
   map.stop();
   map.closePopup();
+  document.querySelectorAll('.atlas-workspace .emphasis').forEach(el => el.classList.remove('emphasis'));
   boundaries.clearLayers();
   if (tiles) tiles.remove();
   statusBox.hidden = true;
@@ -538,6 +565,12 @@ async function renderBoundaries(province, city) {
   codes.sort((a,b) => Number(hasReports(b)) - Number(hasReports(a)));
   for (const code of codes) addArea(code, group[code], province);
   changeExtent(false);
+  const pane = map.getPane('mapPane');
+  focusAnimation?.cancel();
+  if (pane.animate && !document.hidden && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    focusAnimation = pane.animate([{ scale: '.93', opacity: .48 }, { scale: '1', opacity: 1 }],
+      {duration: 370, easing:'cubic-bezier(.2,.7,.22,1)'});
+  }
   if (tiles && province !== 'all') tiles.addTo(map);
 }
 
@@ -584,6 +617,7 @@ function scheduleMap() {
           { maxZoom: 19, noWrap: true, updateWhenIdle: true });
       }
       map.on('zoomend', placeLabels);
+      map.on('dragstart zoomstart', () => focusAnimation?.cancel());
       new ResizeObserver(fitSelection).observe(container);
       renderBoundaries(provinceFilter.value, cityFilter.value);
     };
@@ -605,13 +639,47 @@ cityFilter.addEventListener('change', () => {
 const periodFilter = document.getElementById('periodFilter');
 const periodNote = document.getElementById('period-note');
 const defaultNote = periodNote.textContent;
-periodFilter.addEventListener('change', () => {
+const track = document.querySelector('.period-track');
+const playback = track.querySelector('button');
+const scrub = track.querySelector('input');
+const periods = ['30', '90', '365', 'all'];
+let timer;
+function stopPreview() {
+  clearInterval(timer);
+  timer = null;
+  playback.setAttribute('aria-pressed', 'false');
+  playback.querySelector('span').textContent = 'Play period preview';
+}
+function syncPeriod() {
+  scrub.value = periods.indexOf(periodFilter.value);
+  track.querySelector('output').textContent = periodFilter.selectedOptions[0].text;
+  scrub.setAttribute('aria-valuetext', periodFilter.selectedOptions[0].text);
   periodNote.textContent = periodFilter.value === 'all' ? defaultNote
     : periodFilter.selectedOptions[0].text + ' · Preview only. Undated sample reports are still shown for all periods.';
+}
+function previewPeriod(i) {
+  periodFilter.value = periods[i];
+  syncPeriod();
+  if (i === periods.length - 1) stopPreview();
+}
+periodFilter.addEventListener('change', () => { stopPreview(); syncPeriod(); });
+scrub.addEventListener('input', () => { stopPreview(); previewPeriod(Number(scrub.value)); });
+playback.addEventListener('click', () => {
+  if (timer) return stopPreview();
+  if (periodFilter.value === 'all') previewPeriod(0);
+  playback.setAttribute('aria-pressed', 'true');
+  playback.querySelector('span').textContent = 'Pause period preview';
+  timer = setInterval(() => previewPeriod(Number(scrub.value) + 1), 1750);
 });
+document.addEventListener('visibilitychange', stopPreview);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stopPreview(); }).observe(track);
+}
+track.hidden = false;
+syncPeriod();
 document.querySelector('.reset-view').addEventListener('click', () => {
-  periodFilter.value = 'all';
-  periodNote.textContent = defaultNote;
+  stopPreview();
+  previewPeriod(3);
   selectArea('all');
 });
 const metrics = document.querySelectorAll('[data-metric]');

@@ -221,6 +221,14 @@
 
     </div>
 
+    <div class="period-track" hidden>
+      <button type="button" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="start" d="M3 1L15 8 3 15Z"/><path class="pause" d="M3 2H7V14H3ZM9 2H13V14H9Z"/></svg>
+        <span>Play period preview</span>
+      </button>
+      <input type="range" min="0" max="3" value="3" aria-label="Period preview" aria-describedby="period-note">
+      <output>All Time</output>
+    </div>
     <p id="period-note" role="status">Period preview only. Sample reports have no dates, so counts include all periods.</p>
 
     <div class="vector-stat-grid" role="status" aria-atomic="true">
