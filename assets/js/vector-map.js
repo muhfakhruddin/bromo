@@ -33,7 +33,10 @@ function initializeMap() {
 let map, boundaries, tiles;
 
 // Demo reports do not represent surveillance findings.
-const connected = !!document.querySelector('meta[name="vector-api"]');
+const connected = !document.documentElement.hasAttribute('data-vector-example');
+function reportSuffix() {
+  return connected && !document.querySelector('[data-vector-demo]') ? ' reports' : ' demo reports';
+}
 let reports = connected ? [] : [
   {
     province: "31",
@@ -273,7 +276,7 @@ function showProvince(index) {
   const province = provinces[currentProvince];
   const total = reports.filter(r => r.province === province).reduce((sum, r) => sum + r.total, 0);
   atlasLink.querySelector('span').textContent = getProvinceName(province);
-  atlasLink.querySelector('strong').textContent = total + (connected ? ' reports →' : ' demo reports →');
+  atlasLink.querySelector('strong').textContent = total + reportSuffix() + ' →';
   for (const item of document.querySelectorAll('.atlas-chart [data-area]')) {
     item.classList.toggle('active', item.dataset.area === province);
   }
@@ -322,7 +325,7 @@ function renderVerification(filtered) {
   const total = filtered.reduce((sum, item) => sum + item.total, 0);
   const area = document.getElementById('selectedArea').textContent;
   profile.hidden = false;
-  profile.querySelector('strong').textContent = area + (total ? ' · ' + total + (connected ? ' reports' : ' demo reports') : connected ? ' · No data' : ' · No demo data');
+  profile.querySelector('strong').textContent = area + (total ? ' · ' + total + reportSuffix() : connected ? ' · No data' : ' · No demo data');
   strip.replaceChildren();
   strip.hidden = !total;
   ['reported', 'pending', 'verified'].forEach((key, index) => {

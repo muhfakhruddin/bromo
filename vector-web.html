@@ -47,6 +47,7 @@
   <script defer src="assets/js/motion.js"></script>
   <script defer src="assets/js/footer.js"></script>
   <link rel="stylesheet" href="assets/css/vector-atlas.css">
+  <link rel="stylesheet" href="assets/css/vector/workspace.css">
 </head>
 
 <body class="atlas">
@@ -114,7 +115,7 @@
           </a>
 
           <a href="#submit-observation" class="btn btn-secondary">
-            Preview Form
+            Report an observation
           </a>
         </div>
 
@@ -165,7 +166,7 @@
 
       </div>
 
-      <div class="vector-prototype-badge">Research Prototype · Demo data</div>
+      <div class="vector-prototype-badge">Checking reports…</div>
 
     </div>
 
@@ -207,7 +208,7 @@
 
       <div class="vector-filter-group">
         <label class="vector-filter-label" for="periodFilter">
-          Observation Period <span class="period-preview">Demo</span>
+          Observation Period <span class="period-preview" hidden>Demo</span>
         </label>
         <select class="vector-select" id="periodFilter" aria-describedby="period-note">
           <option value="all">All Time</option>
@@ -229,7 +230,7 @@
       <input type="range" min="0" max="3" value="3" aria-label="Period preview" aria-describedby="period-note">
       <output>All Time</output>
     </div>
-    <p id="period-note" role="status">Period preview only. Sample reports have no dates, so counts include all periods.</p>
+    <p id="period-note" role="status">Loading reports…</p>
 
     <div class="vector-stat-grid" role="status" aria-atomic="true">
 
@@ -243,7 +244,7 @@
           class="vector-stat-value"
           id="totalReports"
         >
-          0
+          —
         </strong>
 
         <span class="vector-stat-note">
@@ -262,14 +263,14 @@
           class="vector-stat-value"
           id="verifiedReports"
         >
-          0
+          —
         </strong>
 
         <span
           class="vector-stat-note"
           id="verifiedPercent"
         >
-          0% of reports
+          No data
         </span>
 
       </div>
@@ -284,14 +285,14 @@
           class="vector-stat-value"
           id="pendingReports"
         >
-          0
+          —
         </strong>
 
         <span
           class="vector-stat-note"
           id="pendingPercent"
         >
-          0% of reports
+          No data
         </span>
 
       </div>
@@ -306,14 +307,14 @@
           class="vector-stat-value"
           id="reportedOnly"
         >
-          0
+          —
         </strong>
 
         <span
           class="vector-stat-note"
           id="reportedPercent"
         >
-          0% of reports
+          No data
         </span>
 
       </div>
@@ -322,7 +323,7 @@
 
     <p id="map-unavailable" class="vector-demo-note" role="status" hidden>
       The interactive map is unavailable. Use the location filters and the
-      reports by city table below to explore the demonstration data.
+      reports by city table below.
     </p>
 
     <div class="atlas-workspace">
@@ -331,7 +332,7 @@
       <div
         id="vectorMap"
         role="region"
-        aria-label="Demonstration reports by province, regency or city"
+        aria-label="Regional reports by province, regency or city"
         class="vector-live-map"
       ></div>
 
@@ -341,7 +342,7 @@
       </div>
       <div id="boundary-status" role="status" hidden></div>
       <div class="atlas-key" aria-label="Report counts">
-          <span>Under 50</span><span>50–79</span><span>80 or more</span><span>No demo data</span>
+          <span>Under 50</span><span>50–79</span><span>80 or more</span><span>No data</span>
         </div>
 
     </div>
@@ -366,18 +367,13 @@
       <a href="https://github.com/cahyadsn/wilayah/tree/6d4cd58844412bea10a8efc2650d0215eb173a16">Administrative codes</a>
       and <a href="assets/maps/NOTICE.txt">data notes</a>.
     </p>
-    <p class="vector-demo-note">Colors show counts from nine sample cities, not disease risk.
-      Gray indicates missing data, not zero reports.
-      Current observations are demonstration data used to
-      develop and test the Vector-Web interface. They do not
-      represent actual surveillance findings.
-    </p>
+    <p class="vector-demo-note">Colors show report counts, not disease risk. Gray indicates no available data.</p>
 
     <details class="report-details" hidden>
       <summary>View reports by city</summary>
       <div class="report-table" tabindex="0" role="region" aria-label="Scrollable reports table">
         <table>
-          <caption>Demonstration reports for the selected area</caption>
+          <caption>Reports for the selected area</caption>
           <thead>
             <tr>
               <th scope="col">City</th>
@@ -398,7 +394,7 @@
 <nav class="field-index container" aria-label="Vector-Web guide">
   <a href="#overview">Overview</a>
   <a href="#reading">Reading the map</a>
-  <a href="#submit-observation">Form preview</a>
+  <a href="#submit-observation">Report an observation</a>
   <a href="#verification">Verification</a>
   <a href="#methodology">Methodology</a>
 </nav>
@@ -469,8 +465,8 @@
           <div class="section-label model-label">Community Report</div>
         </div>
         <h2 class="model-section-title">Report a suspected vector observation.</h2>
-        <p class="model-text">The reporting module will allow community members to document suspected vectors, larvae, or potential breeding sites together with supporting spatial and observational information.</p>
-        <div class="field-checklist">
+        <p class="model-text">Record a suspected mosquito, larvae or breeding site. The research team reviews submissions before publication.</p>
+        <div class="field-checklist" hidden>
           <h3>Observation details</h3>
           <ul>
             <li>
@@ -488,7 +484,11 @@
           </ul>
         </div>
       </div>
-      <div class="vector-form-preview">
+      <div class="report-loading" role="status">
+        Loading report form…
+        <noscript>Enable JavaScript to load the reporting tools.</noscript>
+      </div>
+      <div class="vector-form-preview" hidden>
         <div class="vector-form-header">
           <span class="vector-panel-kicker">REPORTING MODULE</span>
           <h3>Submit an Observation</h3>
