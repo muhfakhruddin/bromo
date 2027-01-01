@@ -42,7 +42,12 @@
 .atlas-update {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-bottom:12px}
 .atlas-update #period-note {margin:0}
 .atlas-refresh {display:flex;align-items:center;gap:7px;padding:0 6px}
-.atlas-refresh::before {content:"";width:12px;height:12px;border-radius:100%;border:2px solid currentColor;border-right-color:transparent}
+.atlas-refresh svg {flex:none}
+.atlas-refresh:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  .atlas-refresh:disabled svg {animation:atlas-refresh 1s linear infinite}
+}
+@keyframes atlas-refresh {to {transform:rotate(1turn)}}
 .atlas-refresh:disabled {opacity:.6}
 .vw-panel .vw-filters button[aria-pressed=true]{padding:7px 12px}
 .vw-panel .vw-filters button:focus-visible {outline-offset:1px}
