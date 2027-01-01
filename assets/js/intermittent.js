@@ -112,9 +112,42 @@
     inspect();
   }
 
+  function compare() {
+    const panel = get('compare');
+    panel.replaceChildren();
+    panel.hidden = results.size !== 2;
+    if (panel.hidden) return;
+    const models = ['BIIM','RLSIM'].map(key => results.get(key));
+    const max = Math.max(1, ...models.map(model => model.predicted));
+    const heading = document.createElement('h3');
+    heading.textContent = 'Projected cases · Study week ' + models[0].target;
+    panel.append(heading);
+    for (const model of models) {
+      const label = document.createElement('label');
+      const meter = document.createElement('meter');
+      meter.max = max;
+      meter.value = model.predicted;
+      label.append(model.method, meter, String(model.predicted));
+      panel.append(label);
+    }
+  }
+
+  function pickWeek(event) {
+    if (cursor.disabled || event.type === 'pointermove' && event.pointerType === 'touch') return;
+    const box = get('plot').getBoundingClientRect();
+    const i = Math.floor(series.length * (event.clientX - box.left) / box.width);
+    if (i < 0 || i >= series.length || Number(cursor.value) === i) return;
+    cursor.value = i;
+    inspect();
+  }
+  get('plot').addEventListener('pointermove', pickWeek);
+  get('plot').addEventListener('click', pickWeek);
+
   function clear() {
     revision++;
     results.clear();
+    compare();
+    for (const button of buttons) get(button.dataset.method).removeAttribute('aria-busy');
     csv = '';
     get('save').hidden = true;
     status.textContent = '';
@@ -175,6 +208,8 @@
     button.disabled = true;
     output.textContent = 'Running…';
     results.delete(method);
+    compare();
+    output.setAttribute('aria-busy', 'true');
     get('save').hidden = !results.size;
     try {
       const response = await fetch(api + '/api/v1/intermittent?lag=' + lag.value + '&method=' + method, {
@@ -195,12 +230,16 @@
           (r.fallback ? ' · Median used for limited run history.' : '');
       output.replaceChildren(value, note);
       results.set(method, {...r, region_code: place.code, region: '"' + place.name.replaceAll('"', '""') + '"'});
+      compare();
       get('save').hidden = false;
       status.textContent = 'Study week ' + r.target + ' · Based on the supplied history only.';
     } catch (error) {
       if (version === revision) output.textContent = error.message;
     } finally {
-      if (version === revision) button.disabled = !place;
+      if (version === revision) {
+        output.removeAttribute('aria-busy');
+        button.disabled = !place;
+      }
     }
   }
 
