@@ -4,29 +4,47 @@ export function attachPhoto(root) {
     <span>Add a photo (optional)<small>JPEG, PNG or WebP · Up to 6 MiB</small></span></label>
     <p role="status"></p><button type="button" hidden>Remove photo</button>`;
   const input=root.querySelector('input'), remove=root.querySelector('button'), note=root.querySelector('p');
-  let data, reader;
+  let data, version=0, reading=false;
   function reset(){
-    reader?.abort();reader=null;data=null;input.value='';remove.hidden=true;note.textContent='';
+    version++;reading=false;data=null;input.value='';remove.hidden=true;note.textContent='';
   }
   remove.onclick=reset;
-  input.onchange=()=>{
+  input.onchange=async()=>{
     const file=input.files[0];
     reset();
     if(!file)return;
     if(!['image/png','image/jpeg','image/webp'].includes(file.type) || !file.size || file.size>6291456){
       note.textContent='Choose a JPEG, PNG or WebP up to 6 MiB.';return;
     }
-    reader=new FileReader();
-    note.textContent='Reading photo…';
-    reader.onload=()=>{
-      data=reader.result.split(',')[1];reader=null;
+    const id=version;
+    let image;
+    reading=true;
+    note.textContent='Preparing a private photo…';
+    try{
+      image=await createImageBitmap(file,{imageOrientation:'from-image'});
+      if(id!==version)return;
+      if(image.width*image.height>20000000)throw Error();
+      const scale=Math.min(1,1024/Math.max(image.width,image.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      const context=canvas.getContext('2d',{alpha:false});
+      context.fillStyle='#fff';
+      context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      const encoded=canvas.toDataURL('image/jpeg',.9);
+      if(!encoded.startsWith('data:image/jpeg;base64,')||encoded.length>2796204)throw Error();
+      data=encoded.split(',')[1];
       remove.hidden=false;
       note.textContent='Photo attached · Avoid faces, names and house numbers.';
-    };
-    reader.onerror=()=>{reset();note.textContent='Unable to read photo.';};
-    reader.readAsDataURL(file);
+    }catch{
+      if(id===version)note.textContent='Choose a valid image up to 20 megapixels.';
+    }finally{
+      image?.close();
+      if(id===version)reading=false;
+    }
   };
-  return {value:()=>data,busy:()=>!!reader};
+  return {value:()=>data,busy:()=>reading};
 }
 
 export function viewPhoto(app,id,button) {
