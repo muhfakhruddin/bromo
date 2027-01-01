@@ -17,7 +17,7 @@ export function client(base,preview) {
       throw Error(data.error || 'Request unavailable.');
     }
     const result=await (image?res.blob():res.json());
-    if(token!==headers.Authorization?.slice(7) && current!==version && !path.startsWith('/atlas'))throw Error('Session changed.');
+    if(current!==version && !path.startsWith('/atlas'))throw Error('Session changed.');
     return result;
   }
   const api={
@@ -27,10 +27,11 @@ export function client(base,preview) {
     photo:id=>request('/photos/'+id,null,null,true),
     clear:()=>{token='';version++;},
     async login(body){
+      const attempt=++version;
       const signIn=await request('/login',body);
       if(signIn.sent)return null;
       token=signIn.token;
-      try{return await request('/me');}catch(e){api.clear();throw e;}
+      try{return await request('/me');}catch(e){if(attempt===version)api.clear();throw e;}
     }
   };
   return api;
