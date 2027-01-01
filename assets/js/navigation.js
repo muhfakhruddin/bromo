@@ -93,6 +93,36 @@
     expiry = setTimeout(hide, 8000);
   }
 
+  const key = 'bromo-artwork';
+  const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
+  const main = document.querySelector('main');
+  const artwork = document.querySelector('.research-figure > img');
+  function arrive() {
+    try {
+      const cached = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (!cached || !motionAllowed.matches || location.hash || !main) return;
+      const { path, time, rect } = JSON.parse(cached);
+      if (location.pathname !== path || Date.now() - time > 3500) return;
+      main.classList.add('arriving');
+      main.addEventListener('animationend', event => {
+        if (event.animationName === 'page-in') main.classList.remove('arriving');
+      });
+      if (!rect || !artwork?.animate) return;
+      const box = artwork.getBoundingClientRect();
+      if (!box.width || box.top > innerHeight) return;
+      const scale = Math.min(1.5, Math.max(.55, rect.width / box.width));
+      const dx = rect.x - box.x + (rect.width - box.width) / 2;
+      const dy = rect.y - box.y + (rect.height - box.height) / 2;
+      artwork.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')' },
+        { transform: 'none' }
+      ], { duration:520, easing:'cubic-bezier(.2,.76,.2,1)' });
+    } catch { /* Storage can be unavailable in private browsing. */ }
+  }
+  arrive();
+  window.addEventListener('pagehide', () => main?.classList.remove('arriving'));
+
   function waitForPage() {
     hide();
     delay = setTimeout(show, 500);
@@ -108,8 +138,15 @@
         event.shiftKey || event.altKey || link.hasAttribute('download') ||
         (link.target && link.target !== '_self')) return;
     const url = new URL(link.href);
-    if (url.origin === root.origin && url.pathname.startsWith(root.pathname) &&
-        url.pathname !== location.pathname && /(?:\/|\.html)$/.test(url.pathname)) waitForPage();
+    if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname) ||
+        url.pathname === location.pathname || !/(?:\/|\.html)$/.test(url.pathname)) return;
+    if (motionAllowed.matches && !url.hash) {
+      const rect = link.matches('.product-card') ? link.querySelector('img')?.getBoundingClientRect() : null;
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ path:url.pathname, time:Date.now(), rect }));
+      } catch { /* Navigation still works without storage. */ }
+    }
+    waitForPage();
   });
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', hide);
