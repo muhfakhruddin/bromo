@@ -1,4 +1,4 @@
-export function attachPhoto(root) {
+export function attachPhoto(root,hd=false) {
   root.innerHTML=`<label class="vw-upload"><input type="file" accept="image/jpeg,image/png,image/webp">
     <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 11H10L13 7H23L26 11H33V30H3Z"/><circle cx="18" cy="20" r="6"/></svg>
     <span>Add a photo (optional)<small>JPEG, PNG or WebP · Up to 6 MiB</small></span></label>
@@ -24,7 +24,7 @@ export function attachPhoto(root) {
       image=await createImageBitmap(file,{imageOrientation:'from-image'});
       if(id!==version)return;
       if(image.width*image.height>20000000)throw Error();
-      const scale=Math.min(1,1024/Math.max(image.width,image.height));
+      const scale=Math.min(1,(hd?2048:1024)/Math.max(image.width,image.height));
       const canvas=document.createElement('canvas');
       canvas.width=Math.max(1,Math.round(image.width*scale));
       canvas.height=Math.max(1,Math.round(image.height*scale));
@@ -32,9 +32,21 @@ export function attachPhoto(root) {
       context.fillStyle='#fff';
       context.fillRect(0,0,canvas.width,canvas.height);
       context.drawImage(image,0,0,canvas.width,canvas.height);
-      const encoded=canvas.toDataURL('image/jpeg',.9);
-      if(!encoded.startsWith('data:image/jpeg;base64,')||encoded.length>2796204)throw Error();
-      data=encoded.split(',')[1];
+      for(const quality of hd?[.94,.89,.82,.74,.65,.55]:[.9]){
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+        if(id!==version)return;
+        if(!blob||blob.type!=='image/jpeg'||blob.size>2097152)continue;
+        const encoded=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);
+          reader.onerror=()=>reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+        if(id!==version)return;
+        data=encoded.split(',')[1];
+        break;
+      }
+      if(!data)throw Error();
       remove.hidden=false;
       note.textContent='Photo attached · Avoid faces, names and house numbers.';
     }catch{
