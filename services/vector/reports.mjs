@@ -41,7 +41,7 @@ export async function submit(ctx, user, body) {
       const {id} = inserted.rows[0];
       if (photo) {
         const {rows} = await db.query(`insert into bromo_vector.photos (observation_id,mime,byte_size)
-          values ($1,'image/webp',$2) returning object_key`,[id,photo.length]);
+          values ($1,$3,$2) returning object_key`,[id,photo.length,ctx.photos.mime || 'image/webp']);
         staged = rows[0].object_key;
         await ctx.photos.save(staged, photo);
       }
