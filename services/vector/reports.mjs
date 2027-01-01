@@ -4,13 +4,14 @@ const kinds = ['larvae','adult_mosquito','breeding_site'];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function validate(body) {
-  if (!body || typeof body !== 'object' || body.consent !== true || !uuid.test(body.key) ||
+  if (!body || typeof body !== 'object' || body.consent !== true || typeof body.key !== 'string' || !uuid.test(body.key) ||
+      typeof body.city !== 'string' || typeof body.date !== 'string' ||
       !kinds.includes(body.kind) || !/^\d{2}\.\d{2}$/.test(body.city) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(body.date) || typeof body.notes !== 'string' ||
       body.notes.length > 1000 || body.notes.includes('\0')) fail(400,'Check the report fields and consent.');
   const day = new Date(body.date);
   const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Jayapura'}).format();
-  if (!Number.isFinite(+day) || day.toISOString().slice(0,10) !== body.date || body.date > today)
+  if (body.date.startsWith('0000') || !Number.isFinite(+day) || day.toISOString().slice(0,10) !== body.date || body.date > today)
     fail(400,'Use a valid observation date.');
   const {lat,lng} = body;
   if (!(lat === null && lng === null) && !(Number.isFinite(lat) && lat >= -12 && lat <= 7 &&
