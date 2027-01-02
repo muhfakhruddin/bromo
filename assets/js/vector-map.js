@@ -37,6 +37,10 @@ const connected = !document.documentElement.hasAttribute('data-vector-example');
 function reportSuffix() {
   return connected && !document.querySelector('[data-vector-demo]') ? ' reports' : ' demo reports';
 }
+function withheld(key) {
+  return (key === 'pending' || key === 'reported') &&
+    document.getElementById('vector-dashboard').hasAttribute('data-verified-only');
+}
 let reports = connected ? [] : [
   {
     province: "31",
@@ -158,6 +162,11 @@ function updateSummary(filtered) {
     ['pending', 'pendingReports', 'pendingPercent'],
     ['reported', 'reportedOnly', 'reportedPercent']
   ]) {
+    if (withheld(key)) {
+      document.getElementById(amount).textContent = '—';
+      document.getElementById(share).textContent = 'Not published';
+      continue;
+    }
     const sum = filtered.reduce((acc, r) => acc + r[key], 0);
     document.getElementById(amount).textContent = filtered.length ? sum : '—';
     if (share) {
@@ -205,7 +214,7 @@ function updateReportTable(filteredReports) {
     city.textContent = getCityName(report.province, report.city);
     row.append(city);
     for (const key of ["total", "verified", "pending", "reported"]) {
-      row.insertCell().textContent = report[key];
+      row.insertCell().textContent = withheld(key) ? '—' : report[key];
     }
   }
 }
@@ -224,7 +233,7 @@ function createPopup(report) {
     <div class="report-popup">
 
       <div class="report-popup-label">
-        SUSPECTED VECTOR REPORTS
+        ${connected && document.querySelector('[data-vector-demo]') ? 'SYNTHETIC DATA' : 'SUSPECTED VECTOR REPORTS'}
       </div>
 
       <div class="report-popup-city">
@@ -246,12 +255,12 @@ function createPopup(report) {
 
       <div>
         Pending Verification:
-        <strong>${report.pending}</strong>
+        <strong>${withheld('pending') ? 'Not published' : report.pending}</strong>
       </div>
 
       <div>
         Reported Only:
-        <strong>${report.reported}</strong>
+        <strong>${withheld('reported') ? 'Not published' : report.reported}</strong>
       </div>
 
       <div class="report-popup-share">
@@ -339,7 +348,7 @@ function renderVerification(filtered) {
       value.className = 'status-count';
       cards[index].querySelector('h3').after(value);
     }
-    value.textContent = total ? count + ' reports' : '—';
+    value.textContent = withheld(key) ? 'Not published' : total ? count + (connected ? reportSuffix() : ' reports') : '—';
   });
 }
 
@@ -476,7 +485,7 @@ function addArea(code, { center, geometry }, province) {
   const name = overview ? getProvinceName(code) : getCityName(province, code);
   const matches = reports.filter(r => (overview ? r.province : r.city) === code);
   const total = matches.reduce((sum, r) => sum + r.total, 0);
-  const label = name + (matches.length ? ', ' + total + ' reports' : connected ? ', no data' : ', no demo data');
+  const label = name + (matches.length ? ', ' + total + (connected ? reportSuffix() : ' reports') : connected ? ', no data' : ', no demo data');
   const layer = L.GeoJSON.geometryToLayer(geometry, {
     code, smoothFactor: 0.25, color: '#516673', weight: 1,
     fillColor: matches.length ? getDensityColor(total) : '#c7cfd4',
@@ -493,6 +502,14 @@ function addArea(code, { center, geometry }, province) {
   layer.on('mouseover', () => layer.setStyle({ weight: 2, color: '#541124' }));
   layer.on('mouseout', () => layer.setStyle({ weight: 1, color: '#516673' }));
 
+  // Small provinces can be only a pixel wide at the national zoom level.
+  // Use the administrative centre, never a contributor's coordinates.
+  if (overview && matches.length && provinces.length <= 5 && withheld('pending')) {
+    const caption = document.createElement('span');
+    caption.textContent = name + ' · ' + total + ' reports';
+    L.tooltip({ permanent:true, className:'province-count', direction:'top', offset:[0,-6], opacity:1 })
+      .setContent(caption).setLatLng(center).addTo(boundaries);
+  }
   if (!overview) {
     path.setAttribute('aria-expanded', 'false');
     layer.bindPopup(matches.length ? createPopup(matches[0]) : label, { maxWidth: 230 });
@@ -600,6 +617,11 @@ function selectArea(province, city = 'all', refresh = false) {
     city !== 'all' ? getCityName(province, city) + ', ' + getProvinceName(province)
     : province !== 'all' ? getProvinceName(province) : 'Indonesia';
   const filtered = getFilteredReports();
+  const empty = !filtered.length && document.getElementById('vector-dashboard').dataset.atlas === 'published';
+  document.querySelector('.atlas-empty').hidden = !empty;
+  document.querySelector('.rank-heading p').hidden = empty;
+  document.querySelector('.rank-controls').hidden = !filtered.length;
+  document.getElementById('ranking-list').hidden = !filtered.length;
   document.querySelector('.rank-heading p').textContent = !filtered.length ? connected ? 'No reports available.' : 'No sample cities in this selection.'
     : city === 'all' ? 'Select a city to focus the map.' : connected ? 'Selected area' : 'Demonstration reports';
   updateSummary(filtered);

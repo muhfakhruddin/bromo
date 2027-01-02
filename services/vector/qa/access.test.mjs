@@ -92,9 +92,12 @@ test('publication requires an explicit release',async()=>{
   });
   assert.deepEqual((await published()).rows,[]);
   assert.equal((await published()).hasReleases,false);
+  assert.equal((await published()).publishedAt,null);
   await ctx.db.query("insert into bromo_vector.releases(period,city,reported,pending,verified) values('all','31.75',0,0,17)");
   assert.deepEqual((await published()).rows.map(r=>r.total),[17]);
   assert.equal((await published('30')).hasReleases,true);
+  assert.ok(Number.isFinite(Date.parse((await published()).publishedAt)));
+  assert.deepEqual((await published('30')).publishedAt,(await published()).publishedAt);
   assert.deepEqual((await published('30')).rows,[]);
 });
 
