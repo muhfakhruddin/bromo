@@ -174,7 +174,7 @@
 .coverage-measures b { font:500 clamp(36px,3vw,48px)/1 var(--serif); color:white; letter-spacing:-.045em }
 .coverage-measures i { display:block; background:#ffffff30; height:3px; margin-top:8px;position:relative }
 .coverage-measures i::before {
-  content:"";position:absolute;width:6px;height:6px;top:-1.5px;left:calc(var(--share,0)*100%);
+  content:"";position:absolute;width:6px;height:6px;top:-1.5px;left:clamp(3px,calc(var(--share,0)*100%),100% - 3px);
   transform:translateX(-50%);border-radius:50%;background:#ffc199;opacity:min(1,calc(514 * var(--share,0)));
 }
 .coverage-measures i::after {
