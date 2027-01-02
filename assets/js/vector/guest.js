@@ -36,7 +36,8 @@ export function guestIntake(config,preview){
         const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
           headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal:AbortSignal.timeout(30000)});
         const result=await response.json();
-        if(!response.ok)throw Error(result.error||'Report unavailable.');
+        if(!response.ok)throw Object.assign(Error(result.error||'Report unavailable.'),{status:response.status});
+        if(typeof result.id!=='string'||!/^[a-f0-9-]{36}$/.test(result.id))throw Error('Receipt unavailable.');
         return result;
       }finally{if(widget!==undefined)window.turnstile.reset(widget);}
     }
