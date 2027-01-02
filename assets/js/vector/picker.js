@@ -9,17 +9,17 @@ export function locationPicker(form, preview, change) {
   function sync(pan = false) {
     pin?.remove();
     const point = f.lat.value && f.lng.value && f.lat.validity.valid && f.lng.validity.valid;
-    status.textContent = point ? 'Private pin added' : 'No pin selected';
+    status.textContent = point ? 'Pin privat ditambahkan' : 'Belum ada pin';
     if (!map || !point) return;
     const latlng = [Number(f.lat.value), Number(f.lng.value)];
     pin = L.circleMarker(latlng, {radius:8, color:'#fff', weight:3, fillColor:'#a11328',
       fillOpacity:1, interactive:false}).addTo(map);
     if (pan) map.panTo(latlng, {animate:false});
-    if (!bounds.contains(latlng)) status.textContent = 'Pin outside the area bounds. Check the selected city.';
+    if (!bounds.contains(latlng)) status.textContent = 'Periksa wilayah, pin berada di luar batas.';
   }
   function select({lat,lng}) {
     if (lat < -12 || lat > 7 || lng < 94 || lng > 142) {
-      status.textContent = 'Choose a point in Indonesia.';
+      status.textContent = 'Pilih lokasi di Indonesia.';
       return;
     }
     change();
@@ -48,7 +48,7 @@ export function locationPicker(form, preview, change) {
     const current = revision, code = f.province.value, city = f.city.value;
     box.hidden = false;
     canvas.hidden = center.hidden = roads.hidden = true;
-    status.textContent = 'Loading area…';
+    status.textContent = 'Memuat wilayah…';
     try {
       await Promise.all([window.vectorMapReady(),indonesia.districts[code] || loadDistricts(code)]);
       if (current !== revision || !form.isConnected) return;
@@ -68,8 +68,23 @@ export function locationPicker(form, preview, change) {
       map?.remove();
       map = null;
       canvas.hidden = center.hidden = roads.hidden = true;
-      status.textContent = 'Map unavailable. You can still report by city.';
+      status.textContent = 'Peta tidak tersedia. Anda tetap bisa memilih kabupaten atau kota.';
     }
   }
-  return {draw,dispose,sync,resize:()=>map?.invalidateSize({animate:false})};
+  function containsPin(){
+    const shape=indonesia.districts[f.province.value]?.[f.city.value]?.geometry;
+    if(!shape)return false;
+    const x=Number(f.lng.value),y=Number(f.lat.value);
+    function inside(ring){
+      let hit=false;
+      for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+        const [a,b]=ring[i], [c,d]=ring[j];
+        if((b>y)!==(d>y) && x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+      }
+      return hit;
+    }
+    const polygons=shape.type==='Polygon'?[shape.coordinates]:shape.coordinates;
+    return polygons.some(([outer,...holes])=>inside(outer)&&!holes.some(inside));
+  }
+  return {draw,dispose,sync,containsPin,resize:()=>map?.invalidateSize({animate:false})};
 }

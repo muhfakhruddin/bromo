@@ -1,8 +1,8 @@
 export function attachPhoto(root,hd=false) {
   root.innerHTML=`<label class="vw-upload"><input type="file" accept="image/jpeg,image/png,image/webp">
     <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 11H10L13 7H23L26 11H33V30H3Z"/><circle cx="18" cy="20" r="6"/></svg>
-    <span>Add a photo (optional)<small>JPEG, PNG or WebP · Up to 6 MiB</small></span></label>
-    <p role="status"></p><button type="button" hidden>Remove photo</button>`;
+    <span>Tambahkan foto (opsional)<small>JPEG, PNG atau WebP · Maksimal 6 MiB</small></span></label>
+    <p role="status"></p><button type="button" hidden>Hapus foto</button>`;
   const input=root.querySelector('input'), remove=root.querySelector('button'), note=root.querySelector('p');
   let data, version=0, reading=false;
   function reset(){
@@ -14,12 +14,12 @@ export function attachPhoto(root,hd=false) {
     reset();
     if(!file)return;
     if(!['image/png','image/jpeg','image/webp'].includes(file.type) || !file.size || file.size>6291456){
-      note.textContent='Choose a JPEG, PNG or WebP up to 6 MiB.';return;
+      note.textContent='Pilih JPEG, PNG atau WebP maksimal 6 MiB.';return;
     }
     const id=version;
     let image;
     reading=true;
-    note.textContent='Preparing a private photo…';
+    note.textContent='Menyiapkan foto privat…';
     try{
       image=await createImageBitmap(file,{imageOrientation:'from-image'});
       if(id!==version)return;
@@ -48,9 +48,9 @@ export function attachPhoto(root,hd=false) {
       }
       if(!data)throw Error();
       remove.hidden=false;
-      note.textContent='Photo attached · Avoid faces, names and house numbers.';
+      note.textContent='Foto terlampir · Hindari wajah, nama, dan nomor rumah.';
     }catch{
-      if(id===version)note.textContent='Choose a valid image up to 20 megapixels.';
+      if(id===version)note.textContent='Pilih gambar yang valid maksimal 20 megapiksel.';
     }finally{
       image?.close();
       if(id===version)reading=false;
