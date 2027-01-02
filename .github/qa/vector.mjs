@@ -166,7 +166,7 @@ async function checkPublishedAtlas(browser) {
         ? [{province:'31',city:'31.74',total:5,verified:5,reported:0,pending:0}] : [];
       return route.fulfill({
         headers:{'access-control-allow-origin':new URL(site).origin},
-        json:{period,source:'published',rows,hasReleases:state === 'released',
+        json:{period,source:'published',rows,withdrawn:state==='withdrawn',hasReleases:['released','withdrawn'].includes(state),
           publishedAt:state === 'released' ? '2026-12-12T04:30:00Z' : null}
       });
     }
@@ -231,8 +231,14 @@ async function checkPublishedAtlas(browser) {
     await page.locator('.atlas-empty').waitFor();
     assert.equal(await page.locator('#periodFilter').inputValue(),'30');
     await checkCoverage(0,0);
-    state='empty';
+    state='withdrawn';
     await page.locator('.reset-view').click();
+    await badge.filter({hasText:'Publication on hold'}).waitFor();
+    await checkCoverage(0,0);
+    assert.equal(await published.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#totalReports').innerText(),'—');
+    state='empty';
+    await page.locator('.atlas-refresh').click();
     await page.locator('#period-note').filter({hasText:'No reports available'}).waitFor();
     await checkCoverage(0,0);
     assert.equal(await published.getAttribute('aria-pressed'),'true');

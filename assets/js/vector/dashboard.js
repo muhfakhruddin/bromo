@@ -112,6 +112,13 @@ export function dashboard(api, refresh, areas) {
           !rows.every(r => areas[r.province]?.cities[r.city] && Number.isSafeInteger(r.total) && r.total > 0 &&
             [r.verified,r.pending,r.reported].every(n => Number.isSafeInteger(n) && n >= 0) &&
             r.total === r.verified + r.pending + r.reported)) throw Error('Invalid atlas');
+      if (result.withdrawn === true) {
+        seenRelease = true;
+        render('published', [], 'Publication on hold', 'The BROMO team is reviewing the published totals.');
+        note.textContent = 'Publication on hold · Regional totals are temporarily unavailable.';
+        last = {period:selected, mode:'published', withdrawn:true};
+        return;
+      }
       if (result.hasReleases || rows.length) seenRelease = true;
       if (!choice && !seenRelease) return showDemo();
       render('published', rows, source, sandbox ? 'Local test data only. Nothing is published to the live map.' :
@@ -125,6 +132,7 @@ export function dashboard(api, refresh, areas) {
         (sandbox ? 'Updated ' : 'Checked ') + checked + (sandbox ? ' · ' + source : '');
     } catch {
       if (id !== serial) return;
+      if (!sandbox && last?.mode === 'published' && !last.withdrawn) last = null;
       if (!last) render(choice, null, 'Reports unavailable', 'Retry the connection or explore the demo independently.');
       note.textContent = last ? badge.textContent + ' · Last successful update. Refresh failed.' : 'Reports unavailable. Retry when connected.';
     } finally {
