@@ -245,3 +245,10 @@
   border-radius:50%;
   box-shadow:0 0 0 4px #6c1b2838;
 }
+
+.vw-notice{border-left:3px solid #137567;padding:16px 20px;background:#eff6f2;border-radius:0 10px 10px 0;margin:6px 0 18px}
+.vw-panel .vw-notice p,.vw-panel .vw-terms{color:#344f48;line-height:1.55;margin:6px 0 10px}
+.vw-notice strong,.vw-panel .vw-notice summary,.vw-notice a{color:#09584e}
+.vw-panel .vw-notice summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;padding:6px 0}
+.vw-notice a{text-decoration:underline;text-underline-offset:3px}
+.vw-panel .vw-terms{padding:12px 16px;background:#eff6f2;border-radius:6px}

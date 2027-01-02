@@ -16,6 +16,16 @@ export function composer(panel, app) {
       <div class="vw-kinds">${types.map((t,i)=>`<label><input type="radio" name="kind" value="${t}" required>
       <svg viewBox="0 0 48 48" aria-hidden="true">${icons[i]}</svg>${labels[i]}</label>`).join('')}</div>
       <label>Observation date<input name="observed" type="date" max="${today()}" value="${today()}" required></label>
+      <div class="vw-notice" lang="id">
+        <strong>Privasi pelapor</strong>
+        <p>Foto dan pin opsional. Hindari wajah, alamat rumah, pelat kendaraan, serta nama atau nomor kontak. Cukup pilih kabupaten atau kota.</p>
+        <details><summary>Siapa yang dapat melihat laporan saya?</summary>
+          <p>Staf BROMO yang berwenang dapat memeriksa lokasi, catatan dan foto. Peta publik hanya memuat jumlah laporan terverifikasi yang dirilis per wilayah. Metadata foto dibuang saat diproses. Pin disimpan terpisah.</p>
+          <p>Cloudflare memeriksa pengiriman untuk mencegah spam. Jika Anda memilih tampilan jalan, area peta dibagikan kepada OpenStreetMap.</p>
+          <p>Usulan masa tinjau bukti sejak keputusan terakhir adalah 30 hari untuk laporan ditolak dan 90 hari untuk laporan terverifikasi. Penghapusan memerlukan tinjauan staf.</p>
+          <p>Untuk koreksi atau permintaan penghapusan, <a href="about.html#research-contact" target="_blank" rel="noopener noreferrer">hubungi tim BROMO</a> dengan nomor referensi saja. Jangan kirim foto atau koordinat melalui email.</p>
+        </details>
+      </div>
       <div class="vw-photo"></div>
     </fieldset>
     <fieldset hidden><legend>Where was it?</legend>
@@ -41,7 +51,8 @@ export function composer(panel, app) {
       <label>Field notes (optional)<textarea rows="3" name="notes" maxlength="1000" placeholder="Describe the surroundings. Omit names and contact details."></textarea></label>
     </fieldset>
     <fieldset hidden><legend>Check your observation</legend><dl class="vw-recap"></dl>
-      <label class="vw-consent"><input type="checkbox" required name="consent">I agree to share this observation with the research team for review and inclusion in regional counts.</label>
+      <p lang="id" class="vw-terms">Periksa lokasi dan isi laporan. Hanya jumlah per wilayah yang dipublikasikan. Foto, pin, dan catatan bersifat privat.</p>
+      <label class="vw-consent" lang="id"><input type="checkbox" required name="consent">Saya setuju tim BROMO memeriksa laporan ini dan memasukkannya dalam hitungan wilayah jika terverifikasi.</label>
     </fieldset>
     <p class="vw-alert" role="status"></p>
     <div class="vw-controls"><button type="button" data-back>Back</button>
@@ -115,7 +126,7 @@ export function composer(panel, app) {
       const send=intake?intake.send:data=>app.api.post('/observations',data);
       const saved=await send({key,kind:f.kind.value,date:f.observed.value,city:f.city.value,
         lat:f.lat.value?Number(f.lat.value):null,lng:f.lng.value?Number(f.lng.value):null,
-        notes:f.notes.value,photo:photo.value(),consent:true});
+        notes:f.notes.value,photo:photo.value(),consent:true,...(intake?{consentVersion:'vector-v1'}:{})});
       if(!form.isConnected)return;
       app.dispose();
       panel.innerHTML='<div class="vw-complete" role="status"><small>Reported</small><h3>Observation received</h3><p></p><button class="vw-primary">My reports →</button></div>';
