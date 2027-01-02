@@ -15,23 +15,23 @@ export function guestIntake(config,preview){
   }
   return function mount(form){
     const slot=document.createElement('div');
-    form.querySelector('.vw-consent').after(slot);
+    form.querySelector('[name=consent]').closest('label').after(slot);
     let widget;
     async function show(){
-      if(preview){slot.textContent='Local security check · Simulation only';return;}
+      if(preview){slot.textContent='Simulasi pemeriksaan lokal';return;}
       if(widget!==undefined)return;
-      slot.textContent='Loading security check…';
+      slot.textContent='Memuat pemeriksaan keamanan…';
       try{
         await load();
         if(!slot.isConnected||widget!==undefined)return;
         slot.replaceChildren();
         widget=window.turnstile.render(slot,{sitekey:config.dataset.sitekey,action:'vector_report',size:'flexible'});
-      }catch{slot.textContent='Security check unavailable. Return to the previous step and retry.';}
+      }catch{slot.textContent='Pemeriksaan tidak tersedia. Kembali satu langkah dan coba lagi.';}
     }
     function dispose(){if(widget!==undefined)window.turnstile.remove(widget);widget=undefined;}
     async function send(data){
       const token=preview?'local-'+crypto.randomUUID():widget!==undefined&&window.turnstile.getResponse(widget);
-      if(!token)throw Error('Complete the security check before submitting.');
+      if(!token)throw Object.assign(Error('Pemeriksaan keamanan belum selesai.'),{status:403});
       try{
         const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
           headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal:AbortSignal.timeout(30000)});

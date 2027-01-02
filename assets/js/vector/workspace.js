@@ -21,9 +21,15 @@ if(config && typeof indonesia!=='undefined'){
     root.classList.add('vw-workspace');
     const side=root.firstElementChild;
     side.classList.add('vw-side');
+    if(guest){
+      side.lang='id';
+      side.querySelector('h2').textContent='Laporkan temuan Anda.';
+      const label=side.querySelector('.guide-label');
+      if(label)label.textContent='04  ·  Laporan masyarakat';
+    }
     root.querySelector('.field-checklist').remove();
     const intro=side.querySelector('.model-text');
-    intro.textContent='Record a suspected mosquito, larvae or breeding site. The research team reviews submissions before publication.';
+    intro.textContent=guest?'Laporkan nyamuk, jentik, atau tempat berkembang biak. Tim BROMO akan memeriksa laporan sebelum memasukkannya dalam hitungan wilayah.':'Record a suspected mosquito, larvae or breeding site. The research team reviews submissions before publication.';
     side.insertAdjacentHTML('beforeend',`
       <div class="vw-plate" aria-hidden="true">
         <svg viewBox="0 0 400 192" fill="none">
@@ -36,7 +42,7 @@ if(config && typeof indonesia!=='undefined'){
         </svg>
       </div>
       <div class="vw-privacy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-      <span>${preview?'Local preview · Synthetic data only':'Private location and photo'}<small>${preview?'Use sample information. Nothing is sent to Supabase.':'Only regional counts appear on the map.'}</small></span></div>`);
+      <span>${preview?'Pratinjau lokal · Data sintetis':'Lokasi dan foto privat'}<small>${preview?'Gunakan data contoh. Data tidak dikirim ke Supabase.':'Hanya jumlah per wilayah yang tampil di peta.'}</small></span></div>`);
     root.querySelector('.report-loading')?.remove();
     form.hidden=false;
     form.className='vw-main';
@@ -61,7 +67,7 @@ if(config && typeof indonesia!=='undefined'){
         button.onclick=fn;
         bar.append(button);
       }
-      if(!app.user?.reviewer)action('New report','new',()=>{if(tab!=='new')open('new');});
+      if(!app.user?.reviewer)action(guest?'Laporan baru':'New report','new',()=>{if(tab!=='new')open('new');});
       if(app.user){
         action(app.user.reviewer?'Review queue':'My reports','mine',()=>open('mine'));
         if(!guest)action(preview?'Switch role':'Sign out','out',()=>{app.user=null;api.clear();open('login');});

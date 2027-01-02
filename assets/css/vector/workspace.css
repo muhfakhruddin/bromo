@@ -252,3 +252,8 @@
 .vw-panel .vw-notice summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;padding:6px 0}
 .vw-notice a{text-decoration:underline;text-underline-offset:3px}
 .vw-panel .vw-terms{padding:12px 16px;background:#eff6f2;border-radius:6px}
+
+.vw-form .vw-boundary[hidden]{display:none}
+.vw-form .vw-boundary:not([hidden]){background:#fff2e8;padding:14px;border-radius:8px;color:#702636}
+.vw-panel .vw-notice details{margin:0;padding:0;border:none}
+.vw-panel .vw-notice summary{padding:4px 0}
