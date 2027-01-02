@@ -62,7 +62,7 @@ export function composer(panel, app) {
   const back=form.querySelector('[data-back]'), next=form.querySelector('[type=submit]');
   const photo=app.photo(form.querySelector('.vw-photo'),Boolean(app.intake));
   const key=crypto.randomUUID();
-  let page=0, gps=0;
+  let page=0, gps=0, uncertain=false;
   for(const [code,row] of Object.entries(app.areas).sort((a,b)=>a[1].name.localeCompare(b[1].name)))
     f.province.add(new Option(row.name,code));
   f.province.onchange=()=>{
@@ -131,9 +131,29 @@ export function composer(panel, app) {
       app.dispose();
       panel.innerHTML='<div class="vw-complete" role="status"><small>Reported</small><h3>Observation received</h3><p></p><button class="vw-primary">My reports →</button></div>';
       panel.querySelector('p').textContent='Reference '+saved.id.slice(0,8).toUpperCase()+' · Awaiting review';
-      if(intake)panel.querySelector('button').textContent='New report →';
+      if(intake){
+        panel.querySelector('button').textContent='New report →';
+        const note=document.createElement('div');
+        note.lang='id';
+        note.className='vw-notice';
+        note.textContent='Simpan nomor referensi ini untuk koreksi atau permintaan penghapusan. Laporan menunggu tinjauan. Foto dan pin tidak ditampilkan di peta publik.';
+        panel.querySelector('p').after(note);
+        panel.querySelector('h3').tabIndex=-1;
+        panel.querySelector('h3').focus();
+      }
       panel.querySelector('button').onclick=()=>app.open(intake?'new':'mine');
       app.refresh();
-    }catch(error){message.textContent=error.message;next.disabled=back.disabled=false;}
+     }catch(error){
+      if(!form.isConnected)return;
+      if(intake&&(!error.status||error.status>=500||error.status===409))uncertain=true;
+      next.disabled=false;
+      back.disabled=uncertain;
+      if(!uncertain){message.textContent=error.message;return;}
+      next.textContent='Coba lagi →';
+      message.lang='id';
+      message.textContent=error.status===409?
+        'Status belum dapat dikonfirmasi. Hubungi tim BROMO sebelum membuat laporan lain.':
+        'Konfirmasi belum diterima. Tetap di halaman ini, ulangi pemeriksaan keamanan lalu coba lagi dengan laporan yang sama.';
+    }
   };
 }
