@@ -162,7 +162,7 @@
         </h2>
 
         <p class="model-text">
-          Explore 38 provinces and 514 cities and regencies. Select a province on the map or use the filters to view local boundaries.
+          Select a province on the map or use the filters to explore reports by area and observation period.
         </p>
 
       </div>
@@ -171,6 +171,36 @@
 
     </div>
 
+    <div class="atlas-sources">
+      <div class="atlas-choice">
+        <div class="atlas-kicker" id="source-label">Data source</div>
+        <div class="source-switch" role="group" aria-labelledby="source-label">
+          <button type="button" data-source="published" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+            Published Reports
+          </button>
+          <button type="button" data-source="demo" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+            Explore Demo
+          </button>
+        </div>
+        <p id="source-detail">Checking for published reports…</p>
+      </div>
+      <section class="atlas-coverage" aria-labelledby="coverage-label">
+        <svg class="coverage-terrain" viewBox="0 0 280 180" aria-hidden="true" fill="none">
+          <defs><path id="ridge" d="M0 202C0 119 63 169 99 104S222 100 201 10Q193-21 237-50"/></defs>
+          <g></g>
+        </svg>
+        <div class="coverage-title">
+          <h3 id="coverage-label">Geographic Coverage</h3>
+          <span id="coverage-scope">Indonesia</span>
+        </div>
+        <div class="coverage-measures">
+          <div><span>Provinces</span><strong id="coverage-provinces">—</strong><i aria-hidden="true"></i></div>
+          <div><span>Cities &amp; regencies</span><strong id="coverage-cities">—</strong><i aria-hidden="true"></i></div>
+        </div>
+      </section>
+    </div>
     <div class="vector-map-filters">
 
       <div class="vector-filter-group">
@@ -359,6 +389,17 @@
           <button type="button" data-metric="verified" aria-pressed="false">Verified share</button>
         </div>
         <div id="ranking-list"></div>
+        <div class="atlas-empty" hidden>
+          <svg viewBox="0 0 88 58" aria-hidden="true">
+            <path d="m11 24 19-6 30 7 17-6 9 29-22 7-34-7-28 7ZM30 18v30m30-23 4 30"/>
+            <path d="M16 39q18-13 29 0t27-4" stroke-dasharray="3 4"/>
+            <path d="M46 33S34 21 34 14a12 12 0 0 1 24 0c0 7-12 19-12 19Z" fill="white"/><circle cx="46" cy="14" r="4"/>
+          </svg>
+          <h4>No published observations yet</h4>
+          <p>No counts have been published for this area and period. Observations may still be under review.</p>
+          <a href="#submit-observation">Report an observation <span aria-hidden="true">↗</span></a>
+          <button type="button">Explore Demo</button>
+        </div>
       </aside>
     </div>
     <p class="map-credit">

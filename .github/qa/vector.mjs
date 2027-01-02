@@ -161,9 +161,13 @@ async function checkPublishedAtlas(browser) {
     if (url.startsWith(api + '?')) {
       await atlas.promise;
       if (state === 'offline') return route.abort();
+      const period = new URL(url).searchParams.get('period');
+      const rows = state === 'released' && period !== '30'
+        ? [{province:'31',city:'31.74',total:5,verified:5,reported:0,pending:0}] : [];
       return route.fulfill({
         headers:{'access-control-allow-origin':new URL(site).origin},
-        json:{period:new URL(url).searchParams.get('period'),source:'published',rows:[],hasReleases:state === 'released'}
+        json:{period,source:'published',rows,hasReleases:state === 'released',
+          publishedAt:state === 'released' ? '2026-12-12T04:30:00Z' : null}
       });
     }
     if (!url.startsWith(site)) return route.abort();
@@ -184,9 +188,17 @@ async function checkPublishedAtlas(browser) {
     atlas.resolve();
     await badge.filter({hasText:'unavailable'}).waitFor();
     assert.equal(await page.locator('#totalReports').innerText(),'—');
+    const demo=page.locator('[data-source=demo]');
+    const published=page.locator('[data-source=published]');
+    const checkCoverage=async (provinces,cities) => {
+      assert.equal(await page.locator('#coverage-provinces').textContent(),provinces+' / 38');
+      assert.equal(await page.locator('#coverage-cities').textContent(),cities+' / 514');
+    };
+    await checkCoverage('—','—');
     state = 'empty';
     await page.locator('.atlas-refresh').click();
     await badge.filter({hasText:'National demo'}).waitFor();
+    await checkCoverage(38,514);
     assert.equal(await page.locator('#report-rows tr').count(),514);
     assert.match(await page.locator('#province-link strong').textContent(),/demo reports/);
     state = 'released';
@@ -194,8 +206,52 @@ async function checkPublishedAtlas(browser) {
     await badge.filter({hasText:'Published reports'}).waitFor();
     assert.equal(await page.locator('#totalReports').innerText(),'—');
     assert.equal(await page.locator('[data-vector-demo]').count(),0);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth),false);
-    console.log('PASS delayed startup, outage, national example and empty published period');
+    await checkCoverage(0,0);
+    await page.locator('.atlas-empty').waitFor();
+    await page.selectOption('#periodFilter','all');
+    await page.locator('#period-note').filter({hasText:'Published 12 Dec 2026'}).waitFor();
+    await checkCoverage(1,1);
+    assert.equal(await page.locator('#report-rows tr').count(),1);
+    assert.equal(await page.locator('#totalReports').innerText(),'5');
+    assert.equal(await page.locator('#pendingPercent').innerText(),'Not published');
+    assert.equal(await page.locator('#reportedOnly').innerText(),'—');
+    await page.locator('#vectorMap').scrollIntoViewIfNeeded();
+    await page.locator('.province-count').filter({hasText:'DKI Jakarta · 5 reports'}).waitFor();
+    assert.ok(await page.locator('.province-count').evaluate(el=>el.clientHeight<50 && el.clientWidth>80));
+    await page.selectOption('#cityFilter','31.75');
+    await page.locator('.atlas-empty button').click();
+    await checkCoverage(38,514);
+    assert.equal(await page.locator('#cityFilter').inputValue(),'31.75');
+    assert.equal(await demo.getAttribute('aria-pressed'),'true');
+    await page.locator('.province-count').waitFor({state:'detached'});
+    await page.selectOption('#periodFilter','30');
+    await checkCoverage(38,514);
+    await published.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('.atlas-empty').waitFor();
+    assert.equal(await page.locator('#periodFilter').inputValue(),'30');
+    await checkCoverage(0,0);
+    state='empty';
+    await page.locator('.reset-view').click();
+    await page.locator('#period-note').filter({hasText:'No reports available'}).waitFor();
+    await checkCoverage(0,0);
+    assert.equal(await published.getAttribute('aria-pressed'),'true');
+    state='offline';
+    await page.selectOption('#periodFilter','90');
+    await badge.filter({hasText:'unavailable'}).waitFor();
+    assert.equal(await page.locator('.atlas-empty').isVisible(),false);
+    await demo.click();
+    await checkCoverage(38,514);
+    for(const width of [320,390,768,981,1024,1440]){
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth ||
+        [...document.querySelectorAll('.atlas-choice,.source-switch button,.coverage-measures')].some(e=>e.scrollWidth > e.clientWidth+1)),false);
+    }
+    await page.evaluate(axe);
+    const issues=await page.evaluate(async()=> (await window.axe.run(document.querySelector('.atlas-sources')))
+      .violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id));
+    assert.deepEqual(issues,[]);
+    console.log('PASS source switching, coverage, first release, empty periods, offline demo, keyboard and layout');
   } finally {
     boot.resolve();
     atlas.resolve();
