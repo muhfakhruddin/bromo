@@ -9,6 +9,9 @@ const read=path=>readFile(new URL(path,import.meta.url),'utf8');
 export async function fixture(origin){
   const db=new PGlite();
   for(const file of ['baseline.sql','../atlas.sql','../roles.sql'])await db.exec(await read(file));
+  await db.exec(`create table bromo_vector.release_state(withdrawn boolean not null);
+    insert into bromo_vector.release_state values(false);
+    grant select(withdrawn) on bromo_vector.release_state to vector_atlas;`);
   const areas=JSON.parse((await read('../../../assets/maps/indonesia.js')).split('const indonesia = ')[1].trim().replace(/;$/,'')).provinces;
   const json=JSON.stringify(areas);
   await db.query("insert into bromo_vector.provinces select key,value->>'name' from jsonb_each($1)",[json]);

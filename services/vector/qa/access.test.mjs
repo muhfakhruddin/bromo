@@ -99,6 +99,13 @@ test('publication requires an explicit release',async()=>{
   assert.ok(Number.isFinite(Date.parse((await published()).publishedAt)));
   assert.deepEqual((await published('30')).publishedAt,(await published()).publishedAt);
   assert.deepEqual((await published('30')).rows,[]);
+  await ctx.db.query('update bromo_vector.release_state set withdrawn=true');
+  const held = await published();
+  assert.equal(held.withdrawn,true);
+  assert.equal(held.hasReleases,true);
+  assert.equal(held.publishedAt,null);
+  assert.deepEqual(held.rows,[]);
+  await ctx.db.query('update bromo_vector.release_state set withdrawn=false');
 });
 
 test('reject missing consent, unknown area, invalid date, coordinate and unsafe image',async()=>{
